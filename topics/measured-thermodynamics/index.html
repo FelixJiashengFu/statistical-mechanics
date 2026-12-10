@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="用 NIST 水的饱和物性参考值复算克拉佩龙斜率，比较中心差分、理想蒸汽近似和 Antoine 关联式。">
+<title>水的饱和蒸气压 · 参考数据实验</title>
+<link rel="icon" type="image/png" href="../../assets/favicon.png">
+<style>
+:root {
+  color-scheme: light dark;
+  --paper: #ecebe3;
+  --panel: #f7f6ef;
+  --ink: #1b1c1a;
+  --muted: #4c4e4a;
+  --accent: #922818;
+  --line: #b9b6aa;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #141615;
+    --panel: #202321;
+    --ink: #e9e7de;
+    --muted: #c1c1b6;
+    --accent: #ff9e87;
+    --line: #65675d;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.75 system-ui, sans-serif; }
+.page { inline-size: min(100%, 59rem); margin-inline: auto; padding: 2rem clamp(1rem, 5vw, 3rem) 4rem; }
+header { margin-block-end: 2.5rem; }
+section { margin-block-end: 2.5rem; }
+h1, h2, h3 { font-family: "Songti SC", "Noto Serif CJK SC", SimSun, serif; line-height: 1.25; }
+h1 { font-size: clamp(2rem, 5.4vw, 3.55rem); margin-block: 1rem .75rem; }
+h2 { font-size: clamp(1.4rem, 4vw, 2rem); margin-block: 0 .8rem; padding-block-end: .45rem; border-bottom: 1px solid var(--line); }
+h3 { margin-block-end: .35rem; }
+p, ol, ul { margin-block: .65rem; }
+.lede, .note, figcaption, footer { color: var(--muted); }
+.note, footer { font-size: .9rem; }
+.formula { padding: .6rem .85rem; background: var(--panel); border-inline-start: 3px solid var(--accent); overflow-wrap: anywhere; }
+a { color: var(--accent); text-underline-offset: .19em; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.data-table { margin: .9rem 0; }
+.table-region { margin-block-start: .45rem; overflow-x: auto; border: 1px solid var(--line); background: var(--panel); }
+table { border-collapse: collapse; width: 100%; text-align: end; font-variant-numeric: tabular-nums; }
+figcaption { font-size: .9rem; }
+.scroll-hint { display: none; }
+@media (max-width: 45rem) { .scroll-hint { display: inline; } }
+th, td { border-block-start: 1px solid var(--line); padding: .55rem .65rem; white-space: nowrap; }
+thead th { border-block-start: 0; }
+th:first-child { text-align: start; }
+select { border: 1px solid var(--line); padding: .32rem .55rem; margin-inline-start: .35rem; font: inherit; color: var(--ink); background: var(--panel); border-radius: .25rem; }
+.slopes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .7rem; }
+.slopes div { padding: .8rem 1rem; background: var(--panel); border: 1px solid var(--line); }
+.slopes dt { font-weight: 650; }
+.slopes dd { margin-inline-start: 0; font-variant-numeric: tabular-nums; }
+.slope-value { font-size: 1.15rem; }
+footer { border-block-start: 1px solid var(--line); padding-block-start: .85rem; }
+</style>
+<script defer src="saturation.js"></script>
+</head>
+<body>
+<main class="page">
+  <header>
+    <nav aria-label="专题导航"><a href="../../index.html">← 专题目录</a> · <a href="../phase-equilibria-lecture/index.html">相平衡讲义</a></nav>
+    <h1>水的饱和蒸气压</h1>
+    <p class="lede">用 NIST 的水物性参考值检验液–汽共存线的斜率，量化取样步长和理想蒸汽近似分别带来的偏差。</p>
+  </header>
+
+  <section aria-labelledby="data-heading">
+    <h2 id="data-heading">参考数据</h2>
+    <p>每行对应同一温度和压力下的饱和液态水 f 与饱和水蒸气 g。表中的比焓 h 和比体积 v 均以每千克计。NIST Chemistry WebBook 用 IAPWS-95 状态方程给出这些参考值。</p>
+    <p><a href="water-saturation-nist.csv" download>下载 CSV</a> · <a href="https://webbook.nist.gov/cgi/fluid.cgi?TLow=75&amp;THigh=95&amp;TInc=5&amp;Digits=8&amp;ID=C7732185&amp;Action=Load&amp;Type=SatP&amp;TUnit=C&amp;PUnit=bar&amp;DUnit=kg%2Fm3&amp;HUnit=kJ%2Fkg&amp;WUnit=m%2Fs&amp;VisUnit=uPa*s&amp;STUnit=N%2Fm&amp;RefState=DEF">打开 NIST 原表</a></p>
+    <figure class="data-table">
+      <figcaption id="saturation-caption">75–95 °C 的液–汽饱和物性，压力由 NIST 表中的 bar 换算为 kPa。<span class="scroll-hint">向右滚动可查看各列。</span></figcaption>
+      <div class="table-region" role="region" aria-label="水的物性表" tabindex="0">
+        <table id="saturation-values" aria-describedby="saturation-caption">
+          <thead>
+            <tr><th scope="col">t (°C)</th><th scope="col">p<sub>sat</sub> (kPa)</th><th scope="col">h<sub>f</sub> (kJ/kg)</th><th scope="col">h<sub>g</sub> (kJ/kg)</th><th scope="col">v<sub>f</sub> (m³/kg)</th><th scope="col">v<sub>g</sub> (m³/kg)</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">75</th><td>38.595396</td><td>314.02993</td><td>2634.6027</td><td>0.0010258357</td><td>4.1289448</td></tr>
+            <tr><th scope="row">80</th><td>47.414474</td><td>335.01235</td><td>2643.0159</td><td>0.0010290541</td><td>3.4051579</td></tr>
+            <tr><th scope="row">85</th><td>57.866972</td><td>356.01470</td><td>2651.3278</td><td>0.0010324267</td><td>2.8258389</td></tr>
+            <tr><th scope="row">90</th><td>70.181766</td><td>377.03939</td><td>2659.5300</td><td>0.0010359524</td><td>2.3590584</td></tr>
+            <tr><th scope="row">95</th><td>84.608466</td><td>398.08896</td><td>2667.6138</td><td>0.0010396305</td><td>1.9805564</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </figure>
+    <p class="note">表格保留查询结果的有效位，便于复算。NIST 原表的 References and Notes 给出的饱和蒸气压不确定度估计为 0.025%。</p>
+  </section>
+
+  <section aria-labelledby="compare-heading">
+    <h2 id="compare-heading">比较局部斜率</h2>
+    <p>中心差分需要左右各一个点，因此实验可选 80、85 或 90 °C。偏差以克拉佩龙斜率为基准，正号表示估得偏高。</p>
+    <div id="sample-controls" hidden>
+      <label for="sample-temperature">选取温度</label>
+      <select id="sample-temperature">
+        <option value="80">80 °C</option>
+        <option value="85" selected>85 °C</option>
+        <option value="90">90 °C</option>
+      </select>
+    </div>
+    <dl class="slopes" id="slopes" aria-live="polite" aria-atomic="true">
+      <div><dt>克拉佩龙方程</dt><dd class="slope-value" id="clapeyron-slope">2.268759 kPa/K</dd><dd class="note">由表中的两相物性计算</dd></div>
+      <div><dt>中心差分（±5 K）</dt><dd class="slope-value" id="central-slope">2.276729 kPa/K</dd><dd class="note">相对偏差 <span id="central-delta">+0.351%</span></dd></div>
+      <div><dt>理想蒸汽近似</dt><dd class="slope-value" id="ideal-slope">2.243645 kPa/K</dd><dd class="note">相对偏差 <span id="ideal-delta">−1.107%</span></dd></div>
+    </dl>
+    <noscript><p class="note">当前显示 85 °C 的结果。下方有手算步骤，可用表内数据复算其他温度。</p></noscript>
+  </section>
+
+  <section aria-labelledby="worked-heading">
+    <h2 id="worked-heading">手算 85 °C</h2>
+    <ol>
+      <li>用 80 °C 与 90 °C 两行估算斜率，得到 (70.181766 − 47.414474) / 10 = 2.276729 kPa/K。</li>
+      <li>取 T = 358.15 K，计算 Δh = h<sub>g</sub> − h<sub>f</sub> = 2295.3131 kJ/kg 与 Δv = v<sub>g</sub> − v<sub>f</sub> ≈ 2.82480647 m³/kg。克拉佩龙方程给出 dp<sub>sat</sub>/dT = Δh/(TΔv) ≈ 2.268759 kPa/K，其中 1 kJ/m³ = 1 kPa。</li>
+      <li>近似取 v<sub>f</sub> ≈ 0 与 v<sub>g</sub> ≈ R<sub>v</sub>T/p<sub>sat</sub>，得到 dp<sub>sat</sub>/dT ≈ Δh·p<sub>sat</sub>/(R<sub>v</sub>T²) ≈ 2.243645 kPa/K。水蒸气的比气体常数取 R<sub>v</sub> = 0.46151805 kJ/(kg·K)，Δh 仍取该温度的参考值。</li>
+    </ol>
+    <p>三种算法用同一套物性，比较的是差分与近似带来的偏差。试把 NIST 查询步长改为 1 °C，用 84 °C 和 86 °C 重新计算 85 °C 的差分斜率，观察它怎样靠近克拉佩龙结果。</p>
+  </section>
+
+  <section aria-labelledby="antoine-heading">
+    <h2 id="antoine-heading">用 Antoine 关联式快速估算</h2>
+    <p>NIST 用 Bridgeman 与 Aldrich（1964）的资料拟合出 344–373 K 的一组参数。算式中的 T 必须以 K 代入，求出的压力以 bar 计。</p>
+    <p class="formula">log<sub>10</sub>(p<sub>sat</sub> / bar) = 5.08354 − 1663.125 / (T / K − 45.622)</p>
+    <p>在 85 °C 时，关联式给出 57.811842 kPa，比 NIST 饱和表值低约 0.095%。实测到的环境绝对压力可用于估算纯水沸点，使 p<sub>sat</sub> 等于外压。若外压为标准大气压 101.325 kPa，NIST 列出的正常沸点为 99.9743 °C，这已经超过本组 Antoine 参数的 373 K 上限。</p>
+    <p>想从压力反求沸点，可使用相平衡讲义中的<a href="../phase-equilibria-lecture/index.html#boiling-calculator">纯水平衡沸点计算器</a>。</p>
+  </section>
+
+  <section aria-labelledby="sources-heading">
+    <h2 id="sources-heading">来源和复现</h2>
+    <p>2026-12-10 核对。重查时在 NIST 流体入口选择 Water、摄氏度、bar、kJ/kg、kg/m³ 和默认参考态，查询类型选 “Saturation properties — temperature increments”，起点 75、终点 95、步长 5。读取 Liquid Phase Data 与 Vapor Phase Data 的压力、比焓和比体积列，再用 1 bar = 100 kPa 转换压力。上方的原表链接指定了 8 位输出精度。</p>
+    <ul>
+      <li>物性表与方程引用见 <a href="https://webbook.nist.gov/chemistry/fluid/">NIST Chemistry WebBook · Thermophysical Properties of Fluid Systems</a> 与 <a href="https://doi.org/10.1063/1.1461829">Wagner 与 Pruß（2002）</a>。</li>
+      <li>水的状态方程与气体常数见 <a href="https://iapws.org/documents/release/IAPWS-95">IAPWS R6-95(2018)</a>。</li>
+      <li>经验拟合的温区与系数见 <a href="https://webbook.nist.gov/cgi/cbook.cgi?ID=C7732185&amp;Mask=4#Thermo-Phase">NIST 水的相变数据</a>与 <a href="https://doi.org/10.1115/1.3687121">Bridgeman 与 Aldrich（1964）</a>。</li>
+    </ul>
+  </section>
+
+  <footer><a href="README.md">专题说明与计算式</a> · <a href="../../index.html">返回目录</a></footer>
+</main>
+</body>
+</html>

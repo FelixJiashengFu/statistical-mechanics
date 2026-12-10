@@ -3,81 +3,98 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="用克拉佩龙方程读单组分相图，计算不同压力下纯水的平衡沸点，并核对课程讲义。">
 <title>相平衡与单组分相变 · 精讲讲义</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="icon" type="image/png" href="../../assets/favicon.png">
+<script src="boiling.js" defer></script>
+<link rel="stylesheet" href="../../assets/chmb23-study.css">
 <style>
-:root {
-  --paper: #ecebe3; --ink: #1b1c1a; --ink-soft: #4c4e4a; --ink-pale: #8b8d86;
-  --wash: rgba(27, 28, 26, .09); --line: rgba(27, 28, 26, .22);
-  --cinnabar: #ad3324; --seal-text: #f3ece0;
-  --brush: "Ma Shan Zheng", "STKaiti", "KaiTi", "Kaiti SC", serif;
-  --serif: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #141615; --ink: #dddcd2; --ink-soft: #b1b1a7; --ink-pale: #7d7f78;
-    --wash: rgba(221, 220, 210, .08); --line: rgba(221, 220, 210, .24);
-    --cinnabar: #d9583f; --seal-text: #1a1412; color-scheme: dark;
-  }
-}
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  background: radial-gradient(ellipse 70% 38rem at 85% -6rem, var(--wash), transparent 70%), var(--paper);
-  color: var(--ink);
-  font: 17px/1.9 var(--serif);
-}
-.scroll {
-  max-width: 46rem; margin-inline: auto;
-  padding-inline: clamp(16px, 5vw, 40px);
-  padding-block: clamp(2rem, 7vw, 4.5rem) 5rem;
-  display: flex; flex-direction: column; gap: clamp(2.5rem, 7vw, 4rem);
-}
-header, section { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
-.eyebrow { font-size: .82rem; letter-spacing: .32em; color: var(--ink-pale); }
-h1 { font-family: var(--brush); font-weight: 400; font-size: clamp(2.7rem, 11vw, 4.6rem); line-height: 1.12; margin: 0; }
-p { margin: 0; max-width: 36em; }
-.lede { color: var(--ink-soft); }
-.head { display: flex; align-items: center; gap: .9rem; border-bottom: 1px solid var(--line); padding-bottom: .8rem; }
-.seal {
-  flex: none; width: 2.3rem; height: 2.3rem; display: grid; place-items: center;
-  background: var(--cinnabar); color: var(--seal-text);
-  font-family: var(--brush); font-size: 1.5rem; line-height: 1;
-  border-radius: 5px 3px 6px 3px; transform: rotate(-3deg);
-}
-h2 { font-family: var(--brush); font-weight: 400; font-size: clamp(1.6rem, 6vw, 2.1rem); line-height: 1.25; margin: 0; }
-.topics { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-.topics li { display: flex; flex-direction: column; gap: .3rem; padding-block: 1.1rem; border-bottom: 1px solid var(--line); }
-.topics a.title { color: var(--ink); font-size: 1.25rem; font-weight: 600; text-decoration: none; }
-.topics a.title:hover { color: var(--cinnabar); }
-.topics p { color: var(--ink-soft); font-size: .95rem; }
-.meta { font-size: .82rem; color: var(--ink-pale); }
-.meta a { color: var(--cinnabar); }
-a:focus-visible { outline: 2px solid var(--cinnabar); outline-offset: 3px; }
-footer { font-size: .82rem; color: var(--ink-pale); }
-.topics a.title::after { content: ' ↗'; font-size: .8em; color: var(--ink-pale); }
-.back { font-size: .9rem; } .back a { color: var(--cinnabar); }
+a { color: var(--cinnabar); text-underline-offset: .15em; }
+:focus-visible { outline: 2px solid var(--cinnabar); outline-offset: 3px; }
+.controls, .presets { display: flex; flex-wrap: wrap; gap: .55rem 1rem; align-items: center; }
+.calculator { display: grid; gap: .8rem; }
+.calculator[hidden] { display: none; }
+input, button { font: inherit; padding: .3rem .65rem; border: 1px solid var(--ink-pale); border-radius: .3rem; }
+input { width: 11ch; max-width: 100%; color: var(--ink); background: var(--paper); font-variant-numeric: tabular-nums; }
+button { color: var(--ink); background: var(--wash); cursor: pointer; }
+button[type=submit] { background: var(--cinnabar); border-color: var(--cinnabar); color: var(--seal-text); }
+.presets button { font-size: .9rem; }
+output { display: block; padding: .8rem 1rem; background: var(--wash); }
+details { padding-block: .55rem; border-bottom: 1px solid var(--line); }
+summary { cursor: pointer; font-weight: 600; }
+details p { margin: .6rem 0; }
 </style>
 </head>
 <body>
-<div class="scroll">
+<main class="scroll">
   <header>
     <div class="back"><a href="../../index.html">← 专题目录</a></div>
     <div class="eyebrow">CHMB20 / CHMB23 · PHASE EQUILIBRIA</div>
     <h1>相平衡与单组分相变</h1>
-    <p class="lede">2026-11-09 课堂录像（Voznyy，Focus 4）的双语精讲讲义，从自发性判据一路讲到相图与超临界态。</p>
+    <p class="lede">从摩尔吉布斯能的斜率判断相稳定性，用水的气液共存曲线检验沸点近似，再回到 Focus 4 讲义核对推导。</p>
+    <nav class="jump" aria-label="页内导航">
+      <a href="#files">讲义</a>
+      <a href="#reading-guide">读图指南</a>
+      <a href="#boiling-calculator">沸点计算</a>
+      <a href="#errata">讲义勘误</a>
+    </nav>
   </header>
   <section aria-labelledby="files">
     <div class="head"><span class="seal" aria-hidden="true">相</span><h2 id="files">讲义</h2></div>
     <ul class="topics">
       <li>
         <a class="title" href="CHMB20_23_%E7%9B%B8%E5%B9%B3%E8%A1%A1%E4%B8%8E%E5%8D%95%E7%BB%84%E5%88%86%E7%9B%B8%E5%8F%98%E7%83%AD%E5%8A%9B%E5%AD%A6_%E7%B2%BE%E8%AE%B2%E8%AE%B2%E4%B9%89_2026-11-10.pdf">相平衡与单组分相变热力学 · 精讲讲义</a>
-        <p>Focus 4 · Physical Transformations 的整堂课讲义：G 的全微分与 (∂G/∂T)<sub>P</sub> = −S、(∂G/∂P)<sub>T</sub> = V，G–T 与 G–P 曲线，冰为什么浮在水上，克拉佩龙方程，水的 P–T 相图与超临界流体，减压沸腾成冰，Andrews 等温线，Lennard-Jones 分子动力学图景；末章附 4 道期中/期末典型考题详解。</p>
+        <p>据讲义扉页，依据 Oleksandr Voznyy 的 2026-11-09 Focus 4 课堂录像整理。内容包括吉布斯能、冰 Ih（普通六方冰）、克拉佩龙方程、水的相图、Andrews 等温线及 Lennard-Jones 模型。末章包含三道编号习题（第 16–18 页）。</p>
         <span class="meta">PDF · 18 页 · 2026-11-10</span>
       </li>
     </ul>
   </section>
-  <footer>本目录收录 1 份 PDF · <a href="README.md" style="color:inherit">说明</a></footer>
-</div>
+  <section aria-labelledby="reading-guide">
+    <div class="head"><h2 id="reading-guide">怎样读一张单组分相图</h2></div>
+    <ol class="reading">
+      <li>对同一纯物质，在给定 <i>T</i> 和 <i>p</i> 下比较候选相的摩尔吉布斯能 <i>G</i><sub>m</sub>，全局最低值给出稳定相。共存相的 <i>G</i><sub>m</sub> 相等。过冷水等亚稳态可以因成核势垒暂时存在。</li>
+      <li>在相界线上，令两相的 d<i>G</i><sub>m</sub> 相等，得到 d<i>p</i>/d<i>T</i> = Δ<i>H</i><sub>m</sub>/(<i>T</i> Δ<i>V</i><sub>m</sub>)。沿冰 Ih 的熔化方向，Δ<i>H</i><sub>m</sub> &gt; 0、Δ<i>V</i><sub>m</sub> &lt; 0，因此固液线局部斜率为负。近三相点用讲义数据估算 d<i>T</i>/d<i>p</i> ≈ −0.074 K/MPa。</li>
+      <li>固定压力读相图时，可沿升温方向追踪与相界线的交点。液气线给出饱和温度，冰 Ih–液–气三相点约为 273.16 K、0.611657 kPa，液气临界点为 647.096 K、22.064 MPa。高压冰相需要完整的固相边界。</li>
+    </ol>
+    <p>参考 <a href="https://iapws.org/technical-guidance/release/MeltSub">IAPWS R14-08(2011) 冰的熔化与升华曲线</a>及 <a href="https://iapws.org/technical-guidance/release/IAPWS-95">IAPWS R6-95(2018) 水的热力学状态方程</a>。</p>
+  </section>
+  <section aria-labelledby="boiling-calculator">
+    <div class="head"><h2 id="boiling-calculator">纯水平衡沸点计算</h2></div>
+    <p id="boiling-range">输入绝对压力（0.612–22 064 kPa）后选择「计算沸点」。端点 22 064 kPa 对应水的液气临界温度。两种模型在 20–200 kPa 的教学比较区间内同时显示。</p>
+    <form class="calculator" id="boiling-form" hidden>
+      <div class="controls">
+        <label for="boiling-pressure">外界绝对压力（kPa）</label>
+        <input type="number" id="boiling-pressure" min="0.612" max="22064" step="any" value="50.6625" required aria-describedby="boiling-range">
+        <button type="submit">计算沸点</button>
+      </div>
+      <div class="presets" aria-label="压力示例" role="group">
+        <button type="button" data-pressure="50.6625">0.5 atm</button>
+        <button type="button" data-pressure="100">1 bar</button>
+        <button type="button" data-pressure="101.325">1 atm</button>
+        <button type="button" data-pressure="200">2 bar</button>
+      </div>
+      <output id="boiling-result" for="boiling-pressure" aria-live="polite"></output>
+    </form>
+    <noscript><p>此计算器需要 JavaScript。下方的对算示例给出了四个压力点的结果。</p></noscript>
+    <details>
+      <summary>模型、单位与对算示例</summary>
+      <p>参考温度通过对 <a href="https://iapws.org/technical-guidance/release/Supp-sat">IAPWS SR1-86(1992) 式 (1)</a> 的纯水饱和蒸气压关联式求反得到。在 273.16–647.096 K 上单调二分，寻找 <i>p</i><sub>sat</sub>(<i>T</i>) = <i>p</i><sub>外</sub> 的解。</p>
+      <p>近似温度使用 1/<i>T</i> = 1/<i>T</i><sub>0</sub> − (<i>R</i>/Δ<sub>vap</sub><i>H</i><sub>m</sub>) ln(<i>p</i>/<i>p</i><sub>0</sub>)，其中 <i>p</i><sub>0</sub> = 101.325 kPa、<i>T</i><sub>0</sub> = 373.15 K、Δ<sub>vap</sub><i>H</i><sub>m</sub> = 40.7 kJ/mol。推导采用理想蒸气、忽略液相摩尔体积，并将气化焓近似为常数。</p>
+      <p>依次比较 50.6625、100、101.325、200 kPa。IAPWS 关联式约给出 81.64、99.61、99.97、120.21 °C，讲义近似依次给出 81.27、99.63、100.00、120.40 °C。只给定海拔时，还需引入大气模型或实测当地压力。</p>
+    </details>
+    <p>进一步用参考表中的焓和体积检验两种斜率公式。<a href="../measured-thermodynamics/index.html">水的饱和蒸气压数据实验</a></p>
+  </section>
+  <section aria-labelledby="errata">
+    <div class="head"><h2 id="errata">讲义勘误与适用条件</h2></div>
+    <ul class="reading">
+      <li><strong>第 3–4 页，微分和功。</strong> 固定组成且仅考虑体积功时，δ<i>w</i><sub>rev</sub> = −<i>p</i> d<i>V</i>。焓微分里的 d(<i>pV</i>) = <i>p</i> d<i>V</i> + <i>V</i> d<i>p</i>，代入 d<i>U</i> = <i>T</i> d<i>S</i> − <i>p</i> d<i>V</i> 才能得到 d<i>G</i> = <i>V</i> d<i>p</i> − <i>S</i> d<i>T</i>。以 Δ<i>G</i> 判断自发性时，取恒温恒压、封闭体系及仅有体积功。</li>
+      <li><strong>第 11 页，水的临界温度与标准压力。</strong> IAPWS 取 <i>T</i><sub>c</sub> = 647.096 K（373.946 °C）、<i>p</i><sub>c</sub> = 22.064 MPa。1 atm = 101.325 kPa，1 bar = 100 kPa。课程常用 100 °C 作为常压沸点的近似。纯水和与空气平衡的水有不同的凝固条件。</li>
+      <li><strong>第 12–13 页，减压与蒸发冷却。</strong> 纯水的平衡沸点由饱和蒸气压决定。气泡成核还受液柱压力、表面张力和成核位置影响。以 44 kJ/mol、18.0 g/mol 和 4.18 J/(g·K) 粗估，蒸发 1 g 水约消耗 2.44 kJ，相当于约 58 g 液态水降温 10 K 所释放的热。实际降温及能否结冰还取决于蒸发量、外界传热和压强历程。</li>
+      <li><strong>第 14 页，气液结线。</strong> 亚临界等温压缩时，纯物质凝结并向热浴放热。两相段的饱和压力固定，由气相摩尔分数 <i>x</i> 决定混合摩尔体积 <i>V</i><sub>m</sub> = (1 − <i>x</i>)<i>V</i><sub>m,l</sub> + <i>xV</i><sub>m,g</sub>。热量、压缩功与内能变化共同满足第一定律。</li>
+      <li><strong>第 16–18 页，三道编号习题。</strong> 冰刀题给出特定接触面积下的量级估计，线性熔点移动只在参考状态附近适用。高海拔题的 0.50 atm 是题设，用作计算示例。</li>
+    </ul>
+    <p><a href="../entropy-gibbs-worked-problems/index.html">继续练习熵、第三定律与吉布斯能</a></p>
+  </section>
+</main>
 </body>
 </html>

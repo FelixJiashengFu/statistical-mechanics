@@ -4,68 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>熵、第二定律与自由能 · 测验讲解</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600&display=swap">
-<style>
-:root {
-  --paper: #ecebe3; --ink: #1b1c1a; --ink-soft: #4c4e4a; --ink-pale: #8b8d86;
-  --wash: rgba(27, 28, 26, .09); --line: rgba(27, 28, 26, .22);
-  --cinnabar: #ad3324; --seal-text: #f3ece0;
-  --brush: "Ma Shan Zheng", "STKaiti", "KaiTi", "Kaiti SC", serif;
-  --serif: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #141615; --ink: #dddcd2; --ink-soft: #b1b1a7; --ink-pale: #7d7f78;
-    --wash: rgba(221, 220, 210, .08); --line: rgba(221, 220, 210, .24);
-    --cinnabar: #d9583f; --seal-text: #1a1412; color-scheme: dark;
-  }
-}
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  background: radial-gradient(ellipse 70% 38rem at 85% -6rem, var(--wash), transparent 70%), var(--paper);
-  color: var(--ink);
-  font: 17px/1.9 var(--serif);
-}
-.scroll {
-  max-width: 46rem; margin-inline: auto;
-  padding-inline: clamp(16px, 5vw, 40px);
-  padding-block: clamp(2rem, 7vw, 4.5rem) 5rem;
-  display: flex; flex-direction: column; gap: clamp(2.5rem, 7vw, 4rem);
-}
-header, section { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
-.eyebrow { font-size: .82rem; letter-spacing: .32em; color: var(--ink-pale); }
-h1 { font-family: var(--brush); font-weight: 400; font-size: clamp(2.7rem, 11vw, 4.6rem); line-height: 1.12; margin: 0; }
-p { margin: 0; max-width: 36em; }
-.lede { color: var(--ink-soft); }
-.head { display: flex; align-items: center; gap: .9rem; border-bottom: 1px solid var(--line); padding-bottom: .8rem; }
-.seal {
-  flex: none; width: 2.3rem; height: 2.3rem; display: grid; place-items: center;
-  background: var(--cinnabar); color: var(--seal-text);
-  font-family: var(--brush); font-size: 1.5rem; line-height: 1;
-  border-radius: 5px 3px 6px 3px; transform: rotate(-3deg);
-}
-h2 { font-family: var(--brush); font-weight: 400; font-size: clamp(1.6rem, 6vw, 2.1rem); line-height: 1.25; margin: 0; }
-.topics { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-.topics li { display: flex; flex-direction: column; gap: .3rem; padding-block: 1.1rem; border-bottom: 1px solid var(--line); }
-.topics a.title { color: var(--ink); font-size: 1.25rem; font-weight: 600; text-decoration: none; }
-.topics a.title:hover { color: var(--cinnabar); }
-.topics p { color: var(--ink-soft); font-size: .95rem; }
-.meta { font-size: .82rem; color: var(--ink-pale); }
-.meta a { color: var(--cinnabar); }
-a:focus-visible { outline: 2px solid var(--cinnabar); outline-offset: 3px; }
-footer { font-size: .82rem; color: var(--ink-pale); }
-.topics a.title::after { content: ' ↗'; font-size: .8em; color: var(--ink-pale); }
-.back { font-size: .9rem; } .back a { color: var(--cinnabar); }
-</style>
+<link rel="icon" type="image/png" href="../../assets/favicon.png">
+<link rel="stylesheet" href="../../assets/chmb23-study.css">
 </head>
 <body>
-<div class="scroll">
+<main class="scroll" id="main-content">
   <header>
     <div class="back"><a href="../../index.html">← 专题目录</a></div>
     <div class="eyebrow">ENTROPY · 2ND & 3RD LAW</div>
     <h1>熵、第二定律与自由能</h1>
-    <p class="lede">熵的两套测验：一套选择题，一套判断题。判断题有中文版和英文版两份讲义，内容对应同一测验，按阅读习惯任选一份。</p>
+    <p class="lede">两套各 26 题的测验，覆盖熵、第二和第三定律、自发性与热机。判断题的中英文讲义对应同一套题。</p>
+    <nav class="page-nav" aria-label="本页目录">
+      <a href="#files">PDF 讲义</a>
+      <a href="#practice">复习与自测</a>
+      <a href="#notes">讲义勘误与补充</a>
+    </nav>
   </header>
   <section aria-labelledby="files">
     <div class="head"><span class="seal" aria-hidden="true">熵</span><h2 id="files">讲义</h2></div>
@@ -87,7 +40,43 @@ footer { font-size: .82rem; color: var(--ink-pale); }
       </li>
     </ul>
   </section>
-  <footer>本目录收录 3 份 PDF · <a href="README.md" style="color:inherit">说明</a></footer>
-</div>
+  <section class="guide" aria-labelledby="practice">
+    <div class="head"><h2 id="practice">复习与自测</h2></div>
+    <ol>
+      <li>先做选择题第 1、4、5、6、18、21 题。画出体系边界，分开写体系熵变、热库熵变与总熵变。</li>
+      <li>再做判断题第 13、15、16、17、26 题。每题补写公式的适用条件，尤其是恒温、恒压或恒容，以及是否存在非体积功。</li>
+      <li>最后做选择题第 3、19、20 题。在同样的两热库之间比较热机、制冷机和热泵，计算温度比之前先换成 K。</li>
+    </ol>
+    <div>
+      <h3>绝热刚性容器内的自由膨胀</h3>
+      <p>1.00 mol 理想气体从左半腔自由进入真空右半腔，最后体积翻倍。边界绝热，且无其他功。求体系、环境与总熵变。</p>
+      <details>
+        <summary>查看自由膨胀计算</summary>
+        <p>实际过程 q = w = 0，所以 ΔU = 0，理想气体的终态温度等于初温。沿连接相同平衡端点的可逆等温路径计算，得到 ΔS<sub>sys</sub> = R ln 2 ≈ 5.76 J/K。环境无热交换，ΔS<sub>surr</sub> = 0，故 ΔS<sub>tot</sub> ≈ 5.76 J/K。</p>
+      </details>
+    </div>
+    <div>
+      <h3>同一循环的制冷和供暖 COP</h3>
+      <p>在 270 K 和 300 K 两热库之间运行理想可逆循环，求制冷 COP 和供暖 COP。两者为什么相差 1？</p>
+      <details>
+        <summary>查看 COP 计算</summary>
+        <p>制冷 COP = 270/(300 − 270) = 9，供暖 COP = 300/(300 − 270) = 10。每周期向热端供热 Q<sub>h</sub> = Q<sub>c</sub> + W<sub>in</sub>，所以 Q<sub>h</sub>/W<sub>in</sub> = Q<sub>c</sub>/W<sub>in</sub> + 1。对应温度给出理想可逆上限，实际装置还有换热温差与耗散。</p>
+      </details>
+    </div>
+    <p>继续练习带真实热容数据的水加热过程。<a href="../chmb23-review-sheets/index.html#water-example">液态水算例</a></p>
+  </section>
+  <section class="guide" aria-labelledby="notes">
+    <div class="head"><h2 id="notes">讲义勘误与补充</h2></div>
+    <ul>
+      <li><strong>选择题第 2、5 题</strong>。有限过程的 ΔS = q<sub>rev</sub>/T 要求所选可逆路径恒温。变温时积分 δq<sub>rev</sub>/T。向真空膨胀给出零边界功，绝热才给出 q = 0。</li>
+      <li><strong>选择题第 21 题</strong>。封闭体系的熵收支为 ΔS = ∫δq/T<sub>b</sub> + S<sub>gen</sub>，各处传热使用所选边界上对应的绝对温度 T<sub>b</sub>。因 S<sub>gen</sub> ≥ 0，故 ΔS ≥ ∫δq/T<sub>b</sub>，边界内无熵产生时该不等式取等号。判断整个过程可逆时，还须检查环境与热接触处的熵产生。可对照英文判断题第 15 题。<a href="thermodynamics_26_explained.pdf#page=17">定位 PDF 第 17 页</a></li>
+      <li><strong>选择题第 24 题</strong>。Q/T 是题设恒温环境吸热带来的熵变。完整的人体模型是开放系统，还涉及物质交换，需另列人体与环境各自的熵收支。</li>
+      <li><strong>选择题第 25 题</strong>。可逆凝固给出 ΔS<sub>sys</sub> = −22.0 J/K、ΔS<sub>surr</sub> = +22.0 J/K 和 ΔS<sub>tot</sub> = 0。任意完整热力学循环的工质都回到原来的熵，不可逆循环仍有正的总熵产生。</li>
+      <li><strong>选择题第 26 题</strong>。选项 C 的“需要输入功”适合电解、压缩制冷等示例。若耦合到另一自发过程，也可以驱动原本非自发的变化，此时把耦合过程一起纳入总熵或自由能判据。使用 ΔG = −TΔS<sub>tot</sub> 时，采用恒温恒压热库模型并只考虑体积功。</li>
+    </ul>
+    <p>拓展阅读涵盖熵的宏观与微观定义，以及冰和 CO 的残余熵。<a href="https://openstax.org/books/university-physics-volume-2/pages/4-7-entropy-on-a-microscopic-scale">OpenStax《University Physics》</a> · <a href="https://doi.org/10.3390/e10030274">Kozliak 与 Lambert（2008）</a></p>
+  </section>
+  <footer>题组来源标签与原始讲义一致。自测为本页补充。</footer>
+</main>
 </body>
 </html>

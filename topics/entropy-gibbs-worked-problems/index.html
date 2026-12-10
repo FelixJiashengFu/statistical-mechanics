@@ -3,69 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="用四道中英双语例题分清热力学状态量、路径量、第三定律熵和吉布斯能，并在线核对计算。">
 <title>熵、第三定律与吉布斯能 · 习题精讲</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="icon" type="image/png" href="../../assets/favicon.png">
+<link rel="stylesheet" href="../../assets/chmb23-study.css">
 <style>
-:root {
-  --paper: #ecebe3; --ink: #1b1c1a; --ink-soft: #4c4e4a; --ink-pale: #8b8d86;
-  --wash: rgba(27, 28, 26, .09); --line: rgba(27, 28, 26, .22);
-  --cinnabar: #ad3324; --seal-text: #f3ece0;
-  --brush: "Ma Shan Zheng", "STKaiti", "KaiTi", "Kaiti SC", serif;
-  --serif: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #141615; --ink: #dddcd2; --ink-soft: #b1b1a7; --ink-pale: #7d7f78;
-    --wash: rgba(221, 220, 210, .08); --line: rgba(221, 220, 210, .24);
-    --cinnabar: #d9583f; --seal-text: #1a1412; color-scheme: dark;
-  }
-}
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  background: radial-gradient(ellipse 70% 38rem at 85% -6rem, var(--wash), transparent 70%), var(--paper);
-  color: var(--ink);
-  font: 17px/1.9 var(--serif);
-}
-.scroll {
-  max-width: 46rem; margin-inline: auto;
-  padding-inline: clamp(16px, 5vw, 40px);
-  padding-block: clamp(2rem, 7vw, 4.5rem) 5rem;
-  display: flex; flex-direction: column; gap: clamp(2.5rem, 7vw, 4rem);
-}
-header, section { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
-.eyebrow { font-size: .82rem; letter-spacing: .32em; color: var(--ink-pale); }
-h1 { font-family: var(--brush); font-weight: 400; font-size: clamp(2.7rem, 11vw, 4.6rem); line-height: 1.12; margin: 0; }
-p { margin: 0; max-width: 36em; }
-.lede { color: var(--ink-soft); }
-.head { display: flex; align-items: center; gap: .9rem; border-bottom: 1px solid var(--line); padding-bottom: .8rem; }
-.seal {
-  flex: none; width: 2.3rem; height: 2.3rem; display: grid; place-items: center;
-  background: var(--cinnabar); color: var(--seal-text);
-  font-family: var(--brush); font-size: 1.5rem; line-height: 1;
-  border-radius: 5px 3px 6px 3px; transform: rotate(-3deg);
-}
-h2 { font-family: var(--brush); font-weight: 400; font-size: clamp(1.6rem, 6vw, 2.1rem); line-height: 1.25; margin: 0; }
-.topics { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-.topics li { display: flex; flex-direction: column; gap: .3rem; padding-block: 1.1rem; border-bottom: 1px solid var(--line); }
-.topics a.title { color: var(--ink); font-size: 1.25rem; font-weight: 600; text-decoration: none; }
-.topics a.title:hover { color: var(--cinnabar); }
-.topics p { color: var(--ink-soft); font-size: .95rem; }
-.meta { font-size: .82rem; color: var(--ink-pale); }
-.meta a { color: var(--cinnabar); }
-a:focus-visible { outline: 2px solid var(--cinnabar); outline-offset: 3px; }
-footer { font-size: .82rem; color: var(--ink-pale); }
-.topics a.title::after { content: ' ↗'; font-size: .8em; color: var(--ink-pale); }
-.back { font-size: .9rem; } .back a { color: var(--cinnabar); }
+a { color: var(--cinnabar); text-underline-offset: .15em; }
+:focus-visible { outline: 2px solid var(--cinnabar); outline-offset: 3px; }
+article { padding-bottom: 1.2rem; border-bottom: 1px solid var(--line); }
+h3 { font-size: 1.12rem; margin: 0 0 .4rem; }
+summary { cursor: pointer; font-weight: 600; }
+details { margin-top: .5rem; padding: .3rem .65rem; background: var(--wash); }
+details p { margin: .6rem 0; }
 </style>
 </head>
 <body>
-<div class="scroll">
+<main class="scroll">
   <header>
     <div class="back"><a href="../../index.html">← 专题目录</a></div>
     <div class="eyebrow">CHMB23 · ENTROPY · THIRD LAW · GIBBS ENERGY</div>
     <h1>熵、第三定律与吉布斯能</h1>
-    <p class="lede">四道经典习题，中英双语分步讲解，符号约定采用 Atkins（w = 外界对体系做的功）。</p>
+    <p class="lede">四道习题的中英双语全文见 PDF。可先在网页上做题，再逐题展开核对。采用化学热力学符号约定 Δ<i>U</i> = <i>q</i> + <i>w</i>，外界对体系做功为正。</p>
+    <nav class="jump" aria-label="页内导航">
+      <a href="#files">讲义</a>
+      <a href="#worked-checks">四题自查</a>
+      <a href="#errata">讲义勘误</a>
+    </nav>
   </header>
   <section aria-labelledby="files">
     <div class="head"><span class="seal" aria-hidden="true">熵</span><h2 id="files">讲义</h2></div>
@@ -77,7 +40,56 @@ footer { font-size: .82rem; color: var(--ink-pale); }
       </li>
     </ul>
   </section>
-  <footer>本目录收录 1 份 PDF · <a href="README.md" style="color:inherit">说明</a></footer>
-</div>
+  <section aria-labelledby="worked-checks">
+    <div class="head"><h2 id="worked-checks">先做四题，再展开核对</h2></div>
+    <article>
+      <h3>1. 相同始末态，两条膨胀路径</h3>
+      <p>1.00 mol 理想气体在 300.15 K 下从 3.00 atm 膨胀到 1.00 atm。分别用可逆路径与 1.00 atm 恒外压路径计算 <i>q</i>、<i>w</i>、Δ<i>U</i>、Δ<i>H</i>、体系熵、环境熵和总熵。两条路径都与 300.15 K 热浴交换热量。</p>
+      <details>
+        <summary>核对第 1 题（PDF 第 3–6 页）</summary>
+        <p>由 <i>pV</i> = <i>nRT</i> 得 <i>V</i><sub>f</sub>/<i>V</i><sub>i</sub> = 3。两条路径均有 Δ<i>U</i> = Δ<i>H</i> = 0，Δ<i>S</i><sub>sys</sub> = <i>nR</i> ln 3 ≈ +9.13 J/K。</p>
+        <p>可逆路径中 <i>w</i> = −<i>nRT</i> ln 3 ≈ −2.74 kJ，<i>q</i> ≈ +2.74 kJ，Δ<i>S</i><sub>surr</sub> ≈ −9.13 J/K，Δ<i>S</i><sub>tot</sub> = 0。</p>
+        <p>恒外压路径中 <i>w</i> = −<i>p</i><sub>ext</sub>Δ<i>V</i> ≈ −1.66 kJ，<i>q</i> ≈ +1.66 kJ。以实际热量求热浴熵变 Δ<i>S</i><sub>surr</sub> = −<i>q</i>/<i>T</i><sub>bath</sub> ≈ −5.54 J/K，Δ<i>S</i><sub>tot</sub> ≈ +3.59 J/K。自由膨胀可作额外检验，若实现相同的初末态且边界绝热和无功，则 <i>q</i> = <i>w</i> = 0，孤立体系的总熵增加约 9.13 J/K。</p>
+      </details>
+    </article>
+    <article>
+      <h3>2. 从 −10 °C 冰到 115 °C 水蒸气</h3>
+      <p>10.0 g 水在 1 bar 下从冰变为过热水蒸气。采用题给定压摩尔热容 37.6、75.3、33.6 J/(mol·K)，熔化焓 6.01 kJ/mol，气化焓 40.7 kJ/mol。写出能连接始末态的可逆步骤。</p>
+      <details>
+        <summary>核对第 2 题（PDF 第 7–9 页）</summary>
+        <p>按冰升温、熔化、水升温、气化、蒸汽升温的次序相加。各相定压升温项取 <i>nC</i><sub>p,m</sub> ln(<i>T</i><sub>f</sub>/<i>T</i><sub>i</sub>)，相变项取 <i>n</i>Δ<sub>trs</sub><i>H</i><sub>m</sub>/<i>T</i><sub>trs</sub>。以 18.02 g/mol 求得 <i>n</i> ≈ 0.5549 mol。</p>
+        <p>沿用 PDF 的近似相变温度，五段熵变约为 +0.778、+12.21、+13.04、+60.53、+0.735 J/K，总计 +87.3 J/K。将沸腾温度换成 1 bar 的 372.76 K，保留题给热容和焓，复算得 +87.33 J/K，仍可报告 +87.3 J/K。</p>
+      </details>
+    </article>
+    <article>
+      <h3>3. 用第三定律得到液态汞的摩尔熵</h3>
+      <p>从完美晶体的 <i>S</i><sub>m</sub>(0) = 0 出发。10 K 时固态汞的 <i>C</i><sub>p,m</sub> = 4.64 J/(mol·K)，继续升温到 234.3 K 增加 57.74 J/(mol·K)。熔化焓为 2322 J/mol，液态继续升温至 298.0 K 增加 6.85 J/(mol·K)。按题设 <i>C</i><sub>p,m</sub> ∝ <i>T</i><sup>3</sup> 外推 0–10 K。</p>
+      <details>
+        <summary>核对第 3 题（PDF 第 10–11 页）</summary>
+        <p>积分 ∫<i>C</i><sub>p,m</sub>/<i>T</i> d<i>T</i> 给出低温段 4.64/3 ≈ 1.55 J/(mol·K)，熔化段为 2322/234.3 ≈ 9.91 J/(mol·K)。保留中间位数相加为 76.047 J/(mol·K)，约 76.0 J/(mol·K)。</p>
+        <p>NIST Chemistry WebBook 的液态汞标准摩尔熵表列值为 75.90 ± 0.12 J/(mol·K)。练习值与表列中心值相差约 0.15 J/(mol·K)，课堂外推和数据舍入都会影响数值。<a href="https://webbook.nist.gov/cgi/cbook.cgi?ID=C7439976&amp;Units=SI&amp;Mask=2#Thermo-Condensed">NIST 液态汞热化学表</a></p>
+      </details>
+    </article>
+    <article>
+      <h3>4. 用两条路线算等温膨胀的 Δ<i>G</i></h3>
+      <p>2.5 mmol 理想气体在 300 K 从 42 cm³ 膨胀到 600 cm³。分别由定温积分与焓熵关系求 Δ<i>G</i>。</p>
+      <details>
+        <summary>核对第 4 题（PDF 第 12–13 页）</summary>
+        <p>定温积分 ∫<i>V</i> d<i>p</i> = <i>nRT</i> ln(<i>p</i><sub>f</sub>/<i>p</i><sub>i</sub>) = <i>nRT</i> ln(42/600) ≈ −16.6 J。用 Δ<i>H</i> = 0、Δ<i>S</i> ≈ +0.0553 J/K 代入 Δ<i>G</i> = Δ<i>H</i> − <i>T</i>Δ<i>S</i> 也得到约 −16.6 J，按两位有效数字报告 −17 J。</p>
+        <p>定温积分给出始末平衡态的状态函数差。把 Δ<i>G</i> 的符号直接用作自发性判据时，需要另外满足恒温恒压和相应功的条件。</p>
+      </details>
+    </article>
+  </section>
+  <section aria-labelledby="errata">
+    <div class="head"><h2 id="errata">讲义勘误与适用条件</h2></div>
+    <ul class="reading">
+      <li><strong>封面及第 2、6、14 页，熵公式。</strong> 一般写成 d<i>S</i> = δ<i>q</i><sub>rev</sub>/<i>T</i>。体系熵可用可逆路径积分。环境熵用实际热量，并在环境能近似为单一恒温热浴时取 Δ<i>S</i><sub>surr</sub> = −<i>q</i><sub>actual</sub>/<i>T</i><sub>bath</sub>。</li>
+      <li><strong>第 7–9 页，压力和沸点。</strong> 373.15 K 对应常压沸点的教科书近似，题干的 1 bar 则对应约 372.76 K。可以在<a href="../phase-equilibria-lecture/index.html#boiling-calculator">纯水平衡沸点计算</a>中分别选择 1 bar 和 1 atm 核对。</li>
+      <li><strong>第 10–11、14 页，第三定律与外推。</strong> 零温熵取零的参照适用于完美晶体。<i>T</i><sup>3</sup> 表示此题所用的低温晶格热容近似。对真实金属做精密外推时还需考虑电子等其他热容贡献。</li>
+    </ul>
+    <p>参考 <a href="https://openstax.org/books/chemistry-2e/pages/16-3-the-second-and-third-laws-of-thermodynamics">OpenStax Chemistry 2e §16.3 第二与第三定律</a>及 <a href="https://openstax.org/books/chemistry-2e/pages/16-4-free-energy">§16.4 吉布斯能</a>。</p>
+    <p><a href="../chmb23-review-sheets/index.html">查看 CHMB23 复习速查表</a></p>
+  </section>
+</main>
 </body>
 </html>

@@ -3,40 +3,41 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="水墨风格讲解：从巨正则配分函数推出等温气压公式 p(z) = p(0)·exp(−βmgz)。">
+<meta name="description" content="推导重力场中的等温气压公式，并用可调气体、温度和高度的气柱图验证标高与压力比。">
 <style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>重力场中的理想气体</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600;900&display=swap">
+<link rel="icon" type="image/png" href="../../assets/favicon.png">
 <style>
 /* 布局：一幅竖轴长卷。单栏正文居中，气柱画作为卷首之后的主景，公式留白独行。 */
 :root {
+  color-scheme: light;
   --paper: #ecebe3;
   --paper-deep: #e1dfd4;
   --ink: #1b1c1a;
   --ink-rgb: 27, 28, 26;
   --ink-soft: #4c4e4a;
-  --ink-pale: #8b8d86;
+  --ink-pale: #63665f;
   --wash: rgba(27, 28, 26, .09);
   --line: rgba(27, 28, 26, .22);
   --cinnabar: #ad3324;
   --cin-rgb: 173, 51, 36;
   --seal-text: #f3ece0;
-  --brush: "Ma Shan Zheng", "STKaiti", "KaiTi", "Kaiti SC", serif;
-  --serif: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  --brush: "STKaiti", "KaiTi", "Kaiti SC", "Noto Serif CJK SC", serif;
+  --serif: "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", serif;
   --math: "STIX Two Math", "Cambria Math", "Latin Modern Math", "Times New Roman", serif;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --paper: #141615; --paper-deep: #1c1f1d; --ink: #dddcd2; --ink-rgb: 221, 220, 210;
-    --ink-soft: #b1b1a7; --ink-pale: #7d7f78; --wash: rgba(221, 220, 210, .08);
-    --line: rgba(221, 220, 210, .24); --cinnabar: #d9583f; --cin-rgb: 217, 88, 63;
+    --ink-soft: #b1b1a7; --ink-pale: #a9aba2; --wash: rgba(221, 220, 210, .08);
+    --line: rgba(221, 220, 210, .24); --cinnabar: #ef816b; --cin-rgb: 239, 129, 107;
     --seal-text: #1a1412; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --paper: #141615; --paper-deep: #1c1f1d; --ink: #dddcd2; --ink-rgb: 221, 220, 210;
-  --ink-soft: #b1b1a7; --ink-pale: #7d7f78; --wash: rgba(221, 220, 210, .08);
-  --line: rgba(221, 220, 210, .24); --cinnabar: #d9583f; --cin-rgb: 217, 88, 63;
+  --ink-soft: #b1b1a7; --ink-pale: #a9aba2; --wash: rgba(221, 220, 210, .08);
+  --line: rgba(221, 220, 210, .24); --cinnabar: #ef816b; --cin-rgb: 239, 129, 107;
   --seal-text: #1a1412; color-scheme: dark;
 }
 
@@ -52,14 +53,16 @@ body {
   line-height: 1.95;
 }
 .scroll {
+  --section-gap: clamp(3rem, 8vw, 5rem);
   max-width: 46rem;
   margin-inline: auto;
   padding-inline: clamp(16px, 5vw, 40px);
   padding-block: clamp(2rem, 7vw, 4.5rem) 5rem;
   display: flex;
   flex-direction: column;
-  gap: clamp(3rem, 8vw, 5rem);
+  gap: var(--section-gap);
 }
+main { display: flex; flex-direction: column; gap: var(--section-gap); min-width: 0; }
 section, header { display: flex; flex-direction: column; gap: 1.15rem; min-width: 0; }
 p { margin: 0; max-width: 36em; }
 i.m { font-family: var(--math); font-style: italic; font-size: 1.06em; white-space: nowrap; }
@@ -67,6 +70,9 @@ i.m b { font-style: normal; font-weight: 400; }
 sub, sup { font-size: .68em; line-height: 0; }
 strong { font-weight: 600; }
 .red { color: var(--cinnabar); }
+a { color: var(--cinnabar); }
+.back { font-size: .9rem; }
+.jump { display: flex; flex-wrap: wrap; gap: .3rem 1rem; font-size: .9rem; }
 
 /* 卷首 */
 .eyebrow { font-size: .82rem; letter-spacing: .32em; color: var(--ink-pale); }
@@ -137,26 +143,29 @@ math { font-family: var(--math); font-size: 1.16em; }
 #column {
   display: block;
   width: 100%;
-  height: clamp(380px, 62vw, 500px);
+  height: clamp(320px, 62vw, 500px);
   border-bottom: 1px solid var(--line);
 }
-.controls { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: flex-end; }
+.controls { display: grid; gap: 1rem; }
+.control-row { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; align-items: flex-end; }
 .ctl { display: flex; flex-direction: column; gap: .4rem; min-width: 0; }
 .ctl.grow { flex: 1 1 14rem; }
-.ctl-label { font-size: .8rem; letter-spacing: .18em; color: var(--ink-pale); }
+.ctl-label { font-size: .85rem; color: var(--ink-pale); }
 .chips { display: flex; flex-wrap: wrap; gap: .4rem; }
-.chips button {
+.chips button, select {
   font: inherit; font-size: .92rem; line-height: 1.2;
   color: var(--ink);
   background: transparent;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: .55rem;
   padding: .38rem .8rem;
+  min-height: 36px;
   cursor: pointer;
 }
 .chips button:hover { border-color: var(--ink); }
 .chips button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-button:focus-visible, input:focus-visible { outline: 2px solid var(--cinnabar); outline-offset: 3px; }
+.chips button:disabled { cursor: default; opacity: .7; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, .mm:focus-visible { outline: 2px solid var(--cinnabar); outline-offset: 3px; }
 input[type="range"] { width: 100%; accent-color: var(--cinnabar); margin: 0; height: 1.6rem; }
 .readout {
   display: grid;
@@ -169,6 +178,10 @@ input[type="range"] { width: 100%; accent-color: var(--cinnabar); margin: 0; hei
 .readout dd { margin: 0; font-size: clamp(1.2rem, 4.6vw, 1.6rem); font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.4; }
 .readout dd small { font-size: .6em; font-weight: 400; color: var(--ink-soft); }
 .note { font-size: .86rem; color: var(--ink-pale); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 28rem) {
+  .readout { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 
 .diagram { max-width: 30rem; width: 100%; }
 .diagram svg { display: block; width: 100%; height: auto; }
@@ -183,57 +196,99 @@ footer { font-size: .82rem; color: var(--ink-pale); border-top: 1px solid var(--
 <div class="scroll">
 
 <header>
+  <div class="back"><a href="../../index.html">← 专题目录</a></div>
   <div class="eyebrow">统计力学 · 第六题 · 巨正则系综</div>
   <h1>重力场中的<br>理想气体</h1>
   <p class="lede">山越高，气越薄。这道题要你从配分函数出发，说清楚为什么气压随高度按指数衰减。</p>
   <div class="problem">
-    <p>理想气体处于均匀重力场中。<i class="m">N</i> 个分子在高度 <i class="m">z</i> 处的势能为 <i class="m">Mgz</i>，其中 <i class="m">M = mN</i>。体系温度处处相同、无限大，并且局域平衡，所以可以对每个高度写局域配分函数。</p>
+    <p>单组分理想气体处于均匀重力场中，整体处于等温平衡。取地面为势能零点，高度 <i class="m">z</i> 处每个分子的外势能为 <i class="m">mgz</i>，其中 <i class="m">m</i> 为分子质量，<i class="m">g</i> 为重力加速度。</p>
     <ol>
       <li>证明高度 <i class="m">z</i> 处、体积 <i class="m">V</i> 内的巨正则配分函数是式 (2.3.6)。</li>
       <li>说明改变 <i class="m">z</i> 等价于改变化学势 <i class="m">μ</i>，并由此证明 <i class="m">p(z) = p(0)&thinsp;e<sup>−βmgz</sup></i>。</li>
     </ol>
   </div>
+  <nav class="jump" aria-label="本页目录"><a href="#h-fig">气柱实验</a><a href="#h-1">配分函数</a><a href="#h-2">气压公式</a><a href="#h-model">标准大气对照</a></nav>
 </header>
 
+<main>
 <section aria-labelledby="h-fig">
   <div class="head"><span class="seal" aria-hidden="true">观</span><h2 id="h-fig">先看结论长什么样</h2></div>
-  <p>左边是一根等温气柱，每个墨点是一团分子；右边是同一高度轴上的气压曲线。换一种气体或者调温度，看墨色怎样变淡。</p>
+  <p>左边的墨点抽样显示相对数密度，右边的曲线给出同一高度的相对气压。改变气体或温度，再移动取样高度，观察两者如何随高度下降。</p>
   <div class="figure">
-    <canvas id="column" role="img" aria-label="等温气柱中分子数密度与气压随高度指数衰减的示意图"></canvas>
-    <div class="controls">
-      <div class="ctl">
-        <span class="ctl-label" id="gas-label">气体</span>
-        <div class="chips" id="gases" role="group" aria-labelledby="gas-label"></div>
+    <canvas id="column" role="img" aria-label="等温气柱中相对数密度与相对气压随高度指数衰减的示意图" aria-describedby="column-note" hidden></canvas>
+    <p class="note" id="canvas-unavailable" hidden>浏览器无法绘制气柱图，调节参数仍可查看解析读数。</p>
+    <div id="controls" class="controls" hidden>
+      <div class="control-row">
+        <div class="ctl grow">
+          <span class="ctl-label" id="gas-label">单组分气体</span>
+          <div class="chips" id="gases" role="group" aria-labelledby="gas-label"></div>
+          <p class="note" id="gas-out">氮气 · 28.01 u</p>
+        </div>
+        <div class="ctl grow">
+          <label class="ctl-label" for="temp">温度</label>
+          <input type="range" id="temp" min="100" max="600" step="1" value="288">
+          <output id="temp-out" class="note" for="temp" aria-live="off">288 K</output>
+        </div>
       </div>
-      <div class="ctl grow">
-        <label class="ctl-label" for="temp">温度 <span id="temp-out" class="red">288 K</span></label>
-        <input type="range" id="temp" min="100" max="600" step="1" value="288">
+      <div class="control-row">
+        <div class="ctl">
+          <label class="ctl-label" for="axis">纵轴</label>
+          <select id="axis">
+            <option value="km">高度 z（0–30 km）</option>
+            <option value="scaled">标高倍数 z/H（0–3）</option>
+          </select>
+        </div>
+        <div class="ctl grow">
+          <label class="ctl-label" for="probe">取样高度</label>
+          <input type="range" id="probe" min="0" max="30" step="0.01" value="8.85">
+          <output id="probe-out" class="note" for="probe" aria-live="off">8.85 km</output>
+        </div>
+      </div>
+      <div class="chips" role="group" aria-label="取样高度快捷选项">
+        <button type="button" data-probe="ground">地面</button>
+        <button type="button" data-probe="half">半压高度</button>
+        <button type="button" data-probe="scale">一个标高</button>
+        <button type="button" data-probe="everest">珠峰高度</button>
+      </div>
+      <div class="chips">
+        <button type="button" id="motion" aria-pressed="false">墨点动画</button>
+        <button type="button" id="reset">恢复初始参数</button>
       </div>
     </div>
+    <p class="note" id="static-reading">启用 JavaScript 可调整实验参数。下表给出 N₂ 在 288 K 时的默认模型读数。</p>
     <dl class="readout">
-      <div><dt>标高 <i class="m">H = kT/mg</i></dt><dd id="r-h">—</dd></div>
-      <div><dt>珠峰顶气压 <i class="m">p/p<sub>0</sub></i></dt><dd id="r-ev">—</dd></div>
-      <div><dt>气压减半的高度</dt><dd id="r-half">—</dd></div>
+      <div><dt>标高 <i class="m">H = kT/mg</i></dt><dd><span id="r-h">8.72</span> <small>km</small></dd></div>
+      <div><dt>半压高度 <i class="m">H ln 2</i></dt><dd><span id="r-half">6.04</span> <small>km</small></dd></div>
+      <div><dt>珠峰高度处 <i class="m">p/p<sub>0</sub></i></dt><dd id="r-ev">0.3623</dd></div>
+      <div><dt>取样高度</dt><dd><span id="r-z">8.85</span> <small>km</small></dd></div>
+      <div><dt>取样处 <i class="m">p/p<sub>0</sub> = n/n<sub>0</sub></i></dt><dd id="r-probe">0.3623</dd></div>
+      <div><dt>取样处 <i class="m">ln(p/p<sub>0</sub>)</i></dt><dd id="r-log">−1.0152</dd></div>
     </dl>
-    <p class="note">每升高一个标高 <i class="m">H</i>，气压降到原来的 <i class="m">1/e</i>。分子越重、温度越低，<i class="m">H</i> 越小，气体越贴着地面。山形按 8.85 km 的珠峰高度绘制；真实大气并不等温，这里只画题目里的等温模型。</p>
+    <p class="sr-only" id="experiment-status" role="status"></p>
+    <p class="note" id="column-note">图中各组以相同的地面相对数密度起算。山形仅在 km 纵轴下展示，最高峰标在 8.85 km。动画只改变墨点位置，所有读数始终来自解析公式。</p>
   </div>
+  <h3>三个动手实验</h3>
+  <ol class="steps">
+    <li><strong>隔离质量和温度。</strong>固定 288 K，比较 H₂ 和 Xe 在珠峰高度处的压力比。再固定 N₂，把温度从 150 K 调到 300 K，检查标高是否翻倍。</li>
+    <li><strong>核对两个特征高度。</strong>用快捷按钮取样，核对 <i class="m">z = H ln 2</i> 处的压力比为 0.5，<i class="m">z = H</i> 处为 <i class="m">1/e ≈ 0.3679</i>。快捷高度超出当前纵轴时会切换纵轴。</li>
+    <li><strong>比较无量纲曲线。</strong>切到 <i class="m">z/H</i> 纵轴，取样一个标高，再换气体或温度。取样公里数会改变，曲线和该点的压力比保持一致。km 纵轴下改变气体或温度时，取样公里数保持固定。</li>
+  </ol>
 </section>
 
 <section aria-labelledby="h-1">
   <div class="head"><span class="seal" aria-hidden="true">一</span><h2 id="h-1">高度 z 处的巨正则配分函数</h2></div>
 
   <h3>哈密顿量多了一项</h3>
-  <p>取高度 <i class="m">z</i> 附近的一小块体积 <i class="m">V</i>。它足够小，里面每个分子的高度都可以当作 <i class="m">z</i>；又足够大，可以谈统计平均。这就是“局域平衡”的意思。于是 <i class="m">N</i> 个分子的哈密顿量只比 <i class="m">z = 0</i> 时多一个常数：</p>
+  <p>取高度 <i class="m">z</i> 附近的一小块体积 <i class="m">V</i>。局部仍适用平衡态状态方程，且小块厚度 <i class="m">Δz ≪ H</i>，以至于外势能在其中近似恒定。对固定粒子数 <i class="m">N</i>，重力贡献约为 <i class="m">Nmgz</i>。记无外势的哈密顿量为 <i class="m">ℋ<sub>0</sub></i>。</p>
   <div class="eq"><div class="mm"><math display="block">
-    <mi>H</mi><mo>=</mo><msub><mi>H</mi><mn>0</mn></msub><mo>+</mo>
+    <mi>ℋ</mi><mo>=</mo><msub><mi>ℋ</mi><mn>0</mn></msub><mo>+</mo>
     <munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover>
     <mi>m</mi><mi>g</mi><msub><mi>z</mi><mi>i</mi></msub>
-    <mo>=</mo><msub><mi>H</mi><mn>0</mn></msub><mo>+</mo><mi>N</mi><mi>m</mi><mi>g</mi><mi>z</mi>
-    <mo>=</mo><msub><mi>H</mi><mn>0</mn></msub><mo>+</mo><mi>M</mi><mi>g</mi><mi>z</mi>
+    <mo>≈</mo><msub><mi>ℋ</mi><mn>0</mn></msub><mo>+</mo><mi>N</mi><mi>m</mi><mi>g</mi><mi>z</mi>
   </math></div><span class="no"></span></div>
 
   <h3>代入巨正则配分函数的定义</h3>
-  <p>巨正则配分函数是各粒子数的正则配分函数 <i class="m">Z<sub>N</sub></i> 按 <i class="m">e<sup>βμN</sup></i> 加权求和：</p>
+  <p>令 <i class="m">β = 1/(kT)</i>，<i class="m">μ</i> 表示包含外势的每粒子化学势。巨正则配分函数是各粒子数的正则配分函数 <i class="m">Z<sub>N</sub></i> 按 <i class="m">e<sup>βμN</sup></i> 加权求和。</p>
   <div class="eq"><div class="mm"><math display="block">
     <mi>Q</mi><mo>=</mo>
     <munderover><mo>∑</mo><mrow><mi>N</mi><mo>=</mo><mn>0</mn></mrow><mi>∞</mi></munderover>
@@ -243,15 +298,15 @@ footer { font-size: .82rem; color: var(--ink-pale); border-top: 1px solid var(--
     <msub><mi>Z</mi><mi>N</mi></msub><mo>=</mo>
     <mfrac><mn>1</mn><mrow><msup><mi>h</mi><mrow><mn>3</mn><mi>N</mi></mrow></msup><mi>N</mi><mo>!</mo></mrow></mfrac>
     <mo>∫</mo><mi mathvariant="normal">d</mi><mi mathvariant="normal">Γ</mi><mspace width=".25em"></mspace>
-    <msup><mi>e</mi><mrow><mo>−</mo><mi>β</mi><mi>H</mi></mrow></msup>
+    <msup><mi>e</mi><mrow><mo>−</mo><mi>β</mi><mi>ℋ</mi></mrow></msup>
   </math></div><span class="no"></span></div>
-  <p>其中 <i class="m">h<sup>3N</sup></i> 是相空间体积的量子单位，<i class="m">N!</i> 修正全同粒子的重复计数。把上面的 <i class="m">H</i> 代进去，就得到题目要的结果：</p>
+  <p>其中 <i class="m">h<sup>3N</sup></i> 是相空间体积的量子单位，<i class="m">N!</i> 修正全同粒子的重复计数。在薄层近似下代入 <i class="m">ℋ</i>，得到式 (2.3.6)。</p>
   <div class="eq"><div class="mm"><math display="block">
     <mi>Q</mi><mo>(</mo><mi>μ</mi><mo>,</mo><mi>V</mi><mo>,</mo><mi>T</mi><mo>,</mo><mi>z</mi><mo>)</mo><mo>=</mo>
     <munderover><mo>∑</mo><mrow><mi>N</mi><mo>=</mo><mn>0</mn></mrow><mi>∞</mi></munderover>
     <mfrac><msup><mi>e</mi><mrow><mi>β</mi><mi>μ</mi><mi>N</mi></mrow></msup><mrow><msup><mi>h</mi><mrow><mn>3</mn><mi>N</mi></mrow></msup><mi>N</mi><mo>!</mo></mrow></mfrac>
     <mo>∫</mo><mi mathvariant="normal">d</mi><mi mathvariant="normal">Γ</mi><mspace width=".25em"></mspace>
-    <msup><mi>e</mi><mrow><mo>−</mo><mi>β</mi><mo>(</mo><msub><mi>H</mi><mn>0</mn></msub><mo>+</mo><mi>M</mi><mi>g</mi><mi>z</mi><mo>)</mo></mrow></msup>
+    <msup><mi>e</mi><mrow><mo>−</mo><mi>β</mi><mo>(</mo><msub><mi>ℋ</mi><mn>0</mn></msub><mo>+</mo><mi>N</mi><mi>m</mi><mi>g</mi><mi>z</mi><mo>)</mo></mrow></msup>
   </math></div><span class="no">(2.3.6)</span></div>
 </section>
 
@@ -259,23 +314,23 @@ footer { font-size: .82rem; color: var(--ink-pale); border-top: 1px solid var(--
   <div class="head"><span class="seal" aria-hidden="true">二</span><h2 id="h-2">高度就是化学势的平移</h2></div>
 
   <h3>把重力项提到积分外面</h3>
-  <p><i class="m">Mgz = Nmgz</i> 不依赖相空间坐标，可以直接提出积分。它和 <i class="m">e<sup>βμN</sup></i> 一样都是 <i class="m">N</i> 的指数，于是两者合并：</p>
+  <p>薄层内的 <i class="m">z</i> 是固定的参考高度，所以 <i class="m">e<sup>−βNmgz</sup></i> 可移到积分外，与 <i class="m">e<sup>βμN</sup></i> 合并。</p>
   <div class="eq"><div class="mm"><math display="block">
     <mi>Q</mi><mo>(</mo><mi>μ</mi><mo>,</mo><mi>V</mi><mo>,</mo><mi>T</mi><mo>,</mo><mi>z</mi><mo>)</mo><mo>=</mo>
     <munderover><mo>∑</mo><mrow><mi>N</mi><mo>=</mo><mn>0</mn></mrow><mi>∞</mi></munderover>
     <mfrac><msup><mi>e</mi><mrow><mi>β</mi><mo>(</mo><mi>μ</mi><mo>−</mo><mi>m</mi><mi>g</mi><mi>z</mi><mo>)</mo><mi>N</mi></mrow></msup><mrow><msup><mi>h</mi><mrow><mn>3</mn><mi>N</mi></mrow></msup><mi>N</mi><mo>!</mo></mrow></mfrac>
     <mo>∫</mo><mi mathvariant="normal">d</mi><mi mathvariant="normal">Γ</mi><mspace width=".25em"></mspace>
-    <msup><mi>e</mi><mrow><mo>−</mo><mi>β</mi><msub><mi>H</mi><mn>0</mn></msub></mrow></msup>
+    <msup><mi>e</mi><mrow><mo>−</mo><mi>β</mi><msub><mi>ℋ</mi><mn>0</mn></msub></mrow></msup>
   </math></div><span class="no"></span></div>
-  <p>右边正是 <i class="m">z = 0</i> 处的配分函数，只是化学势换成了 <i class="m">μ − mgz</i>：</p>
+  <p>右边等于 <i class="m">z = 0</i> 处用 <i class="m">μ − mgz</i> 代入所得的配分函数。</p>
   <div class="eq"><div class="mm"><math display="block">
     <mi>Q</mi><mo>(</mo><mi>μ</mi><mo>,</mo><mi>V</mi><mo>,</mo><mi>T</mi><mo>,</mo><mi>z</mi><mo>)</mo><mo>=</mo>
     <mi>Q</mi><mo>(</mo><mi>μ</mi><mo>−</mo><mi>m</mi><mi>g</mi><mi>z</mi><mo>,</mo><mspace width=".2em"></mspace><mi>V</mi><mo>,</mo><mi>T</mi><mo>,</mo><mspace width=".2em"></mspace><mn>0</mn><mo>)</mo>
   </math></div><span class="no"></span></div>
-  <p>各高度的气体可以互相交换分子，平衡时 <i class="m">μ</i> 和 <i class="m">T</i> 处处相同。所以高度 <i class="m">z</i> 处的气体，和一团放在地面、化学势降低了 <i class="m">mgz</i> 的气体，在热力学上没有区别。<strong>升高 <i class="m">z</i> 等价于把化学势调低 <i class="m">mgz</i>。</strong></p>
+  <p>各高度可交换分子，平衡时 <strong>包含外势的化学势</strong> <i class="m">μ = μ<sub>loc</sub>(z) + mgz</i> 处处相同。方程中用于局部状态方程的内禀化学势 <i class="m">μ<sub>loc</sub>(z) = μ − mgz</i> 随高度线性降低。</p>
 
   <div class="diagram">
-    <svg viewBox="0 0 360 200" role="img" aria-label="总化学势 μ 不随高度变化；有效化学势 μ 减 mgz 随高度线性下降，两者之差为 mgz">
+    <svg viewBox="0 0 360 200" role="img" aria-label="总化学势 μ 不随高度变化，有效化学势 μ 减 mgz 随高度线性下降，两者之差为 mgz">
       <line x1="40" y1="16" x2="40" y2="176" stroke="var(--ink-pale)" stroke-width="1" fill="none"/>
       <line x1="40" y1="176" x2="348" y2="176" stroke="var(--ink-pale)" stroke-width="1" fill="none"/>
       <text x="344" y="193" text-anchor="end" class="it">z</text>
@@ -287,12 +342,12 @@ footer { font-size: .82rem; color: var(--ink-pale); border-top: 1px solid var(--
       <text x="270" y="96" class="it">mgz</text>
       <text x="48" y="40" style="fill:var(--cinnabar)"><tspan class="it" style="fill:var(--cinnabar)">μ</tspan>　各高度相同</text>
       <text x="48" y="128"><tspan class="it">μ − mgz</tspan></text>
-      <text x="48" y="146">气体在高度 z 的有效化学势</text>
+      <text x="48" y="146">气体在高度 z 的内禀化学势</text>
     </svg>
   </div>
 
   <h3>用上理想气体的化学势</h3>
-  <p>对理想气体，<i class="m">z = 0</i> 处的积分可以算出来：动量积分给出热波长 <i class="m">Λ = h / √(2πmkT)</i>，坐标积分给出 <i class="m">V<sup>N</sup></i>。求和是一个指数级数：</p>
+  <p>对经典稀薄理想气体，先计入平动自由度。动量积分给出热德布罗意波长 <i class="m">Λ = h / √(2πmkT)</i>，坐标积分给出 <i class="m">V<sup>N</sup></i>，对粒子数求和得到指数级数。若分子还有转动或振动自由度，其内配分因子在同温下对各高度相同，在压力比里抵消。</p>
   <div class="eq"><div class="mm"><math display="block">
     <mi>Q</mi><mo>(</mo><mi>μ</mi><mo>,</mo><mi>V</mi><mo>,</mo><mi>T</mi><mo>,</mo><mn>0</mn><mo>)</mo><mo>=</mo>
     <munderover><mo>∑</mo><mrow><mi>N</mi><mo>=</mo><mn>0</mn></mrow><mi>∞</mi></munderover>
@@ -309,7 +364,7 @@ footer { font-size: .82rem; color: var(--ink-pale); border-top: 1px solid var(--
     <mi>μ</mi><mo>=</mo><mi>k</mi><mi>T</mi><mspace width=".2em"></mspace><mi>ln</mi>
     <mrow><mo>(</mo><mfrac><mrow><mi>p</mi><msup><mi mathvariant="normal">Λ</mi><mn>3</mn></msup></mrow><mrow><mi>k</mi><mi>T</mi></mrow></mfrac><mo>)</mo></mrow>
   </math></div><span class="no"></span></div>
-  <p>这就是提示里说的理想气体化学势公式。压强正比于 <i class="m">e<sup>βμ</sup></i>，而温度不变时 <i class="m">Λ</i> 也不变。</p>
+  <p>在固定温度下，<i class="m">Λ</i> 固定，压强正比于内禀化学势的指数。上式写的是势能零点，所以此处的内禀化学势等于 <i class="m">μ</i>。</p>
 
   <h3>把 μ 换成 μ − mgz</h3>
   <div class="eq final"><div class="mm"><math display="block">
@@ -325,195 +380,415 @@ footer { font-size: .82rem; color: var(--ink-pale); border-top: 1px solid var(--
 <section aria-labelledby="h-3">
   <div class="head"><span class="seal" aria-hidden="true">验</span><h2 id="h-3">两个检查</h2></div>
   <ol class="steps">
-    <li><strong>流体静力学。</strong>对结果求导得 <i class="m">dp/dz = −βmg&thinsp;p</i>。理想气体的数密度 <i class="m">ρ = βp</i>，所以 <i class="m">dp/dz = −ρmg</i>，正好是一层气体托住它上方气体重量的条件。</li>
-    <li><strong>玻尔兹曼因子。</strong>密度 <i class="m">ρ(z) = ρ(0)&thinsp;e<sup>−βmgz</sup></i>，就是单个分子处在势能 <i class="m">mgz</i> 的玻尔兹曼权重。统计力学的两条路给出同一个答案。</li>
+    <li><strong>流体静力学。</strong>由结果求导得 <i class="m">dp/dz = −βmg&thinsp;p</i>。理想气体数密度 <i class="m">n = βp</i>，质量密度 <i class="m">ρ = mn</i>，所以 <i class="m">dp/dz = −ρg</i>。</li>
+    <li><strong>玻尔兹曼因子。</strong>经典理想气体中，动量积分在各高度相同，而位置的统计权重是 <i class="m">e<sup>−βmgz</sup></i>。因此 <i class="m">n(z)/n(0) = e<sup>−βmgz</sup></i>，等温下它也等于 <i class="m">p(z)/p(0)</i>。这个结果给出连续的局域剖面，只要满足模型条件，有限高度的气柱内也可用。</li>
   </ol>
-  <p>答题时的骨架只有三步：重力只给哈密顿量加常数 <i class="m">Nmgz</i>；这个常数并进 <i class="m">e<sup>βμN</sup></i>，等效为 <i class="m">μ → μ − mgz</i>；理想气体 <i class="m">p ∝ e<sup>βμ</sup></i>，于是 <i class="m">p</i> 随高度指数衰减。</p>
+  <p>推导的关键是把固定高度处的 <i class="m">e<sup>−βNmgz</sup></i> 并入粒子数权重，再把得到的 <i class="m">μ − mgz</i> 代入局部理想气体状态方程。</p>
 </section>
 
-<footer>图中常数：<i class="m">k</i> = 1.380649×10<sup>−23</sup> J/K，<i class="m">g</i> = 9.81 m/s²，原子质量单位 1.66054×10<sup>−27</sup> kg。</footer>
+<section aria-labelledby="h-model">
+  <div class="head"><span class="seal" aria-hidden="true">用</span><h2 id="h-model">等温模型与标准大气</h2></div>
+  <p>本页默认的 288 K 纯 N₂ 气柱，在 8.85 km 处给出 <i class="m">p/p<sub>0</sub> ≈ 0.3623</i>。美国标准大气 1976 的对流层模型取海平面温度 288.15 K、压力 101.325 kPa，温度每升高 1 km 降低 6.5 K。在位势高度 8.85 km 处，该标准模型给出 <i class="m">p/p<sub>0</sub> ≈ 0.3102</i>，即约 31.4 kPa。两项都是模型值，登山实际气压会随天气和温度剖面变化。 <a href="https://ntrs.nasa.gov/citations/19770009539">U.S. Standard Atmosphere, 1976</a> · <a href="https://www.britannica.com/place/Mount-Everest">珠峰高度</a></p>
+  <p>对采用常数 <i class="m">g</i> 和固定比气体常数 <i class="m">R<sub>s</sub></i> 的静力学模型，<i class="m">d ln p/dz = −g/(R<sub>s</sub>T(z))</i>。若 <i class="m">T(z) = T<sub>0</sub> − Lz</i>，积分得到 <i class="m">p/p<sub>0</sub> = (1 − Lz/T<sub>0</sub>)<sup>g/(R<sub>s</sub>L)</sup></i>。代入标准重力加速度和 <i class="m">R<sub>s</sub> ≈ 287.053</i> J/(kg·K) 即可复算。标准大气对流层公式适用于 0–11 km 的位势高度。取 <i class="m">L → 0</i> 即回到等温指数律。</p>
+</section>
+</main>
+
+<footer>气柱计算采用 <i class="m">k</i> = 1.380649×10<sup>−23</sup> J/K、标准重力加速度 <i class="m">g</i> = 9.80665 m/s²、统一原子质量单位 <i class="m">u</i> ≈ 1.66053906892×10<sup>−27</sup> kg。气体质量为交互面板所示的近似值。 <a href="https://www.bipm.org/en/measurement-units/si-defining-constants">BIPM SI 定义常数</a> · <a href="https://physics.nist.gov/cgi-bin/cuu/Value?u">NIST 2022 CODATA</a> · <a href="README.md">专题说明</a></footer>
 
 </div>
 
 <script>
-(function () {
-  var K = 1.380649e-23, U = 1.66054e-27, G = 9.81, ZMAX = 30, EVEREST = 8.85;
-  var GASES = [
-    { id: 'h2', label: 'H₂', m: 2.016 }, { id: 'he', label: 'He', m: 4.003 },
-    { id: 'n2', label: 'N₂', m: 28.01 }, { id: 'o2', label: 'O₂', m: 32.0 },
-    { id: 'co2', label: 'CO₂', m: 44.01 }, { id: 'xe', label: 'Xe', m: 131.3 }
+(() => {
+  const BOLTZMANN = 1.380649e-23;
+  const ATOMIC_MASS = 1.66053906892e-27;
+  const GRAVITY = 9.80665;
+  const MAX_KM = 30;
+  const MAX_SCALED = 3;
+  const EVEREST = 8.85;
+  const GASES = [
+    { symbol: 'H₂', name: '氢气', mass: 2.016 },
+    { symbol: 'He', name: '氦气', mass: 4.003 },
+    { symbol: 'N₂', name: '氮气', mass: 28.01 },
+    { symbol: 'O₂', name: '氧气', mass: 32.0 },
+    { symbol: 'CO₂', name: '二氧化碳', mass: 44.01 },
+    { symbol: 'Xe', name: '氙气', mass: 131.3 },
   ];
-  var state = { gas: GASES[2], T: 288 };
-  var canvas = document.getElementById('column'), ctx = canvas.getContext('2d');
-  var tempEl = document.getElementById('temp'), tempOut = document.getElementById('temp-out');
-  var chips = document.getElementById('gases');
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var W = 0, Hpx = 0, col = {};
+  const defaults = { gas: GASES[2], temperature: 288, axis: 'km', probe: EVEREST, motion: false };
+  const state = { ...defaults };
 
-  // 固定随机序列，重绘时山形与墨点不跳动
-  var seed = 20261012;
-  function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+  const byId = (id) => document.getElementById(id);
+  const canvas = byId('column');
+  const ctx = canvas.getContext('2d');
+  const controls = byId('controls');
+  const temperatureInput = byId('temp');
+  const probeInput = byId('probe');
+  const axisInput = byId('axis');
+  const motionButton = byId('motion');
+  const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const darkPreference = window.matchMedia('(prefers-color-scheme: dark)');
+  const gasButtons = [];
+  let color = { ink: '', cinnabar: '' };
+  let chartFont = '12px serif';
+  let chartPaper = '';
+  let width = 0;
+  let height = 0;
+  let inView = true;
+  let animation = 0;
+  let visibleDots = [];
 
-  var dots = [];
-  for (var i = 0; i < 1700; i++) {
-    dots.push({ fx: rnd(), z: rnd() * ZMAX, thr: rnd(), r: 0.7 + rnd() * rnd() * 2.6,
-      a: 0, op: 0.35 + rnd() * 0.6, w: 0.3 + rnd() * 0.7, ph: rnd() * 6.283 });
+  // Reuse one fixed set of candidates so changes reflect the model parameters.
+  let seed = 20261012;
+  function random() {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
   }
 
-  function ridge(n, peakKm, centre, width, phases) {
-    var f = [1.3, 2.7, 5.1, 9.3], a = [1, 0.5, 0.25, 0.12], out = [], max = 0;
-    for (var i = 0; i <= n; i++) {
-      var x = i / n, h = 0;
-      for (var k = 0; k < 4; k++) h += a[k] * (1 - Math.abs(Math.sin(Math.PI * (f[k] * x + phases[k]))));
-      h *= 0.4 + 0.6 * Math.exp(-Math.pow((x - centre) / width, 2));
-      out.push(h); if (h > max) max = h;
-    }
-    for (i = 0; i <= n; i++) out[i] = out[i] / max * peakKm;
-    return out;
+  const dots = Array.from({ length: 1700 }, () => ({
+    x: random(), y: random(), threshold: random(), radius: 0.7 + random() * random() * 2.6,
+    opacity: 0.26 + random() * 0.45, speed: 0.3 + random() * 0.7, phase: random() * 2 * Math.PI,
+  }));
+
+  function ridge(peak, centre, spread, phases) {
+    const frequencies = [1.3, 2.7, 5.1, 9.3];
+    const amplitudes = [1, 0.5, 0.25, 0.12];
+    const samples = Array.from({ length: 121 }, (_, i) => {
+      const x = i / 120;
+      const waves = frequencies.reduce((total, frequency, j) => {
+        return total + amplitudes[j] * (1 - Math.abs(Math.sin(Math.PI * (frequency * x + phases[j]))));
+      }, 0);
+      return waves * (0.4 + 0.6 * Math.exp(-(((x - centre) / spread) ** 2)));
+    });
+    const max = Math.max(...samples);
+    return samples.map((sample) => sample * peak / max);
   }
-  var layers = [
-    { h: ridge(120, EVEREST, 0.62, 0.22, [0.31, 0.77, 0.12, 0.5]), top: 0.30 },
-    { h: ridge(120, 5.6, 0.25, 0.3, [0.9, 0.2, 0.6, 0.1]), top: 0.42 },
-    { h: ridge(120, 3.2, 0.8, 0.35, [0.55, 0.4, 0.85, 0.3]), top: 0.6 }
+
+  const mountains = [
+    { samples: ridge(EVEREST, 0.62, 0.22, [0.31, 0.77, 0.12, 0.5]), peak: EVEREST, opacity: 0.3 },
+    { samples: ridge(5.6, 0.25, 0.3, [0.9, 0.2, 0.6, 0.1]), peak: 5.6, opacity: 0.42 },
+    { samples: ridge(3.2, 0.8, 0.35, [0.55, 0.4, 0.85, 0.3]), peak: 3.2, opacity: 0.6 },
   ];
+  const everestSamples = mountains[0].samples;
+  const everestFraction = everestSamples.indexOf(Math.max(...everestSamples)) / (everestSamples.length - 1);
 
-  function scaleHeightKm() { return K * state.T / (state.gas.m * U * G) / 1000; }
-  function fmt(x) { return x >= 100 ? x.toFixed(0) : x >= 10 ? x.toFixed(1) : x.toFixed(2); }
+  const scaleHeight = () => BOLTZMANN * state.temperature / (state.gas.mass * ATOMIC_MASS * GRAVITY) / 1000;
+  const scaled = () => state.axis === 'scaled';
+  const axisMax = () => scaled() ? MAX_SCALED : MAX_KM;
+  const probeKm = (scale) => scaled() ? state.probe * scale : state.probe;
+  const pressure = (z, scale) => Math.exp(-z / scale);
+  const ink = (opacity) => 'rgba(' + color.ink + ',' + opacity + ')';
+  const cinnabar = (opacity) => 'rgba(' + color.cinnabar + ',' + opacity + ')';
 
-  function readColors() {
-    var s = getComputedStyle(document.documentElement);
-    col.ink = s.getPropertyValue('--ink-rgb').trim();
-    col.cin = s.getPropertyValue('--cin-rgb').trim();
-  }
-  function ink(a) { return 'rgba(' + col.ink + ',' + a + ')'; }
-  function cin(a) { return 'rgba(' + col.cin + ',' + a + ')'; }
-
-  function resize() {
-    var r = canvas.getBoundingClientRect(), d = window.devicePixelRatio || 1;
-    W = r.width; Hpx = r.height;
-    canvas.width = Math.round(W * d); canvas.height = Math.round(Hpx * d);
-    ctx.setTransform(d, 0, 0, d, 0, 0);
-    readColors();
-    if (reduce) draw(0);
-  }
-
-  function draw(t) {
-    if (!W) return;
-    var top = 16, bot = 30, left = 36, right = 10, gap = 22;
-    var ph = Hpx - top - bot, inner = W - left - right - gap;
-    var lw = inner * 0.6, rx = left + lw + gap, rw = inner - lw;
-    var Hs = scaleHeightKm();
-    function y(z) { return top + ph * (1 - z / ZMAX); }
-    ctx.clearRect(0, 0, W, Hpx);
-    ctx.font = '12px "Noto Serif SC", "Songti SC", serif';
-    ctx.textBaseline = 'middle';
-
-    // 高度轴
-    ctx.strokeStyle = ink(0.3); ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(left - 6, top); ctx.lineTo(left - 6, top + ph); ctx.stroke();
-    ctx.fillStyle = ink(0.6); ctx.textAlign = 'right';
-    for (var zt = 0; zt <= ZMAX; zt += 10) {
-      ctx.beginPath(); ctx.moveTo(left - 10, y(zt)); ctx.lineTo(left - 6, y(zt)); ctx.stroke();
-      ctx.fillText(String(zt), left - 13, y(zt));
-    }
-    ctx.textAlign = 'left'; ctx.fillText('高度 z / km', left, top + ph + 17);
-
-    // 远山三重
-    for (var L = 0; L < layers.length; L++) {
-      var hs = layers[L].h, n = hs.length - 1, peak = 0;
-      for (var q = 0; q <= n; q++) if (hs[q] > peak) peak = hs[q];
-      var g = ctx.createLinearGradient(0, y(peak), 0, y(0));
-      g.addColorStop(0, ink(layers[L].top)); g.addColorStop(1, ink(0.02));
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.moveTo(left, y(0));
-      for (q = 0; q <= n; q++) ctx.lineTo(left + lw * q / n, y(hs[q]));
-      ctx.lineTo(left + lw, y(0)); ctx.closePath(); ctx.fill();
-    }
-    var far = layers[0].h, pi = 0;
-    for (q = 0; q < far.length; q++) if (far[q] > far[pi]) pi = q;
-    var px = left + lw * pi / (far.length - 1);
-    ctx.fillStyle = cin(1); ctx.beginPath(); ctx.arc(px, y(EVEREST), 2.5, 0, 6.283); ctx.fill();
-    ctx.textAlign = px > left + lw * 0.6 ? 'right' : 'left';
-    ctx.fillText('珠峰 8.85 km', px + (ctx.textAlign === 'right' ? -7 : 7), y(EVEREST) - 9);
-
-    // 墨点：地面密度固定，按 exp(-z/H) 取舍
-    ctx.fillStyle = 'rgb(' + col.ink + ')';
-    for (var i = 0; i < dots.length; i++) {
-      var d = dots[i], target = d.thr < Math.exp(-d.z / Hs) ? 1 : 0;
-      d.a = reduce ? target : d.a + (target - d.a) * 0.1;
-      if (d.a < 0.02) continue;
-      var dx = reduce ? 0 : Math.sin(t * 0.0006 * d.w + d.ph) * 4;
-      var dy = reduce ? 0 : Math.cos(t * 0.0005 * d.w + d.ph * 1.7) * 4;
-      var yy = y(d.z) + dy;
-      if (yy > top + ph - 1) yy = top + ph - 1;
-      ctx.globalAlpha = d.a * d.op * 0.75;
-      ctx.beginPath(); ctx.arc(left + d.r + d.fx * (lw - 2 * d.r) + dx, yy, d.r, 0, 6.283); ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-
-    // 气压曲线
-    ctx.strokeStyle = ink(0.3); ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(rx, top); ctx.lineTo(rx, top + ph); ctx.lineTo(rx + rw, top + ph); ctx.stroke();
-    ctx.fillStyle = ink(0.6); ctx.textAlign = 'left'; ctx.fillText('0', rx, top + ph + 17);
-    ctx.textAlign = 'right'; ctx.fillText('1', rx + rw, top + ph + 17);
-    ctx.textAlign = 'center'; ctx.fillText('p / p₀', rx + rw / 2, top + ph + 17);
-
-    ctx.beginPath(); ctx.moveTo(rx, y(0));
-    for (var s = 0; s <= 100; s++) { var z = ZMAX * s / 100; ctx.lineTo(rx + rw * Math.exp(-z / Hs), y(z)); }
-    ctx.lineTo(rx, y(ZMAX)); ctx.closePath(); ctx.fillStyle = ink(0.08); ctx.fill();
-    ctx.beginPath();
-    for (s = 0; s <= 100; s++) {
-      z = ZMAX * s / 100;
-      var cx = rx + rw * Math.exp(-z / Hs);
-      if (s === 0) ctx.moveTo(cx, y(z)); else ctx.lineTo(cx, y(z));
-    }
-    ctx.strokeStyle = ink(0.92); ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke();
-
-    // 标高线
-    if (Hs < ZMAX - 1) {
-      var yh = y(Hs);
-      ctx.strokeStyle = cin(0.75); ctx.lineWidth = 1; ctx.setLineDash([4, 4]);
-      ctx.beginPath(); ctx.moveTo(left, yh); ctx.lineTo(rx + rw, yh); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle = cin(1);
-      ctx.beginPath(); ctx.arc(rx + rw / Math.E, yh, 4, 0, 6.283); ctx.fill();
-      ctx.textAlign = 'right';
-      ctx.fillText('z = H，p = p₀/e', rx + rw, yh - 11);
-    } else {
-      ctx.fillStyle = cin(1); ctx.textAlign = 'right';
-      ctx.fillText('H 超出画幅', rx + rw, top + 8);
-    }
+  function pressureText(value) {
+    return value < 0.0001 ? value.toExponential(3).replace('-', '−') : value.toFixed(4);
   }
 
   function update() {
-    var Hs = scaleHeightKm();
-    tempOut.textContent = state.T + ' K';
-    document.getElementById('r-h').innerHTML = fmt(Hs) + ' <small>km</small>';
-    document.getElementById('r-ev').textContent = Math.exp(-EVEREST / Hs).toFixed(2);
-    document.getElementById('r-half').innerHTML = fmt(Hs * Math.LN2) + ' <small>km</small>';
-    var bs = chips.querySelectorAll('button');
-    for (var i = 0; i < bs.length; i++) bs[i].setAttribute('aria-pressed', bs[i].dataset.id === state.gas.id ? 'true' : 'false');
-    if (reduce) draw(0);
+    const scale = scaleHeight();
+    const z = probeKm(scale);
+    const probeDescription = scaled() ? state.probe.toFixed(2) + ' H · ' + z.toFixed(2) + ' km' : z.toFixed(2) + ' km';
+    temperatureInput.value = state.temperature;
+    temperatureInput.setAttribute('aria-valuetext', state.temperature + ' K');
+    byId('temp-out').textContent = state.temperature + ' K';
+    byId('gas-out').textContent = state.gas.name + ' · ' + state.gas.mass + ' u';
+    axisInput.value = state.axis;
+    probeInput.max = axisMax();
+    probeInput.value = state.probe;
+    probeInput.setAttribute('aria-valuetext', probeDescription);
+    byId('probe-out').textContent = probeDescription;
+    byId('r-h').textContent = scale.toFixed(2);
+    byId('r-half').textContent = (scale * Math.LN2).toFixed(2);
+    byId('r-ev').textContent = pressureText(pressure(EVEREST, scale));
+    byId('r-z').textContent = z.toFixed(2);
+    byId('r-probe').textContent = pressureText(pressure(z, scale));
+    byId('r-log').textContent = (-z / scale).toFixed(4).replace('-', '−');
+    gasButtons.forEach((button, i) => button.setAttribute('aria-pressed', GASES[i] === state.gas));
+
+    const topScaled = scaled() ? MAX_SCALED : MAX_KM / scale;
+    visibleDots = dots.filter((dot) => dot.threshold < Math.exp(-dot.y * topScaled));
+    if (ctx) draw();
   }
 
-  GASES.forEach(function (gas) {
-    var b = document.createElement('button');
-    b.type = 'button'; b.id = 'gas-' + gas.id; b.dataset.id = gas.id; b.textContent = gas.label;
-    b.addEventListener('click', function () { state.gas = gas; update(); });
-    chips.appendChild(b);
+  function announce() {
+    byId('experiment-status').textContent = byId('gas-out').textContent + '，' +
+      byId('temp-out').textContent + '，取样高度 ' + byId('probe-out').textContent + '，相对气压 ' +
+      byId('r-probe').textContent;
+  }
+
+  function resize() {
+    const bounds = canvas.getBoundingClientRect();
+    const density = Math.min(window.devicePixelRatio || 1, 3);
+    width = bounds.width;
+    height = bounds.height;
+    canvas.width = Math.round(width * density);
+    canvas.height = Math.round(height * density);
+    ctx.setTransform(density, 0, 0, density, 0, 0);
+    draw();
+  }
+
+  function refreshColors() {
+    const style = getComputedStyle(document.documentElement);
+    color = {
+      ink: style.getPropertyValue('--ink-rgb').trim(),
+      cinnabar: style.getPropertyValue('--cin-rgb').trim(),
+    };
+    chartFont = '12px ' + style.getPropertyValue('--serif').trim();
+    chartPaper = style.getPropertyValue('--paper').trim();
+    draw();
+  }
+
+  function draw(time = 0) {
+    if (width < 140 || height < 80) return;
+    const scale = scaleHeight();
+    const axis = axisMax();
+    const top = 20;
+    const base = height - 34;
+    const left = 32;
+    const right = width - 12;
+    const gap = 18;
+    const columnWidth = (right - left - gap) * 0.56;
+    const chartLeft = left + columnWidth + gap;
+    const chartWidth = right - chartLeft;
+    const y = (value) => base - (base - top) * value / axis;
+    const x = (ratio) => chartLeft + chartWidth * ratio;
+
+    ctx.clearRect(0, 0, width, height);
+    ctx.font = chartFont;
+    ctx.textBaseline = 'middle';
+    ctx.lineWidth = 1;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    // The height grid and labels apply to both the column and the pressure chart.
+    ctx.strokeStyle = ink(0.15);
+    ctx.fillStyle = ink(0.8);
+    ctx.textAlign = 'right';
+    for (let tick = 0; tick <= 3; tick += 1) {
+      const value = tick * axis / 3;
+      const row = y(value);
+      ctx.beginPath();
+      ctx.moveTo(left - 5, row);
+      ctx.lineTo(right, row);
+      ctx.stroke();
+      ctx.fillText(String(value), left - 9, row);
+    }
+    ctx.textAlign = 'left';
+    ctx.fillText(scaled() ? '标高倍数 z/H' : '高度 z / km', left, base + 17);
+
+    if (!scaled()) {
+      for (const mountain of mountains) {
+        const gradient = ctx.createLinearGradient(0, y(mountain.peak), 0, base);
+        gradient.addColorStop(0, ink(mountain.opacity));
+        gradient.addColorStop(1, ink(0.02));
+        ctx.fillStyle = gradient;
+        ctx.beginPath();
+        ctx.moveTo(left, base);
+        mountain.samples.forEach((sample, i) => {
+          ctx.lineTo(left + columnWidth * i / (mountain.samples.length - 1), y(sample));
+        });
+        ctx.lineTo(left + columnWidth, base);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(left, top, columnWidth, base - top);
+    ctx.clip();
+    ctx.fillStyle = ink(1);
+    for (const dot of visibleDots) {
+      const sway = state.motion && time > 0
+        ? Math.sin(time * 0.0006 * dot.speed + dot.phase) * 3
+        : 0;
+      ctx.globalAlpha = dot.opacity;
+      ctx.beginPath();
+      ctx.arc(left + dot.x * columnWidth + sway, y(dot.y * axis), dot.radius, 0, 2 * Math.PI);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    if (!scaled()) {
+      const peakX = left + columnWidth * everestFraction;
+      ctx.fillStyle = cinnabar(1);
+      ctx.beginPath();
+      ctx.arc(peakX, y(EVEREST), 2.5, 0, 2 * Math.PI);
+      ctx.fill();
+      ctx.strokeStyle = chartPaper;
+      ctx.lineWidth = 3;
+      ctx.strokeText('珠峰 8.85 km', left + 3, y(EVEREST) - 12);
+      ctx.fillText('珠峰 8.85 km', left + 3, y(EVEREST) - 12);
+      ctx.lineWidth = 1;
+    }
+
+    ctx.strokeStyle = ink(0.44);
+    ctx.beginPath();
+    ctx.moveTo(chartLeft, top);
+    ctx.lineTo(chartLeft, base);
+    ctx.lineTo(right, base);
+    ctx.stroke();
+    ctx.fillStyle = ink(0.8);
+    ctx.textAlign = 'left';
+    ctx.fillText('0', chartLeft, base + 17);
+    ctx.textAlign = 'right';
+    ctx.fillText('1', right, base + 17);
+    ctx.textAlign = 'center';
+    ctx.fillText('p / p₀', chartLeft + chartWidth / 2, base + 17);
+
+    // Evaluate the exponential directly in normalized coordinates.
+    ctx.beginPath();
+    ctx.moveTo(right, base);
+    for (let i = 1; i <= 160; i += 1) {
+      const value = axis * i / 160;
+      const ratio = scaled() ? Math.exp(-value) : pressure(value, scale);
+      ctx.lineTo(x(ratio), y(value));
+    }
+    ctx.strokeStyle = ink(0.92);
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    const scaleMarker = scaled() ? 1 : scale;
+    if (scaleMarker <= axis) {
+      ctx.fillStyle = ink(0.75);
+      ctx.beginPath();
+      ctx.arc(x(1 / Math.E), y(scaleMarker), 3, 0, 2 * Math.PI);
+      ctx.fill();
+    }
+
+    const probeY = y(state.probe);
+    const probeX = x(pressure(probeKm(scale), scale));
+    ctx.strokeStyle = cinnabar(0.8);
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(left, probeY);
+    ctx.lineTo(probeX, probeY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = cinnabar(1);
+    ctx.beginPath();
+    ctx.arc(probeX, probeY, 4, 0, 2 * Math.PI);
+    ctx.fill();
+  }
+
+  function animate(time) {
+    draw(time);
+    animation = requestAnimationFrame(animate);
+  }
+
+  function syncMotion() {
+    if (motionPreference.matches) state.motion = false;
+    motionButton.disabled = !ctx || motionPreference.matches;
+    motionButton.setAttribute('aria-pressed', state.motion);
+    if (!ctx) return;
+    if (state.motion && inView && !document.hidden) {
+      if (!animation) animation = requestAnimationFrame(animate);
+      return;
+    }
+    if (animation) cancelAnimationFrame(animation);
+    animation = 0;
+    draw();
+  }
+
+  for (const gas of GASES) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = gas.symbol;
+    button.setAttribute('aria-label', gas.symbol + ' ' + gas.name);
+    button.addEventListener('click', () => {
+      state.gas = gas;
+      update();
+      announce();
+    });
+    gasButtons.push(button);
+    byId('gases').append(button);
+  }
+
+  temperatureInput.addEventListener('input', () => {
+    state.temperature = temperatureInput.valueAsNumber;
+    update();
   });
-  tempEl.addEventListener('input', function () { state.T = +tempEl.value; update(); });
-  state.T = +tempEl.value;
+  temperatureInput.addEventListener('change', announce);
+  probeInput.addEventListener('input', () => {
+    state.probe = probeInput.valueAsNumber;
+    update();
+  });
+  probeInput.addEventListener('change', announce);
+  axisInput.addEventListener('change', () => {
+    const scale = scaleHeight();
+    const z = probeKm(scale);
+    state.axis = axisInput.value;
+    state.probe = Math.min(scaled() ? z / scale : z, axisMax());
+    update();
+    announce();
+  });
 
-  if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas); else window.addEventListener('resize', resize);
-  if (window.matchMedia) {
-    var mq = window.matchMedia('(prefers-color-scheme: dark)');
-    if (mq.addEventListener) mq.addEventListener('change', resize);
+  const presets = {
+    ground: () => 0,
+    half: (scale) => scale * Math.LN2,
+    scale: (scale) => scale,
+    everest: () => EVEREST,
+  };
+
+  document.querySelectorAll('[data-probe]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const scale = scaleHeight();
+      const z = presets[button.dataset.probe](scale);
+      if (scaled() && z / scale > MAX_SCALED) state.axis = 'km';
+      if (!scaled() && z > MAX_KM) state.axis = 'scaled';
+      state.probe = scaled() ? z / scale : z;
+      update();
+      announce();
+    });
+  });
+
+  motionButton.addEventListener('click', () => {
+    state.motion = !state.motion;
+    syncMotion();
+  });
+  byId('reset').addEventListener('click', () => {
+    Object.assign(state, defaults);
+    syncMotion();
+    update();
+    announce();
+  });
+
+  controls.hidden = false;
+  byId('static-reading').hidden = true;
+  if (ctx) {
+    canvas.hidden = false;
+    refreshColors();
+    resize();
+    if ('ResizeObserver' in window) new ResizeObserver(resize).observe(canvas);
+    else window.addEventListener('resize', resize);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => {
+        inView = entry.isIntersecting;
+        syncMotion();
+      }).observe(canvas);
+    }
+    darkPreference.addEventListener('change', refreshColors);
+    new MutationObserver(refreshColors).observe(document.documentElement, {
+      attributes: true, attributeFilter: ['data-theme'],
+    });
+    if (document.fonts) document.fonts.ready.then(() => draw());
+  } else {
+    byId('canvas-unavailable').hidden = false;
   }
-  new MutationObserver(resize).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (reduce) draw(0); });
+  motionPreference.addEventListener('change', syncMotion);
+  document.addEventListener('visibilitychange', syncMotion);
 
-  resize(); update();
-  if (!reduce) (function loop(t) { draw(t || 0); requestAnimationFrame(loop); })(0);
+  for (const formula of document.querySelectorAll('.mm')) {
+    const updateFocus = () => {
+      if (formula.scrollWidth > formula.clientWidth) formula.tabIndex = 0;
+      else formula.removeAttribute('tabindex');
+    };
+    if ('ResizeObserver' in window) new ResizeObserver(updateFocus).observe(formula);
+    else window.addEventListener('resize', updateFocus);
+    updateFocus();
+  }
+
+  syncMotion();
+  update();
 })();
 </script>
 </body>

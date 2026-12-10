@@ -1,0 +1,26 @@
+name: Check static site
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Check pages, local links and assets
+        run: python3 scripts/check_site.py
+      - name: Test the Ising model
+        run: node --test tests/ising.test.js
