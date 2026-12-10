@@ -1,132 +1,103 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="统计力学可视化专题库：按主题分类，收录可独立打开的讲解网页。">
-<title>Statistical Mechanics · 统计力学专题库</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600&display=swap">
-<style>
-:root {
-  --paper: #ecebe3; --ink: #1b1c1a; --ink-soft: #4c4e4a; --ink-pale: #8b8d86;
-  --wash: rgba(27, 28, 26, .09); --line: rgba(27, 28, 26, .22);
-  --cinnabar: #ad3324; --seal-text: #f3ece0;
-  --brush: "Ma Shan Zheng", "STKaiti", "KaiTi", "Kaiti SC", serif;
-  --serif: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #141615; --ink: #dddcd2; --ink-soft: #b1b1a7; --ink-pale: #7d7f78;
-    --wash: rgba(221, 220, 210, .08); --line: rgba(221, 220, 210, .24);
-    --cinnabar: #d9583f; --seal-text: #1a1412; color-scheme: dark;
-  }
-}
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  background: radial-gradient(ellipse 70% 38rem at 85% -6rem, var(--wash), transparent 70%), var(--paper);
-  color: var(--ink);
-  font: 17px/1.9 var(--serif);
-}
-.scroll {
-  max-width: 46rem; margin-inline: auto;
-  padding-inline: clamp(16px, 5vw, 40px);
-  padding-block: clamp(2rem, 7vw, 4.5rem) 5rem;
-  display: flex; flex-direction: column; gap: clamp(2.5rem, 7vw, 4rem);
-}
-header, section { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
-.eyebrow { font-size: .82rem; letter-spacing: .32em; color: var(--ink-pale); }
-h1 { font-family: var(--brush); font-weight: 400; font-size: clamp(2.7rem, 11vw, 4.6rem); line-height: 1.12; margin: 0; }
-p { margin: 0; max-width: 36em; }
-.lede { color: var(--ink-soft); }
-.head { display: flex; align-items: center; gap: .9rem; border-bottom: 1px solid var(--line); padding-bottom: .8rem; }
-.seal {
-  flex: none; width: 2.3rem; height: 2.3rem; display: grid; place-items: center;
-  background: var(--cinnabar); color: var(--seal-text);
-  font-family: var(--brush); font-size: 1.5rem; line-height: 1;
-  border-radius: 5px 3px 6px 3px; transform: rotate(-3deg);
-}
-h2 { font-family: var(--brush); font-weight: 400; font-size: clamp(1.6rem, 6vw, 2.1rem); line-height: 1.25; margin: 0; }
-.topics { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-.topics li { display: flex; flex-direction: column; gap: .3rem; padding-block: 1.1rem; border-bottom: 1px solid var(--line); }
-.topics a.title { color: var(--ink); font-size: 1.25rem; font-weight: 600; text-decoration: none; }
-.topics a.title:hover { color: var(--cinnabar); }
-.topics p { color: var(--ink-soft); font-size: .95rem; }
-.meta { font-size: .82rem; color: var(--ink-pale); }
-.meta a { color: var(--cinnabar); }
-a:focus-visible { outline: 2px solid var(--cinnabar); outline-offset: 3px; }
-footer { font-size: .82rem; color: var(--ink-pale); }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="统计力学可视化专题库。动手模拟气柱和 Ising 模型，用真实物性参考数据检验热力学方程，查阅 CHMB20 / CHMB23 讲义和勘误。">
+  <title>统计力学专题库 · Statistical Mechanics</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
-<div class="scroll">
-  <header>
-    <div class="eyebrow">STATISTICAL MECHANICS</div>
-    <h1>统计力学专题库</h1>
-    <p class="lede">每个专题是一张可以独立打开的讲解网页：一道题或一个概念，配上推导和可以动手调的图；CHMB23 热力学的测验讲义、课堂讲义和复习速查也按主题收在这里。</p>
+  <a href="#main" class="skip">跳到主要内容</a>
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="index.html">统计力学专题库</a>
+      <nav aria-label="专题导航">
+        <a href="#experiments">交互实验</a>
+        <a href="#study">课程复习</a>
+        <a href="https://github.com/FelixJiashengFu/statistical-mechanics">GitHub ↗</a>
+      </nav>
+    </div>
   </header>
+  <main id="main" class="wrap">
+    <section class="hero" aria-labelledby="title">
+      <div>
+        <h1 id="title">统计力学专题库</h1>
+        <p class="summary">从微观模型推导宏观规律，再用模拟和参考数据检验。这里也收录 CHMB20 / CHMB23 热力学讲义、双语公式表和带题号或页码的勘误。</p>
+        <div class="actions">
+          <a class="button" href="#experiments">打开交互实验</a>
+          <a class="button secondary" href="#study">查阅课程讲义</a>
+        </div>
+      </div>
+      <figure class="hero-figure">
+        <img src="assets/ising-snapshot.webp" width="640" height="320" alt="二维 Ising 模型在临界温度附近的模拟快照，橙色和深绿色的自旋形成大小不一的连通区域">
+        <figcaption>
+          <span>二维 Ising 模型局部快照 · 64 × 64 · T = 2.27</span>
+          <a href="topics/ising-model/index.html#reproduce">复现图像 ↗</a>
+        </figcaption>
+      </figure>
+    </section>
 
-  <section aria-labelledby="g-ensemble">
-    <div class="head"><span class="seal" aria-hidden="true">综</span><h2 id="g-ensemble">系综与配分函数</h2></div>
-    <ul class="topics">
-      <li>
-        <a class="title" href="topics/gravity-ideal-gas/index.html">重力场中的理想气体</a>
-        <p>从巨正则配分函数出发，说明升高 z 等价于把化学势调低 mgz，推出气压公式 p(z) = p(0)·e<sup>−βmgz</sup>。附可换气体、调温度的气柱图。</p>
-        <span class="meta">水墨风格 · 需联网加载字体 · <a href="topics/gravity-ideal-gas/README.md">说明</a></span>
-      </li>
-    </ul>
-  </section>
+    <section class="topic-section" id="experiments" aria-labelledby="experiments-title">
+      <h2 id="experiments-title">交互实验</h2>
+      <p class="section-intro">调参数、记录观测，再检查模型的假设和适用范围。</p>
+      <ul class="topic-list">
+        <li id="g-ensemble">
+          <h3><a href="topics/gravity-ideal-gas/index.html">重力场中的理想气体</a></h3>
+          <p>推导等温气压公式，比较温度和分子质量怎样改变气柱标高，用探针读取指定高度的数据。</p>
+          <p class="format">巨正则系综 · 气柱探针</p>
+        </li>
+        <li>
+          <h3><a href="topics/ising-model/index.html">二维 Ising 模型</a></h3>
+          <p>观察自旋区域、能量和磁化，比较临界温度附近的涨落，用同一随机种子复现实验。</p>
+          <p class="format">蒙特卡洛 · 采样 CSV</p>
+        </li>
+        <li>
+          <h3><a href="topics/measured-thermodynamics/index.html">水的饱和蒸气压</a></h3>
+          <p>用 NIST / IAPWS 参考数据检验克拉佩龙方程，量化理想蒸气近似和经验拟合的差异。</p>
+          <p class="format">物性参考数据 · 数据 CSV</p>
+        </li>
+      </ul>
+    </section>
 
-  <section aria-labelledby="g-heatwork">
-    <div class="head"><span class="seal" aria-hidden="true">功</span><h2 id="g-heatwork">热与功 · 第一定律</h2></div>
-    <ul class="topics">
-      <li>
-        <a class="title" href="topics/heat-work-quizzes/index.html">热与功 · 测验讲解</a>
-        <p>CHMB23 第 1–3 章“热与功”的 26 道选择题与 27 道判断题，中英对照逐题讲解，标出原题条件不完整和符号约定容易出错的题。</p>
-        <span class="meta">2 份 PDF · <a href="topics/heat-work-quizzes/README.md">说明</a></span>
-      </li>
-    </ul>
-  </section>
-
-  <section aria-labelledby="g-entropy">
-    <div class="head"><span class="seal" aria-hidden="true">熵</span><h2 id="g-entropy">熵 · 第二与第三定律</h2></div>
-    <ul class="topics">
-      <li>
-        <a class="title" href="topics/entropy-quizzes/index.html">熵、第二定律与自由能 · 测验讲解</a>
-        <p>熵的 26 道选择题，以及 26 道判断题（熵、自发性、热机、热力学势）的中文版与英文版讲义。</p>
-        <span class="meta">3 份 PDF · <a href="topics/entropy-quizzes/README.md">说明</a></span>
-      </li>
-      <li>
-        <a class="title" href="topics/entropy-gibbs-worked-problems/index.html">熵、第三定律与吉布斯能 · 习题精讲</a>
-        <p>四道经典习题的中英分步讲解：等温膨胀的可逆与不可逆路径、冰到过热蒸汽的熵变、液态汞的第三定律熵、等温膨胀的 ΔG。</p>
-        <span class="meta">1 份 PDF · <a href="topics/entropy-gibbs-worked-problems/README.md">说明</a></span>
-      </li>
-    </ul>
-  </section>
-
-  <section aria-labelledby="g-phase">
-    <div class="head"><span class="seal" aria-hidden="true">相</span><h2 id="g-phase">相平衡 · 相变</h2></div>
-    <ul class="topics">
-      <li>
-        <a class="title" href="topics/phase-equilibria-lecture/index.html">相平衡与单组分相变 · 精讲讲义</a>
-        <p>Focus 4 整堂课：G 对 T、P 的响应，G–T 与 G–P 曲线，冰为什么浮在水上，克拉佩龙方程，水的相图与超临界流体，附 4 道期中/期末典型考题。</p>
-        <span class="meta">1 份 PDF · <a href="topics/phase-equilibria-lecture/README.md">说明</a></span>
-      </li>
-    </ul>
-  </section>
-
-  <section aria-labelledby="g-review">
-    <div class="head"><span class="seal" aria-hidden="true">速</span><h2 id="g-review">复习速查</h2></div>
-    <ul class="topics">
-      <li>
-        <a class="title" href="topics/chmb23-review-sheets/index.html">CHMB23 第 1–3 章 · 复习速查</a>
-        <p>由 105 道测验题提炼的一页 Cheat Sheet、一页公式表，以及一版中英双语公式表。</p>
-        <span class="meta">3 份 PDF · <a href="topics/chmb23-review-sheets/README.md">说明</a></span>
-      </li>
-    </ul>
-  </section>
-
-  <footer>目前收录 6 个专题。</footer>
-</div>
+    <section class="topic-section" id="study" aria-labelledby="study-title">
+      <h2 id="study-title">CHMB20 / CHMB23 课程复习</h2>
+      <p class="section-intro">按第一定律、熵和相变的顺序阅读，也可以直接打开复习速查。</p>
+      <ul class="topic-list">
+        <li id="g-heatwork">
+          <h3><a href="topics/heat-work-quizzes/index.html">热与功 · 测验讲解</a></h3>
+          <p>从能量账本入手，练习可逆和不可逆路径、系统边界以及功的符号。</p>
+          <p class="format">26 道选择题、27 道判断题 · 2 份 PDF</p>
+        </li>
+        <li id="g-entropy">
+          <h3><a href="topics/entropy-quizzes/index.html">熵、第二定律与自由能</a></h3>
+          <p>辨析体系熵与总熵、热机效率，以及热力学势判据的适用条件。</p>
+          <p class="format">26 道选择题、26 道判断题 · 3 份 PDF</p>
+        </li>
+        <li>
+          <h3><a href="topics/entropy-gibbs-worked-problems/index.html">熵、第三定律与吉布斯能</a></h3>
+          <p>分步骤练习等温膨胀、水的分段熵变、液态汞的第三定律熵与等温 ΔG。</p>
+          <p class="format">4 道习题 · 1 份 PDF</p>
+        </li>
+        <li id="g-phase">
+          <h3><a href="topics/phase-equilibria-lecture/index.html">相平衡与单组分相变</a></h3>
+          <p>从化学势解释相图与克拉佩龙方程，比较给定压力下的沸点估算与参考结果。</p>
+          <p class="format">相图、沸点计算 · 1 份 PDF</p>
+        </li>
+        <li id="g-review">
+          <h3><a href="topics/chmb23-review-sheets/index.html">CHMB23 第 1–3 章 · 复习速查</a></h3>
+          <p>查阅速记表和中英双语公式表，按适用条件选式并核对量纲。</p>
+          <p class="format">3 份 PDF</p>
+        </li>
+      </ul>
+    </section>
+  </main>
+  <footer class="site-foot">
+    <div class="wrap">
+      <p>讲义、模型假设和数据出处可在对应专题查看。</p>
+      <a href="https://github.com/FelixJiashengFu/statistical-mechanics/blob/main/README.md">仓库文档 ↗</a>
+    </div>
+  </footer>
 </body>
 </html>

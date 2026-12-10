@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="浏览器中的二维 Ising 模型实验。用固定种子运行 Metropolis 采样，比较能量、磁化和热容，并下载 CSV。">
+  <title>二维 Ising 模型 · 统计力学专题库</title>
+  <link rel="icon" type="image/png" href="../../assets/favicon.png">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="lab.css">
+  <script src="model.js" defer></script>
+  <script src="lab.js" defer></script>
+</head>
+<body>
+  <a href="#main" class="skip">跳到主要内容</a>
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="../../index.html">← 统计力学专题库</a>
+      <nav aria-label="本页导航"><a href="#lab">实验</a><a href="#guide">实验指南</a><a href="#model">模型说明</a></nav>
+    </div>
+  </header>
+  <main class="wrap article" id="main">
+    <h1>二维 Ising 模型</h1>
+    <p>最近邻自旋倾向于对齐，热涨落则会打乱这种有序。改变温度，观察两者如何影响晶格、自发磁化以及能量涨落。</p>
+
+    <section id="lab" aria-labelledby="lab-title">
+      <h2 id="lab-title">Metropolis 实验</h2>
+      <noscript><p>运行实验需要启用 JavaScript。下方指南、模型公式和参考文献可以直接阅读。</p></noscript>
+      <div class="lab-grid" id="interactive-lab" hidden>
+        <div class="lab-panel">
+          <form id="settings" aria-label="模拟参数">
+            <div class="fields">
+              <label>边长 L
+                <select name="side"><option>16</option><option selected>32</option><option>48</option><option>64</option></select>
+              </label>
+              <label>温度 T（单位 J/k<sub>B</sub>）
+                <input type="number" name="temperature" min="1" max="4" step="0.01" value="2.27" required>
+              </label>
+              <label>随机种子
+                <input type="number" name="seed" min="0" max="4294967295" step="1" value="2026" required>
+              </label>
+              <label>初始自旋
+                <select name="initial"><option value="random">随机</option><option value="aligned">全部向上</option></select>
+              </label>
+            </div>
+            <button type="submit" class="secondary">应用参数并重置</button>
+          </form>
+          <p class="hint" id="current"></p>
+          <div class="actions lab-actions">
+            <button type="button" id="run">运行</button>
+            <button type="button" class="secondary" id="step">推进 50 扫描</button>
+            <button type="button" class="secondary" id="export" disabled>下载采样 CSV</button>
+          </div>
+          <p id="phase" role="status" aria-live="polite"></p>
+          <dl class="metrics">
+            <div><dt>已完成扫描</dt><dd id="sweeps">0</dd></div>
+            <div><dt>已记录样本</dt><dd id="samples">0</dd></div>
+            <div><dt>当前能量 e</dt><dd id="energy">—</dd></div>
+            <div><dt>当前有符号磁化 m</dt><dd id="magnetization">—</dd></div>
+            <div><dt>平均能量 ⟨e⟩</dt><dd id="mean-energy">—</dd></div>
+            <div><dt>平均绝对磁化 ⟨|m|⟩</dt><dd id="mean-abs-m">—</dd></div>
+            <div><dt>估算热容 c/k<sub>B</sub></dt><dd id="heat">—</dd></div>
+          </dl>
+        </div>
+        <figure class="lattice-panel">
+          <canvas id="lattice" width="512" height="512" role="img" aria-label="自旋晶格。可用实验读数和 CSV 查看能量、磁化等对应数值。">自旋晶格显示在此。</canvas>
+          <figcaption><span class="key up">自旋 +1</span><span class="key down">自旋 −1</span></figcaption>
+        </figure>
+        <figure class="lab-panel trace">
+          <canvas id="trace" width="700" height="250" role="img" aria-label="采样自旋磁化时序。完整观测值可下载为 CSV。">用 CSV 查看磁化时序。</canvas>
+          <figcaption>采样磁化 m 随扫描次数变化 · 图表横轴覆盖整轮实验</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="guide" class="prose" aria-labelledby="guide-title">
+      <h2 id="guide-title">实验指南</h2>
+      <ol>
+        <li><strong>对比低温和高温。</strong>取 L = 32、种子 2026 和随机初态，分别运行 T = 1.5 和 3.5。每次改参后应用并重置，等一轮结束，比较 ⟨|m|⟩、⟨e⟩和区域大小，导出 CSV。</li>
+        <li><strong>观察临界区。</strong>在 T = 2.10、2.27、2.45 各运行一次，然后更换几个种子。有限晶格里的磁化和热容估计有波动，可以比较趋势与离散程度。</li>
+        <li><strong>检查预热是否足够。</strong>固定温度，比较随机初态与全向上初态的有符号 m 时序。若不同初态的后段读数仍明显不同，或同一序列长期停在同号磁化，可先用多个种子做独立重复，再判断结果是否稳定。</li>
+      </ol>
+      <h3 id="reproduce">复现首页的自旋图</h3>
+      <p>选 L = 64、T = 2.27、种子 2026 和随机初态，应用并重置，然后按「推进 50 扫描」16 次。首页图截取第 800 次扫描后晶格的中间 32 行。</p>
+      <p>导出的 CSV 包含 L、T、种子、初态、预热长度、采样间隔、扫描序号及每自旋 e 和 m。复制随机种子和参数即可重跑同一序列，运行和手动推进以相同方式消耗随机数。</p>
+    </section>
+
+    <section id="model" class="prose" aria-labelledby="model-title">
+      <h2 id="model-title">模型、读数与局限</h2>
+      <p>二维正方晶格共 N = L² 个自旋 s<sub>i</sub> = ±1，使用周期边界、零外场和铁磁最近邻耦合。取 J = k<sub>B</sub> = 1，每条相邻边在总能量 E 中只计一次。</p>
+      <p class="formula">E = −Σ<sub>⟨i,j⟩</sub> s<sub>i</sub>s<sub>j</sub>，e = E/N，m = Σ<sub>i</sub> s<sub>i</sub>/N</p>
+      <p>每次随机选一个自旋并提议翻转。若 ΔE ≤ 0 则接受，否则以 exp(−ΔE/T) 的概率接受。一次扫描做 N 次有放回的独立位置抽取。</p>
+      <p>先预热 400 扫描，再每 5 扫描记录一次，最多 600 组。每自旋热容以能量涨落估算，使用样本中心二阶矩，不带独立样本修正。</p>
+      <p class="formula">c/k<sub>B</sub> ≈ N (⟨e²⟩ − ⟨e⟩²) / T²</p>
+      <p>无限方晶格的精确临界温度为 2/ln(1 + √2) ≈ 2.269185（单位 J/k<sub>B</sub>）。有限尺寸会使峰变宽并移动。五次扫描的间隔不保证样本独立，特别是临界点附近，页面未估计自相关或统计误差。扫描次数是算法步数。</p>
+      <h3>参考文献</h3>
+      <ul>
+        <li>Onsager（1944），零外场二维 Ising 模型的精确结果。<a href="https://doi.org/10.1103/PhysRev.65.117">Physical Review</a></li>
+        <li>Metropolis 等（1953），基于随机提案与接受概率的采样方法。<a href="https://doi.org/10.1063/1.1699114">The Journal of Chemical Physics</a> · <a href="https://www.osti.gov/biblio/4390578">美国能源部档案报告</a></li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

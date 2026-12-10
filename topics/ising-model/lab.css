@@ -1,0 +1,24 @@
+.lab-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 1rem; margin-top: 1rem; }
+.lab-grid[hidden] { display: none; }
+.lab-panel, .lattice-panel { padding: 1rem; border: 1px solid var(--line); border-radius: .4rem; background: var(--surface); }
+.fields, .metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem .85rem; margin-bottom: .85rem; }
+.fields label { min-width: 0; font-size: .9rem; font-weight: 650; }
+.fields :is(input, select) { display: block; width: 100%; margin-top: .2rem; min-height: 2.55rem; padding: .35rem; border: 1px solid var(--input-line); border-radius: .25rem; background: var(--surface); color: var(--ink); font: inherit; }
+.hint, #phase { color: var(--muted); font-size: .87rem; margin-block: .7rem; }
+.lab-actions { border-top: 1px solid var(--line); padding-top: .8rem; }
+.metrics { margin-top: 0; margin-bottom: 0; }
+.metrics div { border-top: 1px solid var(--line); padding-top: .35rem; }
+.metrics dt, figcaption { color: var(--muted); font-size: .87rem; }
+.metrics dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.lattice-panel { align-self: start; }
+.lattice-panel canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+.lattice-panel figcaption { display: flex; gap: 1rem; margin-top: .65rem; }
+.key::before { display: inline-block; content: ""; width: .8rem; height: .8rem; border-radius: .13rem; margin-right: .35rem; }
+.key.up::before { background: var(--spin-up); }
+.key.down::before { background: var(--spin-down); }
+.trace { grid-column: 1 / -1; }
+.trace canvas { display: block; width: 100%; height: 210px; }
+@media (max-width: 780px) {
+  .lab-grid { grid-template-columns: 1fr; }
+  .lattice-panel { width: min(100%, 31rem); }
+}
