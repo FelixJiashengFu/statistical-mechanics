@@ -3,20 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="浏览器中的二维 Ising 模型实验。用固定种子运行 Metropolis 采样，比较能量、磁化和热容，并下载 CSV。">
+  <meta name="description" content="浏览器中的二维 Ising 模型实验。用 Metropolis 或 Wolff 算法采样，给出含自相关的误差，与 Onsager 解和有限晶格精确值对照。">
   <title>二维 Ising 模型 · 统计力学专题库</title>
   <link rel="icon" type="image/png" href="../../assets/favicon.png">
   <link rel="stylesheet" href="../../assets/site.css">
-  <link rel="stylesheet" href="lab.css">
+  <link rel="stylesheet" href="../../assets/lab.css">
+  <script src="../../assets/lab-kit.js" defer></script>
   <script src="model.js" defer></script>
   <script src="lab.js" defer></script>
+  <script src="scan.js" defer></script>
 </head>
 <body>
   <a href="#main" class="skip">跳到主要内容</a>
   <header class="site-head">
     <div class="wrap">
       <a class="brand" href="../../index.html">← 统计力学专题库</a>
-      <nav aria-label="本页导航"><a href="#lab">实验</a><a href="#guide">实验指南</a><a href="#model">模型说明</a></nav>
+      <nav aria-label="本页导航"><a href="#lab">实验</a><a href="#scan">温度扫描</a><a href="#guide">实验指南</a><a href="#model">模型说明</a></nav>
     </div>
   </header>
   <main class="wrap article" id="main">
@@ -24,7 +26,7 @@
     <p>最近邻自旋倾向于对齐，热涨落则会打乱这种有序。改变温度，观察两者如何影响晶格、自发磁化以及能量涨落。</p>
 
     <section id="lab" aria-labelledby="lab-title">
-      <h2 id="lab-title">Metropolis 实验</h2>
+      <h2 id="lab-title">单一温度实验</h2>
       <noscript><p>运行实验需要启用 JavaScript。下方指南、模型公式和参考文献可以直接阅读。</p></noscript>
       <div class="lab-grid" id="interactive-lab" hidden>
         <div class="lab-panel">
@@ -41,6 +43,9 @@
               </label>
               <label>初始自旋
                 <select name="initial"><option value="random">随机</option><option value="aligned">全部向上</option></select>
+              </label>
+              <label class="full">更新算法
+                <select name="algorithm"><option value="metropolis">Metropolis（逐个自旋）</option><option value="wolff">Wolff（整簇翻转）</option></select>
               </label>
             </div>
             <button type="submit" class="secondary">应用参数并重置</button>
@@ -60,6 +65,9 @@
             <div><dt>平均能量 ⟨e⟩</dt><dd id="mean-energy">—</dd></div>
             <div><dt>平均绝对磁化 ⟨|m|⟩</dt><dd id="mean-abs-m">—</dd></div>
             <div><dt>估算热容 c/k<sub>B</sub></dt><dd id="heat">—</dd></div>
+            <div><dt>精确 ⟨e⟩（同尺寸）</dt><dd id="exact-energy">—</dd></div>
+            <div><dt>精确 c/k<sub>B</sub>（同尺寸）</dt><dd id="exact-heat">—</dd></div>
+            <div><dt>磁化自相关时间 τ（扫描）</dt><dd id="tau">—</dd></div>
           </dl>
         </div>
         <figure class="lattice-panel">
@@ -73,16 +81,43 @@
       </div>
     </section>
 
+    <section id="scan" aria-labelledby="scan-title">
+      <h2 id="scan-title">温度扫描：模拟与精确解同台</h2>
+      <p class="section-intro">在 13 个温度各跑一轮（预热 400、采样 600 组），与同尺寸有限晶格的精确值和无限晶格的 Onsager 解比较。误差棒为一倍标准误。</p>
+      <div class="lab split" data-lab hidden>
+        <div class="lab-panel">
+          <form id="scan-controls" aria-label="扫描参数">
+            <div class="fields">
+              <label>边长 L<select name="side"><option>8</option><option selected>16</option><option>32</option><option>64</option></select></label>
+              <label>算法<select name="algorithm"><option value="wolff">Wolff</option><option value="metropolis">Metropolis</option></select></label>
+              <label class="full">随机种子<input type="number" name="seed" min="0" max="4294960000" step="1" value="2026" required></label>
+            </div>
+          </form>
+          <div class="actions lab-actions"><button type="button" id="scan-run">开始扫描</button></div>
+          <p class="hint" id="scan-status" role="status">尚未运行。曲线已给出精确结果。</p>
+          <dl class="metrics">
+            <div><dt>能量与精确值的平均偏离（σ）</dt><dd id="scan-energy">—</dd></div>
+            <div><dt>热容与精确值的平均偏离（σ）</dt><dd id="scan-heat">—</dd></div>
+          </dl>
+          <p class="hint">误差估计正确时，方均根偏离应接近 1。远大于 1 表示误差被低估，或尚未热化。</p>
+        </div>
+        <figure class="lab-panel chart" id="scan-heat-chart"><figcaption>无限晶格的热容在 Tc 对数发散，有限晶格只有圆钝的峰，峰高随 ln L 增长。</figcaption></figure>
+        <figure class="lab-panel chart" id="scan-energy-chart"><figcaption>每自旋能量连续，在 Tc 处斜率最大。</figcaption></figure>
+        <figure class="lab-panel chart" id="scan-mag-chart"><figcaption>平均绝对磁化。无限晶格在 Tc 以上恰好为零，有限晶格拖着一条约 1/L 的尾巴。</figcaption></figure>
+      </div>
+    </section>
+
     <section id="guide" class="prose" aria-labelledby="guide-title">
       <h2 id="guide-title">实验指南</h2>
       <ol>
         <li><strong>对比低温和高温。</strong>取 L = 32、种子 2026 和随机初态，分别运行 T = 1.5 和 3.5。每次改参后应用并重置，等一轮结束，比较 ⟨|m|⟩、⟨e⟩和区域大小，导出 CSV。</li>
         <li><strong>观察临界区。</strong>在 T = 2.10、2.27、2.45 各运行一次，然后更换几个种子。有限晶格里的磁化和热容估计有波动，可以比较趋势与离散程度。</li>
+        <li><strong>比较两种算法。</strong>L = 32、T = 2.27、种子 2026。Metropolis 的磁化自相关时间约 70 次扫描，600 组样本只相当于约 20 个独立样本，⟨|m|⟩ 的误差约 0.035。换成 Wolff，τ 降到采样间隔以下，误差缩小到约 0.007。</li>
         <li><strong>检查预热是否足够。</strong>固定温度，比较随机初态与全向上初态的有符号 m 时序。若不同初态的后段读数仍明显不同，或同一序列长期停在同号磁化，可先用多个种子做独立重复，再判断结果是否稳定。</li>
       </ol>
       <h3 id="reproduce">复现首页的自旋图</h3>
       <p>选 L = 64、T = 2.27、种子 2026 和随机初态，应用并重置，然后按「推进 50 扫描」16 次。首页图截取第 800 次扫描后晶格的中间 32 行。</p>
-      <p>导出的 CSV 包含 L、T、种子、初态、预热长度、采样间隔、扫描序号及每自旋 e 和 m。复制随机种子和参数即可重跑同一序列，运行和手动推进以相同方式消耗随机数。</p>
+      <p>导出的 CSV 包含 L、T、种子、初态、预热长度、采样间隔、扫描序号、每自旋 e 和 m，以及所用算法。复制随机种子和参数即可重跑同一序列，运行和手动推进以相同方式消耗随机数。</p>
     </section>
 
     <section id="model" class="prose" aria-labelledby="model-title">
@@ -92,13 +127,29 @@
       <p>每次随机选一个自旋并提议翻转。若 ΔE ≤ 0 则接受，否则以 exp(−ΔE/T) 的概率接受。一次扫描做 N 次有放回的独立位置抽取。</p>
       <p>先预热 400 扫描，再每 5 扫描记录一次，最多 600 组。每自旋热容以能量涨落估算，使用样本中心二阶矩，不带独立样本修正。</p>
       <p class="formula">c/k<sub>B</sub> ≈ N (⟨e²⟩ − ⟨e⟩²) / T²</p>
-      <p>无限方晶格的精确临界温度为 2/ln(1 + √2) ≈ 2.269185（单位 J/k<sub>B</sub>）。有限尺寸会使峰变宽并移动。五次扫描的间隔不保证样本独立，特别是临界点附近，页面未估计自相关或统计误差。扫描次数是算法步数。</p>
+      <p>无限方晶格的精确临界温度为 2/ln(1 + √2) ≈ 2.269185（单位 J/k<sub>B</sub>）。有限尺寸会使峰变宽并移动。扫描次数是算法步数，不对应物理时间。</p>
+      <h3>怎么知道模拟是对的</h3>
+      <p>二维 Ising 模型的好处是有标准答案。Onsager 给出无限晶格的能量，Yang 给出自发磁化：</p>
+      <div class="eq"><math display="block" class="tml-display" style="display:block math;"><semantics><mrow><mi>e</mi><mo>=</mo><mo form="prefix" stretchy="false">−</mo><mrow><mi>coth</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mfrac><mn>2</mn><mi>T</mi></mfrac><mrow><mo fence="true" form="prefix" stretchy="true">[</mo><mn>1</mn><mo>+</mo><mfrac><mn>2</mn><mi>π</mi></mfrac><mrow><mo fence="true" form="prefix" stretchy="true">(</mo><mn>2</mn><mspace width="0.1667em"></mspace><msup><mi>tanh</mi><mn>2</mn></msup><mo>⁡</mo><mspace width="0.1667em"></mspace><mfrac><mn>2</mn><mi>T</mi></mfrac><mo>−</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="true">)</mo></mrow><mi>K</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>κ</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo fence="true" form="postfix" stretchy="true">]</mo></mrow><mo separator="true">,</mo><mspace width="2em"></mspace><mi>κ</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mrow><mspace width="0.1667em"></mspace><mi>sinh</mi><mo>⁡</mo></mrow><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>2</mn><mi>/</mi><mi>T</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow><mrow><msup><mi>cosh</mi><mn>2</mn></msup><mo>⁡</mo><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>2</mn><mi>/</mi><mi>T</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></mfrac></mrow><annotation encoding="application/x-tex">e=-\coth\frac{2}{T}\left[1+\frac2\pi\left(2\tanh^2\frac2T-1\right)K(\kappa)\right],\qquad \kappa=\frac{2\sinh(2/T)}{\cosh^2(2/T)}</annotation></semantics></math></div>
+      <div class="eq"><math display="block" class="tml-display" style="display:block math;"><semantics><mrow><msub><mi>m</mi><mn>0</mn></msub><mo>=</mo><msup><mrow><mo fence="true" form="prefix" stretchy="true">[</mo><mn>1</mn><mo>−</mo><msup><mi>sinh</mi><mrow><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mn>4</mn></mrow></msup><mo>⁡</mo><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>2</mn><mi>/</mi><mi>T</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo fence="true" form="postfix" stretchy="true">]</mo></mrow><mrow><mn>1</mn><mi>/</mi><mn>8</mn></mrow></msup><mspace width="2em"></mspace><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>T</mi><mo>&lt;</mo><msub><mi>T</mi><mi>c</mi></msub><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow><annotation encoding="application/x-tex">m_0=\left[1-\sinh^{-4}(2/T)\right]^{1/8}\qquad(T&lt;T_c)</annotation></semantics></math></div>
+      <p><math><semantics><mrow><mi>K</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>κ</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow><annotation encoding="application/x-tex">K(\kappa)</annotation></semantics></math> 是模数为 <math><semantics><mi>κ</mi><annotation encoding="application/x-tex">\kappa</annotation></semantics></math> 的第一类完全椭圆积分，在 <math><semantics><msub><mi>T</mi><mi>c</mi></msub><annotation encoding="application/x-tex">T_c</annotation></semantics></math> 处发散。模拟的是有限晶格，因此页面用 Kaufman 的公式计算同一边长 <math><semantics><mrow><mi>L</mi><mo>×</mo><mi>L</mi></mrow><annotation encoding="application/x-tex">L\times L</annotation></semantics></math> 周期晶格的精确 <math><semantics><mrow><mrow><mi>ln</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>Z</mi></mrow><annotation encoding="application/x-tex">\ln Z</annotation></semantics></math>，再求导得到能量与热容。测试里另用 2<sup>16</sup> 个组态的完全枚举核对了 4 × 4 晶格。</p>
+      <h3>误差棒里藏着自相关</h3>
+      <p>相邻样本并不独立。若积分自相关时间为 <math><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>（以采样间隔计），<math><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 个样本均值的标准误是</p>
+      <div class="eq"><math display="block" class="tml-display" style="display:block math;"><semantics><mrow><msub><mi>σ</mi><mover><mi>x</mi><mo stretchy="false" class="chr-sml wbk-sml-acc" style="math-depth:0;">‾</mo></mover></msub><mo>=</mo><msqrt><mfrac><mrow><mn>2</mn><mi>τ</mi><mspace width="0.1667em"></mspace><mpadded lspace="0"><mi>Var</mi></mpadded><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>x</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow><mi>n</mi></mfrac></msqrt><mo separator="true">,</mo><mspace width="2em"></mspace><mi>τ</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>+</mo><mrow><munder><mo movablelimits="false">∑</mo><mrow><mi>t</mi><mo>≥</mo><mn>1</mn></mrow></munder></mrow><mi>ρ</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>t</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow><annotation encoding="application/x-tex">\sigma_{\bar x}=\sqrt{\frac{2\tau\,\mathrm{Var}(x)}{n}},\qquad \tau=\frac12+\sum_{t\ge1}\rho(t)</annotation></semantics></math></div>
+      <p>求和在 <math><semantics><mrow><mi>t</mi><mo>≥</mo><mn>6</mn><mi>τ</mi></mrow><annotation encoding="application/x-tex">t\ge6\tau</annotation></semantics></math> 处自洽截断。忽略 <math><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>，把 600 组当作 600 个独立样本，会在临界点附近把误差低估约 5 倍。热容的误差用 20 块 jackknife 估计。</p>
+      <h3>临界慢化与 Wolff 算法</h3>
+      <p>临界点附近的关联区域与晶格一样大，逐个翻转自旋要花 <math><semantics><mrow><mi>τ</mi><mo>∝</mo><msup><mi>L</mi><mi class="tml-sml-pad">z</mi></msup></mrow><annotation encoding="application/x-tex">\tau\propto L^{z}</annotation></semantics></math>、<math><semantics><mrow><mi>z</mi><mo>≈</mo><mn>2.17</mn></mrow><annotation encoding="application/x-tex">z\approx2.17</annotation></semantics></math> 次扫描才能翻动它。Wolff 算法从一个随机自旋长出同向的簇，以概率 <math><semantics><mrow><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow class="tml-sml-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mn>2</mn><mi>/</mi><mi>T</mi></mrow></msup></mrow><annotation encoding="application/x-tex">1-e^{-2/T}</annotation></semantics></math> 吸收每个同向近邻，然后整簇翻转。这个概率恰好使细致平衡自动成立，接受率为 1。</p>
+      <p>页面把一次 Wolff「扫描」定义为固定数目的簇，数目在预热期调到平均翻转约 N 个自旋后冻结。若在采样期按「翻够 N 个就停」来计数，停止时刻与构型相关，会引入细小的偏差。</p>
       <h3>参考文献</h3>
       <ul>
         <li>Onsager（1944），零外场二维 Ising 模型的精确结果。<a href="https://doi.org/10.1103/PhysRev.65.117">Physical Review</a></li>
         <li>Metropolis 等（1953），基于随机提案与接受概率的采样方法。<a href="https://doi.org/10.1063/1.1699114">The Journal of Chemical Physics</a> · <a href="https://www.osti.gov/biblio/4390578">美国能源部档案报告</a></li>
+        <li>Kaufman（1949），有限周期晶格的精确配分函数。<a href="https://doi.org/10.1103/PhysRev.76.1232">Physical Review</a></li>
+        <li>Yang（1952），二维 Ising 模型的自发磁化。<a href="https://doi.org/10.1103/PhysRev.85.808">Physical Review</a></li>
+        <li>Wolff（1989），自旋系统的集团蒙特卡洛更新。<a href="https://doi.org/10.1103/PhysRevLett.62.361">Physical Review Letters</a></li>
       </ul>
     </section>
+    <nav class="next" aria-label="相邻专题"><a href="../real-gases/index.html">← 实际气体与气液共存</a><a href="../heat-capacity-of-solids/index.html">固体热容 →</a></nav>
   </main>
 </body>
 </html>

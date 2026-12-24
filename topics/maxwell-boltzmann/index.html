@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="让一群同速硬盘互相碰撞，看 Maxwell–Boltzmann 分布自己长出来。附真实气体的速率、阈值分数与状态方程核对。">
+  <title>速率分布与硬盘气体 · 统计力学专题库</title>
+  <link rel="icon" type="image/png" href="../../assets/favicon.png">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/lab.css">
+  <script src="../../assets/numerics.js" defer></script>
+  <script src="../../assets/lab-kit.js" defer></script>
+  <script src="model.js" defer></script>
+  <script src="lab.js" defer></script>
+</head>
+<body>
+  <a href="#main" class="skip">跳到主要内容</a>
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="../../index.html">← 统计力学专题库</a>
+      <nav aria-label="本页导航"><a href="#lab">硬盘实验</a><a href="#real">真实气体</a><a href="#theory">推导</a><a href="#problems">练习</a></nav>
+    </div>
+  </header>
+  <main class="wrap article" id="main">
+    <h1>速率分布与硬盘气体</h1>
+    <p>开始时每个粒子速率完全相同，只有方向不同。之后只允许弹性碰撞，没有任何人告诉它们该怎么分配能量。几次碰撞之后，Maxwell–Boltzmann 分布就自己出现了。</p>
+
+    <section id="lab" aria-labelledby="lab-title">
+      <h2 id="lab-title">硬盘分子动力学</h2>
+      <p class="section-intro">事件驱动算法逐次求解下一次碰撞的精确时刻，粒子不重叠，能量守恒到舍入误差。</p>
+      <noscript><p>实验需要 JavaScript。下方的推导、数值表和练习可以直接阅读。</p></noscript>
+      <div class="lab split" data-lab hidden>
+        <div class="lab-panel">
+          <canvas class="stage" id="stage" width="560" height="560" role="img" aria-label="方盒中的硬盘。橙色粒子速率高于方均根，蓝色粒子低于方均根。"></canvas>
+          <p class="hint">橙色快于方均根速率，蓝色慢于方均根速率。</p>
+          <form id="gas-controls" aria-label="硬盘气体参数">
+            <div class="fields">
+              <label>粒子数 N<output></output><input type="range" name="count" min="36" max="196" step="8" value="140"></label>
+              <label>半径（盒长 = 1）<output></output><input type="range" name="radius" min="6" max="24" step="1" value="12"></label>
+              <label class="full">随机种子<input type="number" name="seed" min="0" max="4294967295" step="1" value="2026" required></label>
+            </div>
+          </form>
+          <div class="actions lab-actions">
+            <button type="button" id="run">运行</button>
+            <button type="button" class="secondary" id="reset">重置</button>
+          </div>
+        </div>
+        <div class="lab" style="margin-top:0">
+          <figure class="lab-panel chart" id="speed-chart"><figcaption>时间 t ≥ 2 之后累积速率直方图。曲线没有拟合参数，温度由总能量直接给出。</figcaption></figure>
+          <figure class="lab-panel chart" id="relax-chart"><figcaption>同速时比值为 1，二维平衡分布给出 2N/(N+1)。弛豫只需每个粒子碰撞几次。</figcaption></figure>
+        </div>
+        <div class="lab-panel wide">
+          <dl class="metrics three">
+            <div><dt>时间</dt><dd id="time">—</dd></div>
+            <div><dt>碰撞次数</dt><dd id="collisions">—</dd></div>
+            <div><dt>每粒子能量 = kT</dt><dd id="energy">—</dd></div>
+            <div><dt>⟨v⁴⟩/⟨v²⟩²</dt><dd id="ratio">—</dd></div>
+            <div><dt>面积分数 η</dt><dd id="eta">—</dd></div>
+            <div><dt>壁压测得 pA/NkT</dt><dd id="pressure">—</dd></div>
+            <div><dt>Henderson 状态方程</dt><dd id="henderson">—</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section class="prose" aria-labelledby="try-title">
+      <h2 id="try-title">三个动手实验</h2>
+      <ol>
+        <li><strong>看分布怎样出现。</strong>用默认参数运行到 t = 30。直方图应贴合曲线，每粒子能量始终为 0.500000。</li>
+        <li><strong>数一数需要几次碰撞。</strong>暂停在比值第一次到达 2 附近的时刻，用「碰撞次数 × 2 / N」估算每个粒子的平均碰撞数，结果是个位数。热化比多数人想象得快。</li>
+        <li><strong>测量非理想性。</strong>把半径从 0.006 加到 0.024，测得的 pA/NkT 从接近 1 上升，并与 Henderson 式相差几个百分点以内。硬盘之间没有吸引，体积效应只会让压强变大。</li>
+      </ol>
+    </section>
+
+    <section id="real" aria-labelledby="real-title">
+      <h2 id="real-title">真实气体的速率</h2>
+      <p class="section-intro">三维 Maxwell–Boltzmann 分布。拖动阈值，读出速率超过它的分子比例。</p>
+      <div class="lab split" data-lab hidden>
+        <div class="lab-panel">
+          <form id="real-controls" aria-label="真实气体参数">
+            <div class="fields stack">
+              <label>气体<select name="gas"><option value="H2">H₂</option><option value="He">He</option><option value="N2" selected>N₂</option><option value="O2">O₂</option><option value="CO2">CO₂</option><option value="Xe">Xe</option></select></label>
+              <label>温度 T<output></output><input type="range" name="T" min="100" max="1500" step="10" value="600"></label>
+              <label>速率阈值<output></output><input type="range" name="threshold" min="0" max="4000" step="50" value="1000"></label>
+            </div>
+          </form>
+          <dl class="metrics">
+            <div><dt>最概然速率</dt><dd id="v-mp">—</dd></div>
+            <div><dt>平均速率</dt><dd id="v-mean">—</dd></div>
+            <div><dt>方均根速率</dt><dd id="v-rms">—</dd></div>
+            <div><dt>超过阈值的比例</dt><dd id="v-above">—</dd></div>
+          </dl>
+        </div>
+        <figure class="lab-panel chart" id="real-chart"><figcaption>升温让峰右移、变矮、变宽，曲线下面积保持为 1。</figcaption></figure>
+      </div>
+      <div class="table-scroll prose" tabindex="0" role="region" aria-label="298.15 K 时的特征速率">
+        <table>
+          <thead><tr><th scope="col">298.15 K</th><th scope="col">最概然（m/s）</th><th scope="col">平均（m/s）</th><th scope="col">方均根（m/s）</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">H₂</th><td>1568.3</td><td>1769.6</td><td>1920.7</td></tr>
+            <tr><th scope="row">He</th><td>1113.0</td><td>1255.8</td><td>1363.1</td></tr>
+            <tr><th scope="row">N₂</th><td>420.7</td><td>474.7</td><td>515.2</td></tr>
+            <tr><th scope="row">O₂</th><td>393.6</td><td>444.2</td><td>482.1</td></tr>
+            <tr><th scope="row">CO₂</th><td>335.6</td><td>378.7</td><td>411.1</td></tr>
+            <tr><th scope="row">Xe</th><td>194.3</td><td>219.3</td><td>238.0</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="theory" class="prose" aria-labelledby="theory-title">
+      <h2 id="theory-title">两行推导与一处陷阱</h2>
+      <h3>从 Boltzmann 因子开始</h3>
+      <p>经典粒子的动能 <math><semantics><mrow><mstyle displaystyle="false" scriptlevel="0"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mi>m</mi><msup><mi>v</mi><mn class="tml-sml-pad">2</mn></msup></mrow><annotation encoding="application/x-tex">\tfrac12mv^2</annotation></semantics></math> 与位置无关，速度分布从配分函数中直接分离出来：</p>
+      <div class="eq"><math display="block" class="tml-display" style="display:block math;"><semantics><mrow><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>𝐯</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><msup><mrow><mo fence="true" form="prefix" stretchy="true">(</mo><mfrac><mi>m</mi><mrow><mn>2</mn><mi>π</mi><mi>k</mi><mi>T</mi></mrow></mfrac><mo fence="true" form="postfix" stretchy="true">)</mo></mrow><mrow><mn>3</mn><mi>/</mi><mn>2</mn></mrow></msup><mrow><mspace width="0.1667em"></mspace><mi>exp</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mrow style="margin-left:-0.1667em;"></mrow><mrow><mo fence="true" form="prefix" stretchy="true">(</mo><mo form="prefix" stretchy="false">−</mo><mfrac><mrow><mi>m</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msubsup><mi>v</mi><mi>x</mi><mn class="tml-sml-pad">2</mn></msubsup><mo>+</mo><msubsup><mi>v</mi><mi>y</mi><mn class="tml-sml-pad">2</mn></msubsup><mo>+</mo><msubsup><mi>v</mi><mi>z</mi><mn class="tml-sml-pad">2</mn></msubsup><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow><mrow><mn>2</mn><mi>k</mi><mi>T</mi></mrow></mfrac><mo fence="true" form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">f(\mathbf v)=\left(\frac{m}{2\pi kT}\right)^{3/2}\exp\!\left(-\frac{m(v_x^2+v_y^2+v_z^2)}{2kT}\right)</annotation></semantics></math></div>
+      <p>每个分量各自是零均值、方差 <math><semantics><mrow><mi>k</mi><mi>T</mi><mi>/</mi><mi>m</mi></mrow><annotation encoding="application/x-tex">kT/m</annotation></semantics></math> 的高斯分布。速率分布要再乘上球壳体积 <math><semantics><mrow><mn>4</mn><mi>π</mi><msup><mi>v</mi><mn class="tml-sml-pad">2</mn></msup><mspace width="0.1667em"></mspace><mrow><mi mathvariant="normal">d</mi><mspace></mspace></mrow><mi>v</mi></mrow><annotation encoding="application/x-tex">4\pi v^2\,\mathrm dv</annotation></semantics></math>：</p>
+      <div class="eq"><math display="block" class="tml-display" style="display:block math;"><semantics><mrow><mi>F</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>v</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mn>4</mn><mi>π</mi><msup><mi>v</mi><mn class="tml-sml-pad">2</mn></msup><msup><mrow><mo fence="true" form="prefix" stretchy="true">(</mo><mfrac><mi>m</mi><mrow><mn>2</mn><mi>π</mi><mi>k</mi><mi>T</mi></mrow></mfrac><mo fence="true" form="postfix" stretchy="true">)</mo></mrow><mrow><mn>3</mn><mi>/</mi><mn>2</mn></mrow></msup><msup><mi>e</mi><mrow class="tml-sml-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mi>m</mi><msup><mi>v</mi><mn class="tml-sml-pad">2</mn></msup><mi>/</mi><mn>2</mn><mi>k</mi><mi>T</mi></mrow></msup><mo separator="true">,</mo><mspace width="2em"></mspace><msub><mi>F</mi><mrow><mn>2</mn><mrow><mi mathvariant="normal">D</mi><mspace></mspace></mrow></mrow></msub><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>v</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mfrac><mrow><mi>m</mi><mi>v</mi></mrow><mrow><mi>k</mi><mi>T</mi></mrow></mfrac><msup><mi>e</mi><mrow class="tml-sml-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mi>m</mi><msup><mi>v</mi><mn class="tml-sml-pad">2</mn></msup><mi>/</mi><mn>2</mn><mi>k</mi><mi>T</mi></mrow></msup></mrow><annotation encoding="application/x-tex">F(v)=4\pi v^2\left(\frac{m}{2\pi kT}\right)^{3/2}e^{-mv^2/2kT},\qquad F_{\mathrm{2D}}(v)=\frac{mv}{kT}e^{-mv^2/2kT}</annotation></semantics></math></div>
+      <div class="eq"><math display="block" class="tml-display" style="display:block math;"><semantics><mrow><msub><mi>v</mi><mpadded lspace="0"><mi>mp</mi></mpadded></msub><mo>=</mo><msqrt><mfrac><mrow><mn>2</mn><mi>k</mi><mi>T</mi></mrow><mi>m</mi></mfrac></msqrt><mo separator="true">,</mo><mspace width="2em"></mspace><mover><mi>v</mi><mo stretchy="false" class="chr-sml wbk-sml-acc" style="math-depth:0;">‾</mo></mover><mo>=</mo><msqrt><mfrac><mrow><mn>8</mn><mi>k</mi><mi>T</mi></mrow><mrow><mi>π</mi><mi>m</mi></mrow></mfrac></msqrt><mo separator="true">,</mo><mspace width="2em"></mspace><msub><mi>v</mi><mpadded lspace="0"><mi>rms</mi></mpadded></msub><mo>=</mo><msqrt><mfrac><mrow><mn>3</mn><mi>k</mi><mi>T</mi></mrow><mi>m</mi></mfrac></msqrt></mrow><annotation encoding="application/x-tex">v_\mathrm{mp}=\sqrt{\frac{2kT}{m}},\qquad \bar v=\sqrt{\frac{8kT}{\pi m}},\qquad v_\mathrm{rms}=\sqrt{\frac{3kT}{m}}</annotation></semantics></math></div>
+      <p><strong>陷阱：</strong>最概然的<em>速度</em>是零，最概然的<em>速率</em>不是零。<math><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> 小的球壳体积也小，两者相乘后峰才移到 <math><semantics><msub><mi>v</mi><mpadded lspace="0"><mi>mp</mi></mpadded></msub><annotation encoding="application/x-tex">v_\mathrm{mp}</annotation></semantics></math>。二维的壳是圆环，权重为 <math><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>，所以两种维度的分布形状不同，硬盘实验必须与二维公式比较。</p>
+
+      <h3>有限粒子数的精确平衡值</h3>
+      <p>孤立硬盘气体的总动能固定，<math><semantics><mrow><mn>2</mn><mi>N</mi></mrow><annotation encoding="application/x-tex">2N</annotation></semantics></math> 个速度分量在 <math><semantics><mrow><mn>2</mn><mi>N</mi></mrow><annotation encoding="application/x-tex">2N</annotation></semantics></math> 维球面上均匀分布。单个粒子的能量份额服从 Beta(1, N−1) 分布，于是</p>
+      <div class="eq"><math display="block" class="tml-display" style="display:block math;"><semantics><mrow><mfrac><mrow><mo fence="true" form="prefix" stretchy="false">⟨</mo><msup><mi>v</mi><mn class="tml-sml-pad">4</mn></msup><mo fence="true" form="postfix" stretchy="false">⟩</mo></mrow><msup><mrow><mo fence="true" form="prefix" stretchy="false">⟨</mo><msup><mi>v</mi><mn class="tml-sml-pad">2</mn></msup><mo fence="true" form="postfix" stretchy="false">⟩</mo></mrow><mn>2</mn></msup></mfrac><mo>=</mo><mfrac><mrow><mn>2</mn><mi>N</mi></mrow><mrow><mi>N</mi><mo>+</mo><mn>1</mn></mrow></mfrac><mspace width="0.2778em"></mspace><mrow><mspace width="0.2778em"></mspace><mover accent="false"><mo stretchy="true" lspace="0" rspace="0">→</mo><mover><mrow><mspace width="0.4286em"></mspace><mrow><mi>N</mi><mo>→</mo><mi>∞</mi></mrow><mspace width="0.4286em"></mspace></mrow><mspace width="3.5000em"></mspace></mover></mover><mspace width="0.2778em"></mspace></mrow><mspace width="0.2778em"></mspace><mn>2</mn></mrow><annotation encoding="application/x-tex">\frac{\langle v^4\rangle}{\langle v^2\rangle^2}=\frac{2N}{N+1}\;\xrightarrow{N\to\infty}\;2</annotation></semantics></math></div>
+      <p>N = 140 时为 1.986。教材给出的 2 是热力学极限，差的那 0.7% 不是程序误差，是能量守恒的约束。</p>
+
+      <h3>压强里的体积效应</h3>
+      <p>壁面在单位时间单位长度上收到的冲量给出压强。以盘心可到达的面积 <math><semantics><mrow><mi>A</mi><mo>=</mo><msup><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>1</mn><mo>−</mo><mn>2</mn><mi>r</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">A=(1-2r)^2</annotation></semantics></math> 计，与 Henderson 的硬盘状态方程比较：</p>
+      <div class="eq"><math display="block" class="tml-display" style="display:block math;"><semantics><mrow><mfrac><mrow><mi>p</mi><mi>A</mi></mrow><mrow><mi>N</mi><mi>k</mi><mi>T</mi></mrow></mfrac><mo>≈</mo><mfrac><mrow><mn>1</mn><mo>+</mo><msup><mi>η</mi><mn>2</mn></msup><mi>/</mi><mn>8</mn></mrow><msup><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>η</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mn>2</mn></msup></mfrac><mo separator="true">,</mo><mspace width="2em"></mspace><mi>η</mi><mo>=</mo><mfrac><mrow><mi>N</mi><mi>π</mi><msup><mi>r</mi><mn class="tml-sml-pad">2</mn></msup></mrow><mi>A</mi></mfrac></mrow><annotation encoding="application/x-tex">\frac{pA}{NkT}\approx\frac{1+\eta^2/8}{(1-\eta)^2},\qquad \eta=\frac{N\pi r^2}{A}</annotation></semantics></math></div>
+      <p>一阶展开得 <math><semantics><mrow><mn>1</mn><mo>+</mo><mn>2</mn><mi>η</mi></mrow><annotation encoding="application/x-tex">1+2\eta</annotation></semantics></math>，正是二维硬盘的第二维里系数。真实流体的对应故事见<a href="../real-gases/index.html">实际气体</a>。</p>
+    </section>
+
+    <section id="problems" class="prose" aria-labelledby="problems-title">
+      <h2 id="problems-title">练习</h2>
+      <details><summary>1. 300 K 与 600 K 时，N₂ 中速率超过 1000 m/s 的比例各是多少？</summary>
+        <p>令 <math><semantics><mrow><mi>x</mi><mo>=</mo><mi>v</mi><mi>/</mi><msub><mi>v</mi><mpadded lspace="0"><mi>mp</mi></mpadded></msub></mrow><annotation encoding="application/x-tex">x=v/v_\mathrm{mp}</annotation></semantics></math>，比例为 <math><semantics><mrow><mpadded lspace="0"><mi>erfc</mi></mpadded><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>x</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>+</mo><mstyle displaystyle="true" scriptlevel="0"><mfrac><mrow><mn>2</mn><mi>x</mi></mrow><msqrt><mi>π</mi></msqrt></mfrac></mstyle><msup><mi>e</mi><mrow class="tml-sml-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><msup><mi>x</mi><mn class="tml-sml-pad">2</mn></msup></mrow></msup></mrow><annotation encoding="application/x-tex">\mathrm{erfc}(x)+\dfrac{2x}{\sqrt\pi}e^{-x^2}</annotation></semantics></math>。结果约为 1.05% 与 13.2%。温度翻倍，尾部增加约 12.5 倍。</p></details>
+      <details><summary>2. 为什么「升温 10 K 反应速率加倍」只是经验说法？</summary>
+        <p>Arrhenius 因子给出的倍数依赖活化能：<math><semantics><mrow><msub><mi>E</mi><mi>a</mi></msub><mo>=</mo><mn>50</mn><mtext> </mtext><mrow><mrow><mi mathvariant="normal">k</mi><mspace></mspace></mrow><mrow><mi mathvariant="normal">J</mi><mspace></mspace></mrow><mi>/</mi><mrow><mi mathvariant="normal">m</mi><mspace></mspace></mrow><mrow><mi mathvariant="normal">o</mi><mspace></mspace></mrow><mrow><mi mathvariant="normal">l</mi><mspace></mspace></mrow></mrow></mrow><annotation encoding="application/x-tex">E_a=50\ \mathrm{kJ/mol}</annotation></semantics></math>、300 K → 310 K 时约为 1.91；活化能更大或温度更低时倍数更大。速率分布的尾部对温度敏感，敏感程度由 <math><semantics><mrow><msub><mi>E</mi><mi>a</mi></msub><mi>/</mi><mi>k</mi><mi>T</mi></mrow><annotation encoding="application/x-tex">E_a/kT</annotation></semantics></math> 决定。</p></details>
+      <details><summary>3. 地球大气为什么留得住 N₂ 而留不住 H₂？</summary>
+        <p>取外逸层约 1000 K、逃逸速度约 11.2 km/s。单看分布尾部，超过逃逸速度的比例：H₂ 约 1.2 × 10⁻⁶，He 约 5 × 10⁻¹³，N₂ 约 10⁻⁹⁰。尾部不断被碰撞补充，前者在地质年代里漏光，后者实际为零。真实逃逸还包括非热过程。</p></details>
+      <details><summary>4. 隙流：小孔流出的分子平均动能是 2kT 而不是 3kT/2，为什么？</summary>
+        <p>单位时间撞上小孔的概率正比于 <math><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>，流出束的速率分布多一个因子 <math><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>：<math><semantics><mrow><mo>∝</mo><msup><mi>v</mi><mn class="tml-sml-pad">3</mn></msup><msup><mi>e</mi><mrow class="tml-sml-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mi>m</mi><msup><mi>v</mi><mn class="tml-sml-pad">2</mn></msup><mi>/</mi><mn>2</mn><mi>k</mi><mi>T</mi></mrow></msup></mrow><annotation encoding="application/x-tex">\propto v^3e^{-mv^2/2kT}</annotation></semantics></math>。平均动能 <math><semantics><mrow><mrow><mo fence="true" form="prefix" stretchy="false">⟨</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mi>m</mi><msup><mi>v</mi><mn class="tml-sml-pad">2</mn></msup><mo fence="true" form="postfix" stretchy="false">⟩</mo></mrow><mo>=</mo><mn>2</mn><mi>k</mi><mi>T</mi></mrow><annotation encoding="application/x-tex">\langle\tfrac12mv^2\rangle=2kT</annotation></semantics></math>。快分子排队时总在前面。</p></details>
+    </section>
+
+    <section class="prose" aria-labelledby="sources-title">
+      <h2 id="sources-title">说明与来源</h2>
+      <p>硬盘实验取 m = k = 1，初始速率 1，因此 kT = 1/2。盒壁为镜面反射。压强读数是有限时间平均，约有百分之几的统计起伏。</p>
+      <ul>
+        <li>Alder 与 Wainwright（1959），事件驱动分子动力学。<a href="https://doi.org/10.1063/1.1730376">The Journal of Chemical Physics</a></li>
+        <li>Henderson（1975），硬盘流体的简单状态方程。<a href="https://doi.org/10.1080/00268977500102511">Molecular Physics</a></li>
+      </ul>
+      <p><a href="README.md">模型说明与复现</a></p>
+    </section>
+    <nav class="next" aria-label="相邻专题"><a href="../canonical-ensemble/index.html">← 正则系综与配分函数</a><a href="../molecular-partition-functions/index.html">分子配分函数与标准熵 →</a></nav>
+  </main>
+</body>
+</html>

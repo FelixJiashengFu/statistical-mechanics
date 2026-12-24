@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="用光谱常数计算双原子分子的标准熵与热容，与 NASA 参考值逐点对照。含 Sackur–Tetrode 方程、转动与振动温度、正氢与仲氢。">
+  <title>分子配分函数与标准熵 · 统计力学专题库</title>
+  <link rel="icon" type="image/png" href="../../assets/favicon.png">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/lab.css">
+  <script src="../../assets/numerics.js" defer></script>
+  <script src="../../assets/molecules.js" defer></script>
+  <script src="../../assets/molecule-reference.js" defer></script>
+  <script src="../../assets/lab-kit.js" defer></script>
+  <script src="lab.js" defer></script>
+</head>
+<body>
+  <a href="#main" class="skip">跳到主要内容</a>
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="../../index.html">← 统计力学专题库</a>
+      <nav aria-label="本页导航"><a href="#lab">实验</a><a href="#check">数值对照</a><a href="#theory">推导</a><a href="#spin">正氢与仲氢</a><a href="#problems">练习</a></nav>
+    </div>
+  </header>
+  <main class="wrap article" id="main">
+    <h1>分子配分函数与标准熵</h1>
+    <p>输入只有四个光谱常数和一个分子量，输出是标准摩尔熵，精确到小数点后一位。量热学家要从接近 0 K 一路加热上来才能得到的数，光谱学家看几条谱线就能算出来。</p>
+
+    <section id="lab" aria-labelledby="lab-title">
+      <h2 id="lab-title">把熵拆开看</h2>
+      <p class="section-intro">刚性转子 + 谐振子模型，理想气体，标准压强 1 bar。圆点是 NASA TM-4513 的参考多项式。</p>
+      <noscript><p>实验需要 JavaScript。下方的对照表、推导和练习可以直接阅读。</p></noscript>
+      <div class="lab split" data-lab hidden>
+        <div class="lab-panel">
+          <form id="controls" aria-label="分子与状态">
+            <div class="fields stack">
+              <label>分子<select name="key"><option value="Ar">Ar</option><option value="H2">H₂（核自旋平衡）</option><option value="D2">D₂（核自旋平衡）</option><option value="HD">HD</option><option value="N2" selected>N₂</option><option value="O2">O₂</option><option value="CO">CO</option><option value="HCl">HCl</option><option value="Cl2">Cl₂</option><option value="HI">HI</option><option value="I2">I₂（气）</option></select></label>
+              <label>温度 T<output></output><input type="range" name="T" min="100" max="2000" step="1" value="298"></label>
+              <label>压强 p（对数刻度）<output></output><input type="range" name="logp" min="-3" max="2" step="0.1" value="0"></label>
+            </div>
+          </form>
+          <dl class="metrics">
+            <div><dt>S<sub>m</sub>，J/(mol·K)</dt><dd id="entropy">—</dd></div>
+            <div><dt>C<sub>p,m</sub>，J/(mol·K)</dt><dd id="cp">—</dd></div>
+            <div><dt>平动</dt><dd id="s-translation">—</dd></div>
+            <div><dt>转动</dt><dd id="s-rotation">—</dd></div>
+            <div><dt>振动</dt><dd id="s-vibration">—</dd></div>
+            <div><dt>电子</dt><dd id="s-electronic">—</dd></div>
+            <div><dt>转动温度 Θ<sub>rot</sub></dt><dd id="theta-rot">—</dd></div>
+            <div><dt>振动温度 Θ<sub>vib</sub></dt><dd id="theta-vib">—</dd></div>
+            <div><dt>热波长 Λ</dt><dd id="wavelength">—</dd></div>
+            <div><dt>平动态数 / 分子</dt><dd id="per-particle">—</dd></div>
+          </dl>
+        </div>
+        <div class="lab" style="margin-top:0">
+          <figure class="lab-panel chart" id="parts-chart"><figcaption>气体的熵，大头永远是平动。</figcaption></figure>
+          <figure class="lab-panel chart" id="cp-chart"><figcaption>C<sub>p</sub>° 随温度的变化。台阶来自振动自由度逐渐解冻。</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="check" class="prose" aria-labelledby="check-title">
+      <h2 id="check-title">与参考值对账</h2>
+      <p>298.15 K、1 bar。单位 J/(mol·K)。</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="标准摩尔熵对照">
+        <table>
+          <thead><tr><th scope="col">气体</th><th scope="col">Θ<sub>rot</sub>/K</th><th scope="col">Θ<sub>vib</sub>/K</th><th scope="col">平动</th><th scope="col">转动</th><th scope="col">振动</th><th scope="col">电子</th><th scope="col">S° 模型</th><th scope="col">S° 参考</th><th scope="col">差</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Ar</th><td>—</td><td>—</td><td>154.85</td><td>—</td><td>—</td><td>0.00</td><td>154.85</td><td>154.85</td><td>0.00</td></tr>
+            <tr><th scope="row">H₂</th><td>85.35</td><td>5983</td><td>117.60</td><td>13.00</td><td>0.00</td><td>0.00</td><td>130.60</td><td>130.68</td><td>−0.09</td></tr>
+            <tr><th scope="row">N₂</th><td>2.863</td><td>3352</td><td>150.42</td><td>41.18</td><td>0.00</td><td>0.00</td><td>191.60</td><td>191.61</td><td>−0.01</td></tr>
+            <tr><th scope="row">O₂</th><td>2.068</td><td>2239</td><td>152.08</td><td>43.88</td><td>0.04</td><td>9.13</td><td>205.13</td><td>205.15</td><td>−0.02</td></tr>
+            <tr><th scope="row">CO</th><td>2.767</td><td>3084</td><td>150.42</td><td>47.23</td><td>0.00</td><td>0.00</td><td>197.65</td><td>197.66</td><td>−0.01</td></tr>
+            <tr><th scope="row">HCl</th><td>15.02</td><td>4151</td><td>153.71</td><td>33.16</td><td>0.00</td><td>0.00</td><td>186.87</td><td>186.90</td><td>−0.04</td></tr>
+            <tr><th scope="row">Cl₂</th><td>0.3502</td><td>798</td><td>162.00</td><td>58.65</td><td>2.24</td><td>0.00</td><td>222.89</td><td>223.08</td><td>−0.19</td></tr>
+            <tr><th scope="row">HI</th><td>9.246</td><td>3208</td><td>169.36</td><td>37.19</td><td>0.00</td><td>0.00</td><td>206.56</td><td>206.59</td><td>−0.04</td></tr>
+            <tr><th scope="row">I₂</th><td>0.05369</td><td>307</td><td>177.91</td><td>74.24</td><td>8.43</td><td>0.00</td><td>260.58</td><td>260.69</td><td>−0.11</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>单原子气体吻合到 0.001。双原子分子全部偏低，最多差 0.19（Cl₂）。偏差方向一致并非巧合：模型忽略了非谐性、离心伸长与振转耦合，这些效应都让高能级更密，真实的态更多，熵更大。温度升高时偏差变大，I₂ 在 1000 K 差 0.57，2000 K 差 1.8。</p>
+    </section>
+
+    <section id="theory" class="prose" aria-labelledby="theory-title">
+      <h2 id="theory-title">四个因子</h2>
+      <p>自由度近似独立时，<math><semantics><mrow><mi>q</mi><mo>=</mo><msub><mi>q</mi><mpadded lspace="0"><mi>tr</mi></mpadded></msub><mspace width="0.1667em"></mspace><msub><mi>q</mi><mpadded lspace="0"><mi>rot</mi></mpadded></msub><mspace width="0.1667em"></mspace><msub><mi>q</mi><mpadded lspace="0"><mi>vib</mi></mpadded></msub><mspace width="0.1667em"></mspace><msub><mi>q</mi><mpadded lspace="0"><mi>el</mi></mpadded></msub></mrow><annotation encoding="application/x-tex">q=q_\mathrm{tr}\,q_\mathrm{rot}\,q_\mathrm{vib}\,q_\mathrm{el}</annotation></semantics></math>，熵便逐项相加。</p>
+      <h3>平动：热波长决定一切</h3>
+      <div class="eq"><math display="block" class="tml-display" style="display:block math;"><semantics><mrow><msub><mi>q</mi><mpadded lspace="0"><mi>tr</mi></mpadded></msub><mo>=</mo><mfrac><mi>V</mi><msup><mrow><mi mathvariant="normal">Λ</mi><mspace></mspace></mrow><mn>3</mn></msup></mfrac><mo separator="true">,</mo><mspace width="2em"></mspace><mrow><mi mathvariant="normal">Λ</mi><mspace></mspace></mrow><mo>=</mo><mfrac><mi>h</mi><msqrt><mrow><mn>2</mn><mi>π</mi><mi>m</mi><mi>k</mi><mi>T</mi></mrow></msqrt></mfrac></mrow><annotation encoding="application/x-tex">q_\mathrm{tr}=\frac{V}{\Lambda^3},\qquad \Lambda=\frac{h}{\sqrt{2\pi mkT}}</annotation></semantics></math></div>
+      <p><math><semantics><mrow><mi mathvariant="normal">Λ</mi><mspace></mspace></mrow><annotation encoding="application/x-tex">\Lambda</annotation></semantics></math> 是热运动对应的 de Broglie 波长。298.15 K 的 N₂ 只有 19.1 pm，远小于分子间距。Ar 在标准状态下每个分子可用约 <math><semantics><mrow><mn>1.0</mn><mo>×</mo><msup><mn>10</mn><mn>7</mn></msup></mrow><annotation encoding="application/x-tex">1.0\times10^7</annotation></semantics></math> 个平动态，因此 <math><semantics><mrow><mi>Z</mi><mo>=</mo><msup><mi>q</mi><mi class="tml-med-pad">N</mi></msup><mi>/</mi><mi>N</mi><mo form="postfix" stretchy="false">!</mo></mrow><annotation encoding="application/x-tex">Z=q^N/N!</annotation></semantics></math> 成立。代入得到 <strong>Sackur–Tetrode 方程</strong>：</p>
+      <div class="eq"><math display="block" class="tml-display" style="display:block math;"><semantics><mrow><mfrac><msub><mi>S</mi><mrow><mi mathvariant="normal">m</mi><mspace></mspace></mrow></msub><mi>R</mi></mfrac><mo>=</mo><mrow><mi>ln</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mrow style="margin-left:-0.1667em;"></mrow><mrow><mo fence="true" form="prefix" stretchy="true">(</mo><mfrac><mrow><mi>k</mi><mi>T</mi></mrow><mrow><mi>p</mi><msup><mrow><mi mathvariant="normal">Λ</mi><mspace></mspace></mrow><mn>3</mn></msup></mrow></mfrac><mo fence="true" form="postfix" stretchy="true">)</mo></mrow><mo>+</mo><mfrac><mn>5</mn><mn>2</mn></mfrac></mrow><annotation encoding="application/x-tex">\frac{S_\mathrm{m}}{R}=\ln\!\left(\frac{kT}{p\Lambda^3}\right)+\frac52</annotation></semantics></math></div>
+      <p><math><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math> 出现在一个描述稀薄经典气体的公式里。1912 年这曾是量子论的有力证据：Sackur 与 Tetrode 用汞蒸气的蒸气压数据反推出了 Planck 常数。</p>
+      <h3>转动：对称数来自全同性</h3>
+      <div class="eq"><math display="block" class="tml-display" style="display:block math;"><semantics><mrow><msub><mi>q</mi><mpadded lspace="0"><mi>rot</mi></mpadded></msub><mo>=</mo><mrow><munder><mo movablelimits="false">∑</mo><mi>J</mi></munder></mrow><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>2</mn><mi>J</mi><mo>+</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><msup><mi>e</mi><mrow class="tml-sml-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mi>J</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>J</mi><mo>+</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><msub><mrow><mi mathvariant="normal">Θ</mi><mspace></mspace></mrow><mpadded lspace="0"><mi>rot</mi></mpadded></msub><mi>/</mi><mi>T</mi></mrow></msup><mspace width="0.2778em"></mspace><mrow><mspace width="0.2778em"></mspace><mover accent="false"><mo stretchy="true" lspace="0" rspace="0">→</mo><mover><mrow><mspace width="0.4286em"></mspace><mrow><mi>T</mi><mo>≫</mo><msub><mrow><mi mathvariant="normal">Θ</mi><mspace></mspace></mrow><mpadded lspace="0"><mi>rot</mi></mpadded></msub></mrow><mspace width="0.4286em"></mspace></mrow><mspace width="3.5000em"></mspace></mover></mover><mspace width="0.2778em"></mspace></mrow><mspace width="0.2778em"></mspace><mfrac><mi>T</mi><mrow><mi>σ</mi><msub><mrow><mi mathvariant="normal">Θ</mi><mspace></mspace></mrow><mpadded lspace="0"><mi>rot</mi></mpadded></msub></mrow></mfrac><mo separator="true">,</mo><mspace width="2em"></mspace><msub><mrow><mi mathvariant="normal">Θ</mi><mspace></mspace></mrow><mpadded lspace="0"><mi>rot</mi></mpadded></msub><mo>=</mo><mfrac><mrow><mi>h</mi><mi>c</mi><msub><mi>B</mi><mn>0</mn></msub></mrow><mi>k</mi></mfrac></mrow><annotation encoding="application/x-tex">q_\mathrm{rot}=\sum_J(2J+1)e^{-J(J+1)\Theta_\mathrm{rot}/T}\;\xrightarrow{T\gg\Theta_\mathrm{rot}}\;\frac{T}{\sigma\Theta_\mathrm{rot}},\qquad \Theta_\mathrm{rot}=\frac{hcB_0}{k}</annotation></semantics></math></div>
+      <p>同核分子 <math><semantics><mrow><mi>σ</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\sigma=2</annotation></semantics></math>。比较 N₂ 与 CO：分子量几乎相同，平动熵相等，转动常数也接近，CO 的转动熵却高出约 6.05，其中 <math><semantics><mrow><mi>R</mi><mrow><mspace width="0.1667em"></mspace><mi>ln</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mn>2</mn><mo>=</mo><mn>5.76</mn></mrow><annotation encoding="application/x-tex">R\ln2=5.76</annotation></semantics></math> 就来自对称数。</p>
+      <h3>振动：从 v = 0 量起</h3>
+      <div class="eq"><math display="block" class="tml-display" style="display:block math;"><semantics><mrow><msub><mi>q</mi><mpadded lspace="0"><mi>vib</mi></mpadded></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow class="tml-sml-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><msub><mrow><mi mathvariant="normal">Θ</mi><mspace></mspace></mrow><mpadded lspace="0"><mi>vib</mi></mpadded></msub><mi>/</mi><mi>T</mi></mrow></msup></mrow></mfrac><mo separator="true">,</mo><mspace width="2em"></mspace><msub><mrow><mi mathvariant="normal">Θ</mi><mspace></mspace></mrow><mpadded lspace="0"><mi>vib</mi></mpadded></msub><mo>=</mo><mfrac><mrow><mi>h</mi><mi>c</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msub><mi>ω</mi><mi>e</mi></msub><mo>−</mo><mn>2</mn><msub><mi>ω</mi><mi>e</mi></msub><msub><mi>x</mi><mi>e</mi></msub><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow><mi>k</mi></mfrac></mrow><annotation encoding="application/x-tex">q_\mathrm{vib}=\frac{1}{1-e^{-\Theta_\mathrm{vib}/T}},\qquad \Theta_\mathrm{vib}=\frac{hc(\omega_e-2\omega_ex_e)}{k}</annotation></semantics></math></div>
+      <p>N₂ 的 <math><semantics><mrow><msub><mrow><mi mathvariant="normal">Θ</mi><mspace></mspace></mrow><mpadded lspace="0"><mi>vib</mi></mpadded></msub><mo>≈</mo><mn>3352</mn><mtext> </mtext><mrow><mi mathvariant="normal">K</mi><mspace></mspace></mrow></mrow><annotation encoding="application/x-tex">\Theta_\mathrm{vib}\approx3352\ \mathrm K</annotation></semantics></math>，室温下振动冻结。I₂ 只有 307 K，室温下已经贡献 8.43 J/(mol·K)。</p>
+      <h3>电子：多数时候是 1，O₂ 是 3</h3>
+      <p>O₂ 基态是三重态 <math><semantics><mrow><msup><mrow></mrow><mn>3</mn></msup><msubsup><mrow><mi mathvariant="normal">Σ</mi><mspace></mspace></mrow><mi>g</mi><mo>−</mo></msubsup></mrow><annotation encoding="application/x-tex">^3\Sigma_g^-</annotation></semantics></math>，<math><semantics><mrow><mi>g</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">g=3</annotation></semantics></math> 贡献 <math><semantics><mrow><mi>R</mi><mrow><mspace width="0.1667em"></mspace><mi>ln</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mn>3</mn><mo>=</mo><mn>9.13</mn></mrow><annotation encoding="application/x-tex">R\ln3=9.13</annotation></semantics></math>。漏掉它，算出的 O₂ 熵会少约 4.5%。</p>
+    </section>
+
+    <section id="spin" aria-labelledby="spin-title">
+      <h2 id="spin-title">正氢与仲氢</h2>
+      <p class="section-intro">两个质子是费米子，核自旋与转动量子数的奇偶被锁在一起。于是一瓶氢气其实是两种气体。</p>
+      <div class="lab split" data-lab hidden>
+        <div class="lab-panel">
+          <form id="spin-controls" aria-label="自旋异构体参数">
+            <div class="fields stack">
+              <label>同位素<select name="isotope"><option value="H2">H₂</option><option value="D2">D₂</option></select></label>
+              <label>温度 T<output></output><input type="range" name="T" min="10" max="450" step="1" value="77"></label>
+            </div>
+          </form>
+          <dl class="metrics">
+            <div><dt id="even-label">平衡时仲氢占比</dt><dd id="even-share">—</dd></div>
+            <div><dt>平衡转动热容 / R</dt><dd id="c-equilibrium">—</dd></div>
+            <div><dt>冻结混合热容 / R</dt><dd id="c-frozen">—</dd></div>
+          </dl>
+        </div>
+        <figure class="lab-panel chart" id="spin-chart"><figcaption>20 世纪 20 年代的实验点落在冻结混合曲线上，平衡曲线怎么也对不上。Dennison 在 1927 年指出原因：实验期间两种氢来不及转换。</figcaption></figure>
+      </div>
+      <div class="prose">
+        <p>质子自旋 1/2，总波函数须对交换反对称。偶数 <math><semantics><mi>J</mi><annotation encoding="application/x-tex">J</annotation></semantics></math> 只能配单重核自旋（1 种，仲氢），奇数 <math><semantics><mi>J</mi><annotation encoding="application/x-tex">J</annotation></semantics></math> 只能配三重核自旋（3 种，正氢）。没有催化剂时转换极慢，室温的 3:1 比例会一直保留到低温。</p>
+        <ul>
+          <li>平衡仲氢占比：298.15 K 为 25.07%，77 K 为 50.7%，20 K 为 99.8%。</li>
+          <li><math><semantics><mrow><mi>J</mi><mo>=</mo><mn>1</mn><mo>→</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">J=1\to0</annotation></semantics></math> 放热 <math><semantics><mrow><mn>2</mn><mi>R</mi><msub><mrow><mi mathvariant="normal">Θ</mi><mspace></mspace></mrow><mpadded lspace="0"><mi>rot</mi></mpadded></msub><mo>=</mo><mn>1.42</mn><mtext> </mtext><mrow><mrow><mi mathvariant="normal">k</mi><mspace></mspace></mrow><mrow><mi mathvariant="normal">J</mi><mspace></mspace></mrow><mi>/</mi><mrow><mi mathvariant="normal">m</mi><mspace></mspace></mrow><mrow><mi mathvariant="normal">o</mi><mspace></mspace></mrow><mrow><mi mathvariant="normal">l</mi><mspace></mspace></mrow></mrow></mrow><annotation encoding="application/x-tex">2R\Theta_\mathrm{rot}=1.42\ \mathrm{kJ/mol}</annotation></semantics></math>。正常氢完全转化时平均放热约 1.06 kJ/mol，超过液氢在正常沸点约 0.9 kJ/mol 的汽化焓。</li>
+          <li>工程后果：不经催化转化就液化的氢，会在储罐里慢慢把自己烧开。氢液化装置因此内置催化剂。统计权重 3:1 直接出现在工业流程图上，物理学家很少有这种待遇。</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="problems" class="prose" aria-labelledby="problems-title">
+      <h2 id="problems-title">练习</h2>
+      <details><summary>1. 不用计算机估算 Ar 在 298.15 K、1 bar 的标准熵。</summary>
+        <p><math><semantics><mrow><mrow><mi mathvariant="normal">Λ</mi><mspace></mspace></mrow><mo>=</mo><mn>16.0</mn><mtext> </mtext><mpadded lspace="0"><mi>pm</mi></mpadded></mrow><annotation encoding="application/x-tex">\Lambda=16.0\ \mathrm{pm}</annotation></semantics></math>，<math><semantics><mrow><mi>k</mi><mi>T</mi><mi>/</mi><mi>p</mi><mo>=</mo><mn>4.116</mn><mo>×</mo><msup><mn>10</mn><mrow><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mn>26</mn></mrow></msup><mtext> </mtext><msup><mrow><mi mathvariant="normal">m</mi><mspace></mspace></mrow><mn>3</mn></msup></mrow><annotation encoding="application/x-tex">kT/p=4.116\times10^{-26}\ \mathrm{m^3}</annotation></semantics></math>，比值 <math><semantics><mrow><mn>1.006</mn><mo>×</mo><msup><mn>10</mn><mn>7</mn></msup></mrow><annotation encoding="application/x-tex">1.006\times10^7</annotation></semantics></math>，其对数为 16.12。<math><semantics><mrow><msub><mi>S</mi><mi>m</mi></msub><mo>=</mo><mn>8.314</mn><mo>×</mo><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>16.12</mn><mo>+</mo><mn>2.5</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mn>154.8</mn><mtext> </mtext><mrow><mrow><mi mathvariant="normal">J</mi><mspace></mspace></mrow><mspace width="0.1667em"></mspace><mrow><mi mathvariant="normal">m</mi><mspace></mspace></mrow><mrow><mi mathvariant="normal">o</mi><mspace></mspace></mrow><msup><mrow><mi mathvariant="normal">l</mi><mspace></mspace></mrow><mrow class="tml-med-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mn>1</mn></mrow></msup><msup><mrow><mi mathvariant="normal">K</mi><mspace></mspace></mrow><mrow class="tml-sml-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mn>1</mn></mrow></msup></mrow></mrow><annotation encoding="application/x-tex">S_m=8.314\times(16.12+2.5)=154.8\ \mathrm{J\,mol^{-1}K^{-1}}</annotation></semantics></math>。</p></details>
+      <details><summary>2. 压强从 1 bar 降到 0.01 bar，哪一项变化？变化多少？</summary>
+        <p>只有平动项变化，增加 <math><semantics><mrow><mi>R</mi><mrow><mspace width="0.1667em"></mspace><mi>ln</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mn>100</mn><mo>=</mo><mn>38.3</mn><mtext> </mtext><mrow><mrow><mi mathvariant="normal">J</mi><mspace></mspace></mrow><mspace width="0.1667em"></mspace><mrow><mi mathvariant="normal">m</mi><mspace></mspace></mrow><mrow><mi mathvariant="normal">o</mi><mspace></mspace></mrow><msup><mrow><mi mathvariant="normal">l</mi><mspace></mspace></mrow><mrow class="tml-med-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mn>1</mn></mrow></msup><msup><mrow><mi mathvariant="normal">K</mi><mspace></mspace></mrow><mrow class="tml-sml-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mn>1</mn></mrow></msup></mrow></mrow><annotation encoding="application/x-tex">R\ln100=38.3\ \mathrm{J\,mol^{-1}K^{-1}}</annotation></semantics></math>。转动、振动与电子项只依赖温度。</p></details>
+      <details><summary>3. I₂ 与 Cl₂ 谁的室温热容更接近能均分值 9R/2？</summary>
+        <p><math><semantics><msub><mi>C</mi><mi>p</mi></msub><annotation encoding="application/x-tex">C_p</annotation></semantics></math> 的能均分值为 <math><semantics><mrow><mstyle displaystyle="false" scriptlevel="0"><mfrac><mn>7</mn><mn>2</mn></mfrac></mstyle><mi>R</mi><mo>+</mo><mi>R</mi><mo>=</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mn>9</mn><mn>2</mn></mfrac></mstyle><mi>R</mi><mo>=</mo><mn>37.4</mn></mrow><annotation encoding="application/x-tex">\tfrac72R+R=\tfrac92R=37.4</annotation></semantics></math>。I₂ 的 <math><semantics><mrow><msub><mrow><mi mathvariant="normal">Θ</mi><mspace></mspace></mrow><mpadded lspace="0"><mi>vib</mi></mpadded></msub><mi>/</mi><mi>T</mi><mo>≈</mo><mn>1.03</mn></mrow><annotation encoding="application/x-tex">\Theta_\mathrm{vib}/T\approx1.03</annotation></semantics></math>，模型给 36.72；Cl₂ 的比值约 2.68，模型给 33.83。I₂ 更接近。真实 I₂ 在高温会超过 37.4，因为非谐性。</p></details>
+      <details><summary>4. HD 有正、仲之分吗？</summary>
+        <p>没有。两个核不同，交换对称性不施加限制，所有 <math><semantics><mi>J</mi><annotation encoding="application/x-tex">J</annotation></semantics></math> 都可与任意核自旋组合，<math><semantics><mrow><mi>σ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\sigma=1</annotation></semantics></math>。HD 的转动热容曲线因此直接符合普通转子公式，不存在冻结混合的问题。</p></details>
+    </section>
+
+    <section class="prose" aria-labelledby="sources-title">
+      <h2 id="sources-title">数据与来源</h2>
+      <ul>
+        <li>双原子分子光谱常数：Barklem 与 Collet（2016）表 2，汇编自 Irikura（2007）与 Huber、Herzberg（1979）。<a href="https://doi.org/10.1051/0004-6361/201526961">Astronomy &amp; Astrophysics</a> · <a href="https://github.com/barklem/public-data">数据仓库</a></li>
+        <li>H₂、HD、D₂：Irikura（2007），双原子分子零点能与光谱常数。<a href="https://doi.org/10.1063/1.2436891">Journal of Physical and Chemical Reference Data</a></li>
+        <li>参考热力学函数：McBride、Gordon 与 Reno（1993），NASA TM-4513。<a href="https://ntrs.nasa.gov/citations/19940013151">NASA NTRS</a></li>
+        <li>Dennison（1927），氢分子比热的解释。<a href="https://doi.org/10.1098/rspa.1927.0105">Proceedings of the Royal Society A</a></li>
+      </ul>
+      <p>标准熵按热化学惯例不含核自旋熵。H₂ 与 D₂ 用核自旋平衡的转动和，再除以总核自旋简并度。<a href="README.md">模型说明与复现</a></p>
+    </section>
+    <nav class="next" aria-label="相邻专题"><a href="../maxwell-boltzmann/index.html">← 速率分布与硬盘气体</a><a href="../chemical-equilibrium/index.html">从光谱到平衡常数 →</a></nav>
+  </main>
+</body>
+</html>

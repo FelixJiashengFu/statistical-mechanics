@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="16 道带填数自测的统计力学计算题，覆盖系综、分子配分函数、化学平衡、量子气体与非平衡功，每题附提示、解答和相关专题。">
+  <title>统计力学综合习题 · 统计力学专题库</title>
+  <link rel="icon" type="image/png" href="../../assets/favicon.png">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/lab.css">
+  <script src="../../assets/lab-kit.js" defer></script>
+  <script src="answers.js" defer></script>
+  <script src="lab.js" defer></script>
+</head>
+<body>
+  <a href="#main" class="skip">跳到主要内容</a>
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="../../index.html">← 统计力学专题库</a>
+      <nav aria-label="本页导航"><a href="#how">用法</a><a href="#group-1">系综</a><a href="#group-2">分子</a><a href="#group-3">平衡</a><a href="#group-4">凝聚态</a></nav>
+    </div>
+  </header>
+  <main class="wrap article" id="main">
+    <h1>统计力学综合习题</h1>
+    <p>十六道计算题，先填数，再看解答。每个答案都由站内模型独立复算过，所以如果你与它不一致，至少有一方需要检查单位。</p>
+    <section id="how" class="prose" aria-labelledby="how-title">
+      <h2 id="how-title">用法</h2>
+      <p>输入数值后按「核对」。支持 <code>1.05e-12</code> 或 <code>1.05×10^-12</code>。判定按相对误差，多数题允许 1%–2%。常数取 k = 1.380649 × 10⁻²³ J/K，h = 6.62607 × 10⁻³⁴ J·s，R = 8.31446 J/(mol·K)。公式忘了可查<a href="../statmech-formula-sheet/index.html">公式速查</a>。</p>
+      <noscript><p>自动核对需要 JavaScript。提示和解答可以直接展开。</p></noscript>
+      <p id="score" class="score" role="status" hidden></p>
+    </section>
+
+    <section class="prose" id="group-1" aria-labelledby="group-1-title">
+      <h2 id="group-1-title">一、计数与系综</h2>
+      <article class="problem" id="p1">
+        <p><strong>1.</strong> <span class="level">基础</span> 4 个可分辨振子共享 6 份相同的能量量子。总微观态数是多少？</p>
+        <form data-problem="p1" data-lab hidden>
+          <label>答案 <input name="answer" type="text" inputmode="text" autocomplete="off" size="12"></label> <span class="unit">个</span>
+          <button type="submit" class="secondary small">核对</button>
+          <output></output>
+        </form>
+        <details><summary>提示</summary><p>隔板法：6 个点与 3 块隔板。</p></details>
+        <details><summary>解答</summary><p><math><semantics><mrow><mrow><mi mathvariant="normal">Ω</mi><mspace></mspace></mrow><mo>=</mo><mrow><mo fence="true">(</mo><mfrac linethickness="0px"><mrow><mn>6</mn><mo>+</mo><mn>4</mn><mo>−</mo><mn>1</mn></mrow><mn>6</mn></mfrac><mo fence="true">)</mo></mrow><mo>=</mo><mrow><mo fence="true">(</mo><mfrac linethickness="0px"><mn>9</mn><mn>6</mn></mfrac><mo fence="true">)</mo></mrow><mo>=</mo><mn>84</mn></mrow><annotation encoding="application/x-tex">\Omega=\binom{6+4-1}{6}=\binom{9}{6}=84</annotation></semantics></math>。</p><p>相关专题：<a href="../microstates-entropy/index.html">微观态、熵与温度</a></p></details>
+      </article>
+      <article class="problem" id="p2">
+        <p><strong>2.</strong> <span class="level">基础</span> 二能级系统，两级均非简并，ε/k = 500 K。300 K 时上能级占据概率是多少？</p>
+        <form data-problem="p2" data-lab hidden>
+          <label>答案 <input name="answer" type="text" inputmode="text" autocomplete="off" size="12"></label>
+          <button type="submit" class="secondary small">核对</button>
+          <output></output>
+        </form>
+        <details><summary>提示</summary><p>用 1/(1 + e<sup>ε/kT</sup>)。</p></details>
+        <details><summary>解答</summary><p><math><semantics><mrow><mi>ε</mi><mi>/</mi><mi>k</mi><mi>T</mi><mo>=</mo><mn>1.667</mn></mrow><annotation encoding="application/x-tex">\varepsilon/kT=1.667</annotation></semantics></math>，<math><semantics><mrow><msub><mi>P</mi><mn>1</mn></msub><mo>=</mo><mstyle displaystyle="true" scriptlevel="0"><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><msup><mi>e</mi><mn class="tml-sml-pad">1.667</mn></msup></mrow></mfrac></mstyle><mo>=</mo><mn>0.159</mn></mrow><annotation encoding="application/x-tex">P_1=\dfrac{1}{1+e^{1.667}}=0.159</annotation></semantics></math>。</p><p>相关专题：<a href="../canonical-ensemble/index.html">正则系综</a></p></details>
+      </article>
+      <article class="problem" id="p3">
+        <p><strong>3.</strong> <span class="level">进阶</span> 三个能级 0、ε、2ε，简并度依次为 1、3、5。kT = ε 时，每个分子的平均能量 U/ε 是多少？</p>
+        <form data-problem="p3" data-lab hidden>
+          <label>答案 <input name="answer" type="text" inputmode="text" autocomplete="off" size="12"></label> <span class="unit">ε</span>
+          <button type="submit" class="secondary small">核对</button>
+          <output></output>
+        </form>
+        <details><summary>提示</summary><p>先求 Z = 1 + 3e⁻¹ + 5e⁻²。</p></details>
+        <details><summary>解答</summary><p><math><semantics><mrow><mi>Z</mi><mo>=</mo><mn>1</mn><mo>+</mo><mn>1.1036</mn><mo>+</mo><mn>0.6767</mn><mo>=</mo><mn>2.7803</mn></mrow><annotation encoding="application/x-tex">Z=1+1.1036+0.6767=2.7803</annotation></semantics></math>，<math><semantics><mrow><mi>U</mi><mi>/</mi><mi>ε</mi><mo>=</mo><mstyle displaystyle="true" scriptlevel="0"><mfrac><mrow><mn>1.1036</mn><mo>+</mo><mn>2</mn><mo>×</mo><mn>0.6767</mn></mrow><mn>2.7803</mn></mfrac></mstyle><mo>=</mo><mn>0.884</mn></mrow><annotation encoding="application/x-tex">U/\varepsilon=\dfrac{1.1036+2\times0.6767}{2.7803}=0.884</annotation></semantics></math>。简并度把能量往上拉：若三级都非简并，结果只有 0.425。</p><p>相关专题：<a href="../canonical-ensemble/index.html">正则系综</a></p></details>
+      </article>
+      <article class="problem" id="p4">
+        <p><strong>4.</strong> <span class="level">进阶</span> 600 MHz 谱仪中 ¹³C 的共振频率约 150.9 MHz。298.15 K 时 ¹³C 的极化度是多少 ppm？</p>
+        <form data-problem="p4" data-lab hidden>
+          <label>答案 <input name="answer" type="text" inputmode="text" autocomplete="off" size="12"></label> <span class="unit">ppm</span>
+          <button type="submit" class="secondary small">核对</button>
+          <output></output>
+        </form>
+        <details><summary>提示</summary><p>极化度 = tanh(hν/2kT)，小量可线性化。</p></details>
+        <details><summary>解答</summary><p><math><semantics><mrow><mi>h</mi><mi>ν</mi><mo>=</mo><mn>1.000</mn><mo>×</mo><msup><mn>10</mn><mrow><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mn>25</mn></mrow></msup><mtext> </mtext><mrow><mi mathvariant="normal">J</mi><mspace></mspace></mrow></mrow><annotation encoding="application/x-tex">h\nu=1.000\times10^{-25}\ \mathrm J</annotation></semantics></math>，<math><semantics><mrow><mn>2</mn><mi>k</mi><mi>T</mi><mo>=</mo><mn>8.23</mn><mo>×</mo><msup><mn>10</mn><mrow><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mn>21</mn></mrow></msup><mtext> </mtext><mrow><mi mathvariant="normal">J</mi><mspace></mspace></mrow></mrow><annotation encoding="application/x-tex">2kT=8.23\times10^{-21}\ \mathrm J</annotation></semantics></math>，比值 <math><semantics><mrow><mn>1.21</mn><mo>×</mo><msup><mn>10</mn><mrow><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mn>5</mn></mrow></msup></mrow><annotation encoding="application/x-tex">1.21\times10^{-5}</annotation></semantics></math>，即 12.1 ppm，约为 <sup>1</sup>H 的四分之一。再乘上 1.1% 的天然丰度，就明白碳谱为什么要累加几百次。</p><p>相关专题：<a href="../canonical-ensemble/index.html#examples">核磁共振实例</a></p></details>
+      </article>
+      <article class="problem" id="p15">
+        <p><strong>5.</strong> <span class="level">进阶</span> 1 mol 单原子理想气体处于正则系综，相对能量涨落 σ<sub>E</sub>/U 是多少？</p>
+        <form data-problem="p15" data-lab hidden>
+          <label>答案 <input name="answer" type="text" inputmode="text" autocomplete="off" size="12"></label>
+          <button type="submit" class="secondary small">核对</button>
+          <output></output>
+        </form>
+        <details><summary>提示</summary><p>σ<sub>E</sub>² = kT²C<sub>V</sub>，U = 3NkT/2，C<sub>V</sub> = 3Nk/2。</p></details>
+        <details><summary>解答</summary><p><math><semantics><mrow><msub><mi>σ</mi><mi>E</mi></msub><mi>/</mi><mi>U</mi><mo>=</mo><msqrt><mrow><mn>2</mn><mi>/</mi><mn>3</mn><mi>N</mi></mrow></msqrt></mrow><annotation encoding="application/x-tex">\sigma_E/U=\sqrt{2/3N}</annotation></semantics></math>，代入 <math><semantics><msub><mi>N</mi><mrow><mi mathvariant="normal">A</mi><mspace></mspace></mrow></msub><annotation encoding="application/x-tex">N_\mathrm A</annotation></semantics></math> 得 <math><semantics><mrow><mn>1.05</mn><mo>×</mo><msup><mn>10</mn><mrow><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mn>12</mn></mrow></msup></mrow><annotation encoding="application/x-tex">1.05\times10^{-12}</annotation></semantics></math>。正则与微正则系综的差别，就藏在第 12 位小数里。</p><p>相关专题：<a href="../canonical-ensemble/index.html#theory">能量涨落</a></p></details>
+      </article>
+    </section>
+
+    <section class="prose" id="group-2" aria-labelledby="group-2-title">
+      <h2 id="group-2-title">二、气体与分子</h2>
+      <article class="problem" id="p5">
+        <p><strong>6.</strong> <span class="level">进阶</span> 用 Sackur–Tetrode 方程求 Kr（M = 83.798 g/mol）在 298.15 K、1 bar 的标准摩尔熵。</p>
+        <form data-problem="p5" data-lab hidden>
+          <label>答案 <input name="answer" type="text" inputmode="text" autocomplete="off" size="12"></label> <span class="unit">J/(mol·K)</span>
+          <button type="submit" class="secondary small">核对</button>
+          <output></output>
+        </form>
+        <details><summary>提示</summary><p>先算热波长 Λ，约 11.0 pm。</p></details>
+        <details><summary>解答</summary><p><math><semantics><mrow><mrow><mi mathvariant="normal">Λ</mi><mspace></mspace></mrow><mo>=</mo><mn>11.04</mn><mtext> </mtext><mpadded lspace="0"><mi>pm</mi></mpadded></mrow><annotation encoding="application/x-tex">\Lambda=11.04\ \mathrm{pm}</annotation></semantics></math>，<math><semantics><mrow><mi>k</mi><mi>T</mi><mi>/</mi><mi>p</mi><msup><mrow><mi mathvariant="normal">Λ</mi><mspace></mspace></mrow><mn>3</mn></msup><mo>=</mo><mn>3.06</mn><mo>×</mo><msup><mn>10</mn><mn>7</mn></msup></mrow><annotation encoding="application/x-tex">kT/p\Lambda^3=3.06\times10^{7}</annotation></semantics></math>，<math><semantics><mrow><msub><mi>S</mi><mrow><mi mathvariant="normal">m</mi><mspace></mspace></mrow></msub><mo>=</mo><mn>8.3145</mn><mo>×</mo><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>17.24</mn><mo>+</mo><mn>2.5</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow><annotation encoding="application/x-tex">S_\mathrm m=8.3145\times(17.24+2.5)</annotation></semantics></math>，得 164.1 J/(mol·K)。与量热推荐值 164.085 一致。</p><p>相关专题：<a href="../molecular-partition-functions/index.html">分子配分函数</a></p></details>
+      </article>
+      <article class="problem" id="p6">
+        <p><strong>7.</strong> <span class="level">进阶</span> HCl 的转动温度约 15.02 K。298.15 K 时占据数最大的转动能级 J 是多少？</p>
+        <form data-problem="p6" data-lab hidden>
+          <label>答案 <input name="answer" type="text" inputmode="text" autocomplete="off" size="12"></label>
+          <button type="submit" class="secondary small">核对</button>
+          <output></output>
+        </form>
+        <details><summary>提示</summary><p>对 (2J+1)exp[−J(J+1)Θ/T] 求极大，取最近的整数。</p></details>
+        <details><summary>解答</summary><p>连续近似 <math><semantics><mrow><msub><mi>J</mi><mrow><mi>max</mi><mo>⁡</mo></mrow></msub><mo>=</mo><msqrt><mrow><mi>T</mi><mi>/</mi><mn>2</mn><msub><mrow><mi mathvariant="normal">Θ</mi><mspace></mspace></mrow><mpadded lspace="0"><mi>rot</mi></mpadded></msub></mrow></msqrt><mo>−</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo>=</mo><mn>2.65</mn></mrow><annotation encoding="application/x-tex">J_{\max}=\sqrt{T/2\Theta_\mathrm{rot}}-\tfrac12=2.65</annotation></semantics></math>，最近整数为 3。逐项计算：逐项求和给出 J = 2、3、4 的占比为 18.3%、18.9%、16.3%，J = 3 略高。红外 P、R 支的强度包络正是这条分布。</p><p>相关专题：<a href="../molecular-partition-functions/index.html#theory">转动配分函数</a></p></details>
+      </article>
+      <article class="problem" id="p7">
+        <p><strong>8.</strong> <span class="level">基础</span> CH₃D 晶体中每个分子可取 4 种近乎等能的取向并在低温冻结。残余摩尔熵是多少？</p>
+        <form data-problem="p7" data-lab hidden>
+          <label>答案 <input name="answer" type="text" inputmode="text" autocomplete="off" size="12"></label> <span class="unit">J/(mol·K)</span>
+          <button type="submit" class="secondary small">核对</button>
+          <output></output>
+        </form>
+        <details><summary>提示</summary><p>S = R ln W。</p></details>
+        <details><summary>解答</summary><p><math><semantics><mrow><mi>R</mi><mrow><mspace width="0.1667em"></mspace><mi>ln</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mn>4</mn><mo>=</mo><mn>11.53</mn><mtext> </mtext><mrow><mrow><mi mathvariant="normal">J</mi><mspace></mspace></mrow><mspace width="0.1667em"></mspace><mrow><mi mathvariant="normal">m</mi><mspace></mspace></mrow><mrow><mi mathvariant="normal">o</mi><mspace></mspace></mrow><msup><mrow><mi mathvariant="normal">l</mi><mspace></mspace></mrow><mrow class="tml-med-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mn>1</mn></mrow></msup><msup><mrow><mi mathvariant="normal">K</mi><mspace></mspace></mrow><mrow class="tml-sml-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mn>1</mn></mrow></msup></mrow></mrow><annotation encoding="application/x-tex">R\ln4=11.53\ \mathrm{J\,mol^{-1}K^{-1}}</annotation></semantics></math>。与 CO 不同，CH₃D 的四种取向能量差极小，冻结前几乎完全无序，测量值与此相符。</p><p>相关专题：<a href="../microstates-entropy/index.html#problems">残余熵</a></p></details>
+      </article>
+      <article class="problem" id="p8">
+        <p><strong>9.</strong> <span class="level">基础</span> ²³⁵UF₆（349.03 g/mol）与 ²³⁸UF₆（352.04 g/mol）通过多孔膜隙流，单级理想分离因子是多少？</p>
+        <form data-problem="p8" data-lab hidden>
+          <label>答案 <input name="answer" type="text" inputmode="text" autocomplete="off" size="12"></label>
+          <button type="submit" class="secondary small">核对</button>
+          <output></output>
+        </form>
+        <details><summary>提示</summary><p>隙流速率 ∝ m<sup>−1/2</sup>。</p></details>
+        <details><summary>解答</summary><p><math><semantics><mrow><msqrt><mrow><mn>352.04</mn><mi>/</mi><mn>349.03</mn></mrow></msqrt><mo>=</mo><mn>1.0043</mn></mrow><annotation encoding="application/x-tex">\sqrt{352.04/349.03}=1.0043</annotation></semantics></math>。每级只富集千分之四，所以气体扩散法工厂需要上千级串联，占地以平方公里计。</p><p>相关专题：<a href="../maxwell-boltzmann/index.html#problems">隙流</a></p></details>
+      </article>
+    </section>
+
+    <section class="prose" id="group-3" aria-labelledby="group-3-title">
+      <h2 id="group-3-title">三、化学平衡与结合</h2>
+      <article class="problem" id="p9">
+        <p><strong>10.</strong> <span class="level">进阶</span> 298.15 K 时 H₂ + D₂ ⇌ 2 HD 的 K = 3.26。各取 1 mol H₂ 与 D₂，平衡时有多少摩尔 HD？</p>
+        <form data-problem="p9" data-lab hidden>
+          <label>答案 <input name="answer" type="text" inputmode="text" autocomplete="off" size="12"></label> <span class="unit">mol</span>
+          <button type="submit" class="secondary small">核对</button>
+          <output></output>
+        </form>
+        <details><summary>提示</summary><p>设反应进度 x，(2x)²/(1−x)² = K。</p></details>
+        <details><summary>解答</summary><p><math><semantics><mrow><mstyle displaystyle="true" scriptlevel="0"><mfrac><mrow><mn>2</mn><mi>x</mi></mrow><mrow><mn>1</mn><mo>−</mo><mi>x</mi></mrow></mfrac></mstyle><mo>=</mo><msqrt><mn>3.26</mn></msqrt><mo>=</mo><mn>1.806</mn><mo stretchy="false">⇒</mo><mi>x</mi><mo>=</mo><mn>0.4745</mn></mrow><annotation encoding="application/x-tex">\dfrac{2x}{1-x}=\sqrt{3.26}=1.806\Rightarrow x=0.4745</annotation></semantics></math>，HD 为 0.949 mol。完全随机配对（K = 4）会得到恰好 1 mol，零点能让平衡略微偏向 H₂ 与 D₂。</p><p>相关专题：<a href="../chemical-equilibrium/index.html#cases">同位素交换</a></p></details>
+      </article>
+      <article class="problem" id="p10">
+        <p><strong>11.</strong> <span class="level">基础</span> 某表面服从 Langmuir 等温式，1.0 bar 时覆盖度 0.20。要达到 0.80 需要多大压强？</p>
+        <form data-problem="p10" data-lab hidden>
+          <label>答案 <input name="answer" type="text" inputmode="text" autocomplete="off" size="12"></label> <span class="unit">bar</span>
+          <button type="submit" class="secondary small">核对</button>
+          <output></output>
+        </form>
+        <details><summary>提示</summary><p>θ/(1 − θ) = Kp。</p></details>
+        <details><summary>解答</summary><p><math><semantics><mrow><mi>K</mi><mo>=</mo><mn>0.25</mn><mtext> </mtext><mrow><mrow><mi mathvariant="normal">b</mi><mspace></mspace></mrow><mrow><mi mathvariant="normal">a</mi><mspace></mspace></mrow><msup><mrow><mi mathvariant="normal">r</mi><mspace></mspace></mrow><mrow class="tml-sml-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mn>1</mn></mrow></msup></mrow></mrow><annotation encoding="application/x-tex">K=0.25\ \mathrm{bar^{-1}}</annotation></semantics></math>，<math><semantics><mrow><mi>p</mi><mo>=</mo><mn>4</mn><mi>/</mi><mn>0.25</mn><mo>=</mo><mn>16</mn><mtext> </mtext><mpadded lspace="0"><mi>bar</mi></mpadded></mrow><annotation encoding="application/x-tex">p=4/0.25=16\ \mathrm{bar}</annotation></semantics></math>。独立位点从 20% 到 80% 总需要 16 倍活度，协同结合能把这个窗口压窄到 <math><semantics><msup><mn>16</mn><mrow><mn>1</mn><mi>/</mi><msub><mi>n</mi><mrow><mi mathvariant="normal">H</mi><mspace></mspace></mrow></msub></mrow></msup><annotation encoding="application/x-tex">16^{1/n_\mathrm H}</annotation></semantics></math> 倍。</p><p>相关专题：<a href="../binding-and-titration/index.html">结合与协同</a></p></details>
+      </article>
+      <article class="problem" id="p11">
+        <p><strong>12.</strong> <span class="level">进阶</span> 某蛋白按两态模型解折叠，ΔH = 250 kJ/mol（视为常数），T<sub>m</sub> = 335 K。330 K 时解折叠比例是多少？</p>
+        <form data-problem="p11" data-lab hidden>
+          <label>答案 <input name="answer" type="text" inputmode="text" autocomplete="off" size="12"></label>
+          <button type="submit" class="secondary small">核对</button>
+          <output></output>
+        </form>
+        <details><summary>提示</summary><p>K = exp[−(ΔH/R)(1/T − 1/T<sub>m</sub>)]。</p></details>
+        <details><summary>解答</summary><p><math><semantics><mrow><mstyle displaystyle="true" scriptlevel="0"><mfrac><mn>1</mn><mn>330</mn></mfrac></mstyle><mo>−</mo><mstyle displaystyle="true" scriptlevel="0"><mfrac><mn>1</mn><mn>335</mn></mfrac></mstyle><mo>=</mo><mn>4.523</mn><mo>×</mo><msup><mn>10</mn><mrow><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mn>5</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\dfrac1{330}-\dfrac1{335}=4.523\times10^{-5}</annotation></semantics></math>，<math><semantics><mrow><mrow><mi>ln</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>K</mi><mo>=</mo><mo form="prefix" stretchy="false">−</mo><mn>30068</mn><mo>×</mo><mn>4.523</mn><mo>×</mo><msup><mn>10</mn><mrow><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mn>5</mn></mrow></msup><mo>=</mo><mo form="prefix" stretchy="false">−</mo><mn>1.360</mn></mrow><annotation encoding="application/x-tex">\ln K=-30068\times4.523\times10^{-5}=-1.360</annotation></semantics></math>，<math><semantics><mrow><mi>K</mi><mo>=</mo><mn>0.257</mn></mrow><annotation encoding="application/x-tex">K=0.257</annotation></semantics></math>，比例 <math><semantics><mrow><mi>K</mi><mi>/</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>1</mn><mo>+</mo><mi>K</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mn>0.204</mn></mrow><annotation encoding="application/x-tex">K/(1+K)=0.204</annotation></semantics></math>。只差 5 K 就从一半降到两成，陡峭来自巨大的 ΔH，与二能级系统的数学完全相同，只是高能态的简并度大得惊人。</p><p>相关专题：<a href="../canonical-ensemble/index.html">二能级系统</a></p></details>
+      </article>
+    </section>
+
+    <section class="prose" id="group-4" aria-labelledby="group-4-title">
+      <h2 id="group-4-title">四、凝聚态、量子与非平衡</h2>
+      <article class="problem" id="p12">
+        <p><strong>13.</strong> <span class="level">进阶</span> 铝的传导电子密度约 1.81 × 10²⁹ m⁻³。求自由电子模型的 Fermi 温度。</p>
+        <form data-problem="p12" data-lab hidden>
+          <label>答案 <input name="answer" type="text" inputmode="text" autocomplete="off" size="12"></label> <span class="unit">K</span>
+          <button type="submit" class="secondary small">核对</button>
+          <output></output>
+        </form>
+        <details><summary>提示</summary><p>ε<sub>F</sub> = ħ²(3π²n)<sup>2/3</sup>/2m。</p></details>
+        <details><summary>解答</summary><p><math><semantics><mrow><msup><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>3</mn><msup><mi>π</mi><mn>2</mn></msup><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mrow><mn>1</mn><mi>/</mi><mn>3</mn></mrow></msup><mo>=</mo><mn>1.75</mn><mo>×</mo><msup><mn>10</mn><mn>10</mn></msup><mtext> </mtext><msup><mrow><mi mathvariant="normal">m</mi><mspace></mspace></mrow><mrow><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">(3\pi^2n)^{1/3}=1.75\times10^{10}\ \mathrm{m^{-1}}</annotation></semantics></math>，<math><semantics><mrow><msub><mi>ε</mi><mi>F</mi></msub><mo>=</mo><mn>1.87</mn><mo>×</mo><msup><mn>10</mn><mrow><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mn>18</mn></mrow></msup><mtext> </mtext><mrow><mi mathvariant="normal">J</mi><mspace></mspace></mrow></mrow><annotation encoding="application/x-tex">\varepsilon_F=1.87\times10^{-18}\ \mathrm J</annotation></semantics></math>，即 11.7 eV，<math><semantics><mrow><msub><mi>T</mi><mi>F</mi></msub><mo>=</mo><mn>1.35</mn><mo>×</mo><msup><mn>10</mn><mn>5</mn></msup><mtext> </mtext><mrow><mi mathvariant="normal">K</mi><mspace></mspace></mrow></mrow><annotation encoding="application/x-tex">T_F=1.35\times10^5\ \mathrm K</annotation></semantics></math>。比太阳表面热二十多倍，摸起来却是凉的。</p><p>相关专题：<a href="../quantum-gases/index.html">费米气体</a></p></details>
+      </article>
+      <article class="problem" id="p13">
+        <p><strong>14.</strong> <span class="level">进阶</span> 某绝缘单原子晶体 10 K 时热容为 0.43 J/(mol·K)。由 T³ 律求 Θ<sub>D</sub>。</p>
+        <form data-problem="p13" data-lab hidden>
+          <label>答案 <input name="answer" type="text" inputmode="text" autocomplete="off" size="12"></label> <span class="unit">K</span>
+          <button type="submit" class="secondary small">核对</button>
+          <output></output>
+        </form>
+        <details><summary>提示</summary><p>C = (12π⁴/5)R(T/Θ<sub>D</sub>)³。</p></details>
+        <details><summary>解答</summary><p><math><semantics><mrow><msub><mrow><mi mathvariant="normal">Θ</mi><mspace></mspace></mrow><mi>D</mi></msub><mo>=</mo><mn>10</mn><mo>×</mo><msup><mrow><mo fence="true" form="prefix" stretchy="true">(</mo><mstyle displaystyle="true" scriptlevel="0"><mfrac><mn>1943.8</mn><mn>0.43</mn></mfrac></mstyle><mo fence="true" form="postfix" stretchy="true">)</mo></mrow><mrow><mn>1</mn><mi>/</mi><mn>3</mn></mrow></msup><mo>=</mo><mn>165</mn><mtext> </mtext><mrow><mi mathvariant="normal">K</mi><mspace></mspace></mrow></mrow><annotation encoding="application/x-tex">\Theta_D=10\times\left(\dfrac{1943.8}{0.43}\right)^{1/3}=165\ \mathrm K</annotation></semantics></math>。</p><p>相关专题：<a href="../heat-capacity-of-solids/index.html#theory">Debye 模型</a></p></details>
+      </article>
+      <article class="problem" id="p14">
+        <p><strong>15.</strong> <span class="level">进阶</span> CO₂ 的 van der Waals 常数 a = 3.640 bar·L²·mol⁻²，b = 0.04267 L/mol。预测临界温度。</p>
+        <form data-problem="p14" data-lab hidden>
+          <label>答案 <input name="answer" type="text" inputmode="text" autocomplete="off" size="12"></label> <span class="unit">K</span>
+          <button type="submit" class="secondary small">核对</button>
+          <output></output>
+        </form>
+        <details><summary>提示</summary><p>T<sub>c</sub> = 8a/27Rb，R = 0.083145 L·bar/(mol·K)。</p></details>
+        <details><summary>解答</summary><p><math><semantics><mrow><msub><mi>T</mi><mi>c</mi></msub><mo>=</mo><mstyle displaystyle="true" scriptlevel="0"><mfrac><mn>29.12</mn><mrow><mn>27</mn><mo>×</mo><mn>0.083145</mn><mo>×</mo><mn>0.04267</mn></mrow></mfrac></mstyle></mrow><annotation encoding="application/x-tex">T_c=\dfrac{29.12}{27\times0.083145\times0.04267}</annotation></semantics></math>，得 304 K，与实验值 304.13 K 几乎相同。先别激动：a 和 b 本来就是由临界数据拟合出来的。真正的检验是 <math><semantics><msub><mi>Z</mi><mi>c</mi></msub><annotation encoding="application/x-tex">Z_c</annotation></semantics></math>，它给 0.375，实验约 0.274。</p><p>相关专题：<a href="../real-gases/index.html#vdw">van der Waals 流体</a></p></details>
+      </article>
+      <article class="problem" id="p16">
+        <p><strong>16.</strong> <span class="level">挑战</span> 五次单分子拉伸测得功 W/kT = 1、2、3、4、5。用 Jarzynski 等式估计 ΔF/kT。</p>
+        <form data-problem="p16" data-lab hidden>
+          <label>答案 <input name="answer" type="text" inputmode="text" autocomplete="off" size="12"></label> <span class="unit">kT</span>
+          <button type="submit" class="secondary small">核对</button>
+          <output></output>
+        </form>
+        <details><summary>提示</summary><p>先对 e<sup>−W/kT</sup> 求平均，再取对数。</p></details>
+        <details><summary>解答</summary><p>五个指数依次为 0.3679、0.1353、0.0498、0.0183、0.0067，平均 0.1156，<math><semantics><mrow><mrow><mi mathvariant="normal">Δ</mi><mspace></mspace></mrow><mi>F</mi><mi>/</mi><mi>k</mi><mi>T</mi><mo>=</mo><mo form="prefix" stretchy="false">−</mo><mrow><mi>ln</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mn>0.1156</mn><mo>=</mo><mn>2.16</mn></mrow><annotation encoding="application/x-tex">\Delta F/kT=-\ln0.1156=2.16</annotation></semantics></math>。平均功是 3，耗散约 0.84 kT。注意 W = 1 那一次贡献了总和的 64%，五个样本远不足以给出可靠误差。</p><p>相关专题：<a href="../nonequilibrium-work/index.html">Jarzynski 等式</a></p></details>
+      </article>
+    </section>
+    <nav class="next" aria-label="相邻专题"><a href="../nonequilibrium-work/index.html">← 非平衡功与 Jarzynski 等式</a><a href="../statmech-formula-sheet/index.html">公式速查与术语 →</a></nav>
+  </main>
+</body>
+</html>

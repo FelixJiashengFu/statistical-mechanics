@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="两块 Einstein 固体交换能量子。精确计数微观态，看熵最大、温度相等和分布变窄怎样从组合数里长出来。">
+  <title>微观态、熵与温度 · 统计力学专题库</title>
+  <link rel="icon" type="image/png" href="../../assets/favicon.png">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/lab.css">
+  <script src="../../assets/numerics.js" defer></script>
+  <script src="../../assets/lab-kit.js" defer></script>
+  <script src="model.js" defer></script>
+  <script src="lab.js" defer></script>
+</head>
+<body>
+  <a href="#main" class="skip">跳到主要内容</a>
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="../../index.html">← 统计力学专题库</a>
+      <nav aria-label="本页导航"><a href="#lab">实验</a><a href="#theory">推导</a><a href="#problems">练习</a></nav>
+    </div>
+  </header>
+  <main class="wrap article" id="main">
+    <h1>微观态、熵与温度</h1>
+    <p>把两块固体贴在一起，热量为什么总从热的流向冷的？这里没有任何力在推动它。答案只需要数数：能量均匀分布的方式，比集中在一边的方式多得多。</p>
+
+    <section id="lab" aria-labelledby="lab-title">
+      <h2 id="lab-title">两块固体分能量</h2>
+      <p class="section-intro">每块 Einstein 固体由相同的谐振子组成，能量以 ε 为一份在振子之间交换。总份数 q 固定，所有微观态等概率。</p>
+      <noscript><p>实验需要 JavaScript。下方的推导、数值表和练习可以直接阅读。</p></noscript>
+      <div class="lab split" data-lab hidden>
+        <div class="lab-panel">
+          <form id="controls" aria-label="系统参数">
+            <div class="fields stack">
+              <label>A 的振子数 N<sub>A</sub> <output></output><input type="range" name="sizeA" min="5" max="1000" step="5" value="30"></label>
+              <label>B 的振子数 N<sub>B</sub> <output></output><input type="range" name="sizeB" min="5" max="1000" step="5" value="30"></label>
+              <label>每振子平均份数 q/N <output></output><input type="range" name="density" min="0.2" max="4" step="0.1" value="1"></label>
+              <label>随机种子<input type="number" name="seed" min="0" max="4294967295" step="1" value="2026" required></label>
+            </div>
+          </form>
+          <div class="presets" role="group" aria-label="系统大小">
+            <button type="button" class="secondary" data-preset='{"sizeA":10,"sizeB":10}'>10 + 10</button>
+            <button type="button" class="secondary" data-preset='{"sizeA":100,"sizeB":100}'>100 + 100</button>
+            <button type="button" class="secondary" data-preset='{"sizeA":1000,"sizeB":1000}'>1000 + 1000</button>
+          </div>
+          <dl class="metrics">
+            <div><dt>总份数 q</dt><dd id="quanta">—</dd></div>
+            <div><dt>平均 ⟨q<sub>A</sub>⟩</dt><dd id="mean">—</dd></div>
+            <div><dt>标准差 σ</dt><dd id="sigma">—</dd></div>
+            <div><dt>相对宽度 σ/⟨q<sub>A</sub>⟩</dt><dd id="relative">—</dd></div>
+            <div><dt>峰值处 kT<sub>A</sub>/ε</dt><dd id="temp-a">—</dd></div>
+            <div><dt>峰值处 kT<sub>B</sub>/ε</dt><dd id="temp-b">—</dd></div>
+            <div><dt>能量全在 A 的概率</dt><dd id="all-in-a">—</dd></div>
+          </dl>
+        </div>
+        <div class="lab" style="margin-top:0">
+          <figure class="lab-panel chart" id="shape-chart"><figcaption>精确概率，以最大值归一。放大系统时峰会迅速变窄。</figcaption></figure>
+          <figure class="lab-panel chart" id="entropy-chart"><figcaption>S/k = ln Ω。总熵最大处，两条分熵曲线的斜率大小相等、符号相反。</figcaption></figure>
+        </div>
+        <figure class="lab-panel chart wide" id="history-chart">
+          <figcaption>所有能量从 A 出发，随机选一对振子搬动一份能量。虚线为平衡均值与 ±2σ。</figcaption>
+          <div class="actions lab-actions">
+            <button type="button" id="run">开始交换</button>
+            <button type="button" class="secondary" id="reset">重置</button>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <section class="prose" aria-labelledby="try-title">
+      <h2 id="try-title">三个动手实验</h2>
+      <ol>
+        <li><strong>看涨落怎样消失。</strong>依次按 10 + 10、100 + 100、1000 + 1000。q/N = 1 时相对宽度依次约为 30.9%、10.0%、3.2%，每放大 100 倍缩小 10 倍。</li>
+        <li><strong>验证温度相等。</strong>取 N<sub>A</sub> = 200、N<sub>B</sub> = 800。A 只分到约五分之一的能量，但峰值处两块的 kT/ε 几乎相同。相等的是温度，能量并不相等。</li>
+        <li><strong>等一次「时间倒流」。</strong>在 10 + 10 下运行随机交换，份额会频繁大幅摆动。换成 1000 + 1000，曲线掉到均值后就再也不回头。搬运规则对时间反演完全对称，箭头来自计数。</li>
+      </ol>
+    </section>
+
+    <section id="theory" class="prose" aria-labelledby="theory-title">
+      <h2 id="theory-title">从计数到温度</h2>
+      <h3>一块固体有多少微观态</h3>
+      <p>把 <math><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math> 份相同的能量放进 <math><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> 个可分辨的振子，等价于给 <math><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math> 个点和 <math><semantics><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">N-1</annotation></semantics></math> 块隔板排队：</p>
+      <div class="eq"><math display="block" class="tml-display" style="display:block math;"><semantics><mrow><mrow><mi mathvariant="normal">Ω</mi><mspace></mspace></mrow><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>N</mi><mo separator="true">,</mo><mi>q</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mrow><mo fence="true">(</mo><mfrac linethickness="0px"><mrow><mi>q</mi><mo>+</mo><mi>N</mi><mo>−</mo><mn>1</mn></mrow><mi>q</mi></mfrac><mo fence="true">)</mo></mrow><mo>=</mo><mfrac><mrow><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>q</mi><mo>+</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo form="postfix" stretchy="false" lspace="0em" rspace="0em">!</mo></mrow><mrow><mi>q</mi><mo form="postfix" stretchy="false">!</mo><mspace width="0.1667em"></mspace><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo form="postfix" stretchy="false" lspace="0em" rspace="0em">!</mo></mrow></mfrac></mrow><annotation encoding="application/x-tex">\Omega(N,q)=\binom{q+N-1}{q}=\frac{(q+N-1)!}{q!\,(N-1)!}</annotation></semantics></math></div>
+      <p>等概率假设（孤立系统的每个可及微观态同样可能）是平衡统计力学唯一的输入。两块固体接触后，A 拿到 <math><semantics><msub><mi>q</mi><mi>A</mi></msub><annotation encoding="application/x-tex">q_A</annotation></semantics></math> 份的概率正比于 <math><semantics><mrow><msub><mrow><mi mathvariant="normal">Ω</mi><mspace></mspace></mrow><mi>A</mi></msub><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msub><mi>q</mi><mi>A</mi></msub><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mspace width="0.1667em"></mspace><msub><mrow><mi mathvariant="normal">Ω</mi><mspace></mspace></mrow><mi>B</mi></msub><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>q</mi><mo>−</mo><msub><mi>q</mi><mi>A</mi></msub><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow><annotation encoding="application/x-tex">\Omega_A(q_A)\,\Omega_B(q-q_A)</annotation></semantics></math>，分母由 Vandermonde 恒等式给出：</p>
+      <div class="eq"><math display="block" class="tml-display" style="display:block math;"><semantics><mrow><mi>P</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msub><mi>q</mi><mi>A</mi></msub><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mfrac><mrow><mrow><mi mathvariant="normal">Ω</mi><mspace></mspace></mrow><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msub><mi>N</mi><mi>A</mi></msub><mo separator="true">,</mo><msub><mi>q</mi><mi>A</mi></msub><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mspace width="0.1667em"></mspace><mrow><mi mathvariant="normal">Ω</mi><mspace></mspace></mrow><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msub><mi>N</mi><mi>B</mi></msub><mo separator="true">,</mo><mi>q</mi><mo>−</mo><msub><mi>q</mi><mi>A</mi></msub><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow><mrow><mrow><mi mathvariant="normal">Ω</mi><mspace></mspace></mrow><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msub><mi>N</mi><mi>A</mi></msub><mo>+</mo><msub><mi>N</mi><mi>B</mi></msub><mo separator="true">,</mo><mspace width="0.1667em"></mspace><mi>q</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></mfrac></mrow><annotation encoding="application/x-tex">P(q_A)=\frac{\Omega(N_A,q_A)\,\Omega(N_B,q-q_A)}{\Omega(N_A+N_B,\,q)}</annotation></semantics></math></div>
+
+      <h3>概率最大就是总熵最大</h3>
+      <p>定义 <math><semantics><mrow><mi>S</mi><mo>=</mo><mi>k</mi><mrow><mspace width="0.1667em"></mspace><mi>ln</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mrow><mi mathvariant="normal">Ω</mi><mspace></mspace></mrow></mrow><annotation encoding="application/x-tex">S=k\ln\Omega</annotation></semantics></math>，乘积变成相加，<math><semantics><mrow><mrow><mi>ln</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>P</mi><mo>=</mo><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msub><mi>S</mi><mi>A</mi></msub><mo>+</mo><msub><mi>S</mi><mi>B</mi></msub><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mi>/</mi><mi>k</mi><mo>+</mo><mtext>常数</mtext></mrow><annotation encoding="application/x-tex">\ln P=(S_A+S_B)/k+\text{常数}</annotation></semantics></math>。令导数为零：</p>
+      <div class="eq"><math display="block" class="tml-display" style="display:block math;"><semantics><mrow><mfrac><mrow><mi>∂</mi><msub><mi>S</mi><mi>A</mi></msub></mrow><mrow><mi>∂</mi><msub><mi>U</mi><mi>A</mi></msub></mrow></mfrac><mo>=</mo><mfrac><mrow><mi>∂</mi><msub><mi>S</mi><mi>B</mi></msub></mrow><mrow><mi>∂</mi><msub><mi>U</mi><mi>B</mi></msub></mrow></mfrac><mspace width="2em"></mspace><mo stretchy="false">⟹</mo><mspace width="2em"></mspace><mfrac><mn>1</mn><mi>T</mi></mfrac><mo>≡</mo><msub><mrow><mo fence="true" form="prefix" stretchy="true">(</mo><mfrac><mrow><mi>∂</mi><mi>S</mi></mrow><mrow><mi>∂</mi><mi>U</mi></mrow></mfrac><mo fence="true" form="postfix" stretchy="true">)</mo></mrow><mrow><mi>V</mi><mo separator="true">,</mo><mi>N</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\frac{\partial S_A}{\partial U_A}=\frac{\partial S_B}{\partial U_B}\qquad\Longrightarrow\qquad \frac1T\equiv\left(\frac{\partial S}{\partial U}\right)_{V,N}</annotation></semantics></math></div>
+      <p>温度就这样被定义出来：它是「再给一份能量，微观态数增加多少倍」的倒数度量。低温物体对能量更「饥渴」，同一份能量让它的 Ω 增长得更多，所以热量流向它时总熵上升。</p>
+      <p>用 Stirling 公式 <math><semantics><mrow><mrow><mi>ln</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>n</mi><mo form="postfix" stretchy="false">!</mo><mo>≈</mo><mi>n</mi><mrow><mspace width="0.1667em"></mspace><mi>ln</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>n</mi><mo>−</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">\ln n!\approx n\ln n-n</annotation></semantics></math> 处理 <math><semantics><mrow><mi>N</mi><mo separator="true">,</mo><mi>q</mi><mo>≫</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">N,q\gg1</annotation></semantics></math>，得到</p>
+      <div class="eq"><math display="block" class="tml-display" style="display:block math;"><semantics><mrow><mfrac><mi>ε</mi><mrow><mi>k</mi><mi>T</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><mi>∂</mi><mrow><mspace width="0.1667em"></mspace><mi>ln</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mrow><mi mathvariant="normal">Ω</mi><mspace></mspace></mrow></mrow><mrow><mi>∂</mi><mi>q</mi></mrow></mfrac><mo>=</mo><mrow><mi>ln</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mrow style="margin-left:-0.1667em;"></mrow><mrow><mo fence="true" form="prefix" stretchy="true">(</mo><mn>1</mn><mo>+</mo><mfrac><mi>N</mi><mi>q</mi></mfrac><mo fence="true" form="postfix" stretchy="true">)</mo></mrow><mspace width="2em"></mspace><mo stretchy="false">⟺</mo><mspace width="2em"></mspace><mfrac><mi>U</mi><mi>N</mi></mfrac><mo>=</mo><mfrac><mi>ε</mi><mrow><msup><mi>e</mi><mrow class="tml-sml-pad"><mi>ε</mi><mi>/</mi><mi>k</mi><mi>T</mi></mrow></msup><mo>−</mo><mn>1</mn></mrow></mfrac></mrow><annotation encoding="application/x-tex">\frac{\varepsilon}{kT}=\frac{\partial\ln\Omega}{\partial q}=\ln\!\left(1+\frac Nq\right)\qquad\Longleftrightarrow\qquad \frac{U}{N}=\frac{\varepsilon}{e^{\varepsilon/kT}-1}</annotation></semantics></math></div>
+      <p>右式正是 Einstein 振子的平均能量。同一个结果在<a href="../canonical-ensemble/index.html">正则系综</a>里只用一行配分函数就能得到，两条路线殊途同归。</p>
+
+      <h3>为什么宏观世界不涨落</h3>
+      <p><math><semantics><msub><mi>q</mi><mi>A</mi></msub><annotation encoding="application/x-tex">q_A</annotation></semantics></math> 服从 β-二项分布，均值与方差有闭式：</p>
+      <div class="eq"><math display="block" class="tml-display" style="display:block math;"><semantics><mrow><mrow><mo fence="true" form="prefix" stretchy="false">⟨</mo><msub><mi>q</mi><mi>A</mi></msub><mo fence="true" form="postfix" stretchy="false">⟩</mo></mrow><mo>=</mo><mfrac><mrow><mi>q</mi><msub><mi>N</mi><mi>A</mi></msub></mrow><mi>N</mi></mfrac><mo separator="true">,</mo><mspace width="2em"></mspace><msup><mi>σ</mi><mn>2</mn></msup><mo>=</mo><mfrac><mrow><mi>q</mi><mspace width="0.1667em"></mspace><msub><mi>N</mi><mi>A</mi></msub><msub><mi>N</mi><mi>B</mi></msub><mspace width="0.1667em"></mspace><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>N</mi><mo>+</mo><mi>q</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow><mrow><msup><mi>N</mi><mn class="tml-med-pad">2</mn></msup><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>N</mi><mo>+</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></mfrac><mo separator="true">,</mo><mspace width="2em"></mspace><mi>N</mi><mo>=</mo><msub><mi>N</mi><mi>A</mi></msub><mo>+</mo><msub><mi>N</mi><mi>B</mi></msub></mrow><annotation encoding="application/x-tex">\langle q_A\rangle=\frac{qN_A}{N},\qquad \sigma^2=\frac{q\,N_AN_B\,(N+q)}{N^2(N+1)},\qquad N=N_A+N_B</annotation></semantics></math></div>
+      <p>对 <math><semantics><mrow><msub><mi>N</mi><mi>A</mi></msub><mo>=</mo><msub><mi>N</mi><mi>B</mi></msub></mrow><annotation encoding="application/x-tex">N_A=N_B</annotation></semantics></math> 且 <math><semantics><mrow><mi>q</mi><mo>=</mo><mi>N</mi></mrow><annotation encoding="application/x-tex">q=N</annotation></semantics></math>，相对宽度约为 <math><semantics><msqrt><mrow><mn>2</mn><mi>/</mi><mi>N</mi></mrow></msqrt><annotation encoding="application/x-tex">\sqrt{2/N}</annotation></semantics></math>。</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="相对宽度随系统大小变化">
+        <table>
+          <thead><tr><th scope="col">N<sub>A</sub> = N<sub>B</sub></th><th scope="col">q</th><th scope="col">σ/⟨q<sub>A</sub>⟩</th><th scope="col">能量全在 A 的概率</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">10</th><td>20</td><td>30.9%</td><td>1.5 × 10⁻⁴</td></tr>
+            <tr><th scope="row">100</th><td>200</td><td>10.0%</td><td>2.7 × 10⁻³⁸</td></tr>
+            <tr><th scope="row">1000</th><td>2000</td><td>3.2%</td><td>10⁻³⁷⁵</td></tr>
+            <tr><th scope="row">10²³</th><td>2 × 10²³</td><td>3 × 10⁻¹²</td><td>10 的 −3.7 × 10²² 次方</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="aside">第二定律因此是一条概率陈述，只是概率大得离谱。最后一格的数写成十进制，小数点后要先写约 3.7 × 10²² 个零。以每秒一个零的速度抄写，需要大约 10¹⁵ 年，宇宙年龄才 1.4 × 10¹⁰ 年。请勿作为课后作业布置。</p>
+    </section>
+
+    <section id="problems" class="prose" aria-labelledby="problems-title">
+      <h2 id="problems-title">练习</h2>
+      <details><summary>1. 三个振子共享 4 份能量，有多少微观态？某个指定振子拿到全部 4 份的概率是多少？</summary>
+        <p><math><semantics><mrow><mrow><mi mathvariant="normal">Ω</mi><mspace></mspace></mrow><mo>=</mo><mrow><mo fence="true">(</mo><mfrac linethickness="0px"><mn>6</mn><mn>4</mn></mfrac><mo fence="true">)</mo></mrow><mo>=</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">\Omega=\binom{6}{4}=15</annotation></semantics></math>，<math><semantics><mrow><mi>S</mi><mo>=</mo><mi>k</mi><mrow><mspace width="0.1667em"></mspace><mi>ln</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mn>15</mn><mo>≈</mo><mn>2.708</mn><mspace width="0.1667em"></mspace><mi>k</mi></mrow><annotation encoding="application/x-tex">S=k\ln15\approx2.708\,k</annotation></semantics></math>。指定振子拿走全部只有一种方式，概率 1/15。平均每个振子有 4/3 份。</p></details>
+      <details><summary>2. A 有 200 个振子，B 有 800 个振子，总共 1000 份。求 ⟨q<sub>A</sub>⟩、σ 和共同温度。</summary>
+        <p><math><semantics><mrow><mrow><mo fence="true" form="prefix" stretchy="false">⟨</mo><msub><mi>q</mi><mi>A</mi></msub><mo fence="true" form="postfix" stretchy="false">⟩</mo></mrow><mo>=</mo><mn>200</mn></mrow><annotation encoding="application/x-tex">\langle q_A\rangle=200</annotation></semantics></math>。<math><semantics><mrow><msup><mi>σ</mi><mn>2</mn></msup><mo>=</mo><mstyle displaystyle="true" scriptlevel="0"><mfrac><mrow><mn>1000</mn><mo>×</mo><mn>200</mn><mo>×</mo><mn>800</mn><mo>×</mo><mn>2000</mn></mrow><mrow><msup><mn>1000</mn><mn>2</mn></msup><mo>×</mo><mn>1001</mn></mrow></mfrac></mstyle><mo>≈</mo><mn>319.7</mn></mrow><annotation encoding="application/x-tex">\sigma^2=\dfrac{1000\times200\times800\times2000}{1000^2\times1001}\approx319.7</annotation></semantics></math>，<math><semantics><mrow><mi>σ</mi><mo>≈</mo><mn>17.9</mn></mrow><annotation encoding="application/x-tex">\sigma\approx17.9</annotation></semantics></math>。<math><semantics><mrow><mi>k</mi><mi>T</mi><mi>/</mi><mi>ε</mi><mo>=</mo><mn>1</mn><mi>/</mi><mrow><mspace width="0.1667em"></mspace><mi>ln</mi><mo>⁡</mo></mrow><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>1</mn><mo>+</mo><mi>N</mi><mi>/</mi><mi>q</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mn>1</mn><mi>/</mi><mrow><mspace width="0.1667em"></mspace><mi>ln</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mn>2</mn><mo>≈</mo><mn>1.443</mn></mrow><annotation encoding="application/x-tex">kT/\varepsilon=1/\ln(1+N/q)=1/\ln2\approx1.443</annotation></semantics></math>。用实验区核对。</p></details>
+      <details><summary>3. 0 K 时 CO 晶体中每个分子有 CO 与 OC 两种取向且几乎等能。估计残余熵。</summary>
+        <p><math><semantics><mrow><mrow><mi mathvariant="normal">Ω</mi><mspace></mspace></mrow><mo>=</mo><msup><mn>2</mn><mi>N</mi></msup></mrow><annotation encoding="application/x-tex">\Omega=2^{N}</annotation></semantics></math>，<math><semantics><mrow><msub><mi>S</mi><mi>m</mi></msub><mo>=</mo><mi>R</mi><mrow><mspace width="0.1667em"></mspace><mi>ln</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mn>2</mn><mo>≈</mo><mn>5.76</mn><mtext> </mtext><mrow><mrow><mi mathvariant="normal">J</mi><mspace></mspace></mrow><mspace width="0.1667em"></mspace><mrow><mi mathvariant="normal">m</mi><mspace></mspace></mrow><mrow><mi mathvariant="normal">o</mi><mspace></mspace></mrow><msup><mrow><mi mathvariant="normal">l</mi><mspace></mspace></mrow><mrow class="tml-med-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mn>1</mn></mrow></msup><msup><mrow><mi mathvariant="normal">K</mi><mspace></mspace></mrow><mrow class="tml-sml-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mn>1</mn></mrow></msup></mrow></mrow><annotation encoding="application/x-tex">S_m=R\ln2\approx5.76\ \mathrm{J\,mol^{-1}K^{-1}}</annotation></semantics></math>。量热测得的残余熵约为 4–5 J/(mol·K)，低于此值，说明冻结前取向已经部分有序。冰的同类估计由 Pauling 给出，<math><semantics><mrow><mi>R</mi><mrow><mspace width="0.1667em"></mspace><mi>ln</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mstyle displaystyle="false" scriptlevel="0"><mfrac><mn>3</mn><mn>2</mn></mfrac></mstyle><mo>≈</mo><mn>3.37</mn></mrow><annotation encoding="application/x-tex">R\ln\tfrac32\approx3.37</annotation></semantics></math>。</p></details>
+      <details><summary>4. 有人说「S = k ln Ω，所以每个微观态都有很大的熵」。错在哪里？</summary>
+        <p>Ω 数的是与给定宏观条件相容的微观态总数。熵属于宏观态（或概率分布），单个微观态没有熵。更一般的写法 <math><semantics><mrow><mi>S</mi><mo>=</mo><mo form="prefix" stretchy="false">−</mo><mi>k</mi><msub><mo movablelimits="false">∑</mo><mi>i</mi></msub><msub><mi>P</mi><mi>i</mi></msub><mrow><mspace width="0.1667em"></mspace><mi>ln</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><msub><mi>P</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">S=-k\sum_iP_i\ln P_i</annotation></semantics></math> 在等概率时回到 <math><semantics><mrow><mi>k</mi><mrow><mspace width="0.1667em"></mspace><mi>ln</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mrow><mi mathvariant="normal">Ω</mi><mspace></mspace></mrow></mrow><annotation encoding="application/x-tex">k\ln\Omega</annotation></semantics></math>，在确知系统处于某一微观态时为零。</p></details>
+    </section>
+
+    <section class="prose" aria-labelledby="sources-title">
+      <h2 id="sources-title">说明与来源</h2>
+      <p>分布、均值与方差是解析结果。随机交换的每一步与其逆过程概率相同，因此平稳分布在微观态上均匀。横轴「时间」是尝试次数，不对应物理时间。</p>
+      <ul>
+        <li>Einstein（1907），用量子化振子解释固体比热。<a href="https://doi.org/10.1002/andp.19063270110">Annalen der Physik</a></li>
+        <li>Moore 与 Schroeder（1997），用 Einstein 固体讲授第二定律。<a href="https://doi.org/10.1119/1.18490">American Journal of Physics</a></li>
+      </ul>
+      <p><a href="README.md">模型说明与复现</a></p>
+    </section>
+    <nav class="next" aria-label="相邻专题"><span></span><a href="../canonical-ensemble/index.html">下一篇：正则系综与配分函数 →</a></nav>
+  </main>
+</body>
+</html>

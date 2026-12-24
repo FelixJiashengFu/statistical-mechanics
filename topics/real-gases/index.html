@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="从分子对势能积分出第二维里系数，与氩的参考状态方程对照。用 Maxwell 等面积构造求 van der Waals 流体的气液共存曲线。">
+  <title>实际气体与气液共存 · 统计力学专题库</title>
+  <link rel="icon" type="image/png" href="../../assets/favicon.png">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/lab.css">
+  <script src="../../assets/numerics.js" defer></script>
+  <script src="../../assets/lab-kit.js" defer></script>
+  <script src="model.js" defer></script>
+  <script src="lab.js" defer></script>
+</head>
+<body>
+  <a href="#main" class="skip">跳到主要内容</a>
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="../../index.html">← 统计力学专题库</a>
+      <nav aria-label="本页导航"><a href="#virial">维里系数</a><a href="#vdw">气液共存</a><a href="#theory">推导</a><a href="#problems">练习</a></nav>
+    </div>
+  </header>
+  <main class="wrap article" id="main">
+    <h1>实际气体与气液共存</h1>
+    <p>理想气体的分子互不相识。真实分子近则相斥，远则相吸。把这点「社交」写进配分函数，先得到对理想气体定律的修正，再得到液体。</p>
+
+    <section id="virial" aria-labelledby="virial-title">
+      <h2 id="virial-title">第二维里系数</h2>
+      <p class="section-intro">选一种分子对势能，积分得到 B₂(T)。蓝点来自氩的参考状态方程。</p>
+      <noscript><p>实验需要 JavaScript。下方的推导、数值表和练习可以直接阅读。</p></noscript>
+      <div class="lab split" data-lab hidden>
+        <div class="lab-panel">
+          <form id="virial-controls" aria-label="势能参数"><div class="fields stack">
+            <label>势能<select name="kind"><option value="lennardJones">Lennard-Jones 12-6</option><option value="squareWell">方阱（宽 1.5σ）</option><option value="hardSphere">硬球</option></select></label>
+            <label>阱深 ε/k<output></output><input type="range" name="epsilon" min="20" max="250" step="1" value="120"></label>
+            <label>直径 σ<output></output><input type="range" name="sigma" min="2.5" max="4.5" step="0.01" value="3.4"></label>
+            <label>温度 T<output></output><input type="range" name="T" min="100" max="700" step="1" value="300"></label>
+          </div></form>
+          <div class="presets"><button type="button" class="secondary" data-preset='{"kind":"lennardJones","epsilon":120,"sigma":3.4,"T":300}'>恢复氩参数</button></div>
+          <dl class="metrics">
+            <div><dt>硬球值 b₀ = 2πN<sub>A</sub>σ³/3</dt><dd id="b0">—</dd></div>
+            <div><dt>B₂(T)</dt><dd id="b2">—</dd></div>
+            <div><dt>B₂/b₀</dt><dd id="b2-reduced">—</dd></div>
+            <div><dt>Boyle 温度</dt><dd id="boyle">—</dd></div>
+            <div><dt>10 bar 时 Z ≈ 1 + B₂p/RT</dt><dd id="z">—</dd></div>
+          </dl>
+        </div>
+        <div class="lab" style="margin-top:0">
+          <figure class="lab-panel chart" id="virial-chart"><figcaption>低温时吸引占优，B₂ 为负；高温时只剩体积效应，B₂ 为正。</figcaption></figure>
+          <figure class="lab-panel chart" id="potential-chart"><figcaption>蓝线的面积（乘 r²）就是 B₂ 的来源。升温时吸引峰缩小，排斥部分始终是 −1。</figcaption></figure>
+        </div>
+      </div>
+      <div class="table-scroll prose" tabindex="0" role="region" aria-label="氩的第二维里系数对照">
+        <table>
+          <thead><tr><th scope="col">T / K</th><th scope="col">LJ 模型，cm³/mol</th><th scope="col">参考状态方程</th><th scope="col">差</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">100</th><td>−172.52</td><td>−182.76</td><td>+10.24</td></tr>
+            <tr><th scope="row">150</th><td>−84.46</td><td>−86.30</td><td>+1.84</td></tr>
+            <tr><th scope="row">200</th><td>−47.81</td><td>−47.96</td><td>+0.15</td></tr>
+            <tr><th scope="row">300</th><td>−15.50</td><td>−15.18</td><td>−0.32</td></tr>
+            <tr><th scope="row">400</th><td>−1.02</td><td>−0.85</td><td>−0.17</td></tr>
+            <tr><th scope="row">500</th><td>7.03</td><td>7.01</td><td>+0.02</td></tr>
+            <tr><th scope="row">700</th><td>15.46</td><td>15.13</td><td>+0.33</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="prose">两个参数（ε/k = 120 K，σ = 3.4 Å）在 200–700 K 把误差控制在 0.4 cm³/mol 以内。100 K 时差 10 cm³/mol，说明真实的氩对势能比 12-6 式更深、形状也不同。Lennard-Jones 势成功的原因之一，是 B₂ 只对势能的积分敏感，容得下形状上的将就。</p>
+    </section>
+
+    <section id="vdw" aria-labelledby="vdw-title">
+      <h2 id="vdw-title">van der Waals 流体怎样变成液体</h2>
+      <p class="section-intro">以临界点为单位，所有 van der Waals 流体共用一张图。</p>
+      <div class="lab split" data-lab hidden>
+        <div class="lab-panel">
+          <form id="vdw-controls" aria-label="约化温度"><div class="fields stack">
+            <label>T/Tc<output></output><input type="range" name="t" min="0.7" max="1.2" step="0.005" value="0.85"></label>
+          </div></form>
+          <dl class="metrics">
+            <div><dt>状态</dt><dd id="state">—</dd></div>
+            <div><dt>饱和压强 p/pc</dt><dd id="p-sat">—</dd></div>
+            <div><dt>液相体积 v/vc</dt><dd id="v-liquid">—</dd></div>
+            <div><dt>气相体积 v/vc</dt><dd id="v-gas">—</dd></div>
+          </dl>
+          <p class="hint">黄点之间 ∂p/∂v &gt; 0，力学不稳定，任何涨落都会放大。黄点与蓝线端点之间是亚稳态：过热液体与过冷蒸气。</p>
+        </div>
+        <figure class="lab-panel chart" id="vdw-chart"><figcaption>等温线与等面积构造给出的共存线。</figcaption></figure>
+        <figure class="lab-panel chart wide" id="envelope-chart"><figcaption>共存曲线。橙线近临界处是抛物线，氩的数据更平。</figcaption></figure>
+      </div>
+      <div class="prose">
+        <h3>三个动手实验</h3>
+        <ol>
+          <li><strong>跨过临界点。</strong>从 T/Tc = 0.85 升到 1.05。范德华环变浅，在 1 处变成一个拐点，之后消失。</li>
+          <li><strong>读饱和压强。</strong>T/Tc = 0.85 时 p/pc = 0.5045，液、气体积为 0.553 与 3.13。压强偏高是 van der Waals 方程的老毛病：T/Tc = 0.8 时它给 0.383，氩的参考值是 0.257。</li>
+          <li><strong>比较临界形状。</strong>近临界时平均场给出 ρ<sub>l</sub> − ρ<sub>g</sub> ∝ (1 − T/Tc)<sup>1/2</sup>，真实流体的指数约 0.326，与三维 <a href="../ising-model/index.html">Ising 模型</a>相同。氩和磁铁在临界点附近算同一类东西，这叫普适性。</li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="theory" class="prose" aria-labelledby="theory-title">
+      <h2 id="theory-title">推导</h2>
+      <h3>从配分函数到 B₂</h3>
+      <p>经典流体的动能部分照旧，相互作用全部进入构型积分。引入 Mayer 函数 <math><semantics><mrow><msub><mi>f</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><msup><mi>e</mi><mrow class="tml-sml-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mi>u</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msub><mi>r</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mi>/</mi><mi>k</mi><mi>T</mi></mrow></msup><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">f_{ij}=e^{-u(r_{ij})/kT}-1</annotation></semantics></math>，它只在分子靠近时非零：</p>
+      <div class="eq"><math display="block" class="tml-display" style="display:block math;"><semantics><mrow><mi>Q</mi><mo>=</mo><mo movablelimits="false">∫</mo><mrow><munder><mo movablelimits="false">∏</mo><mrow><mi>i</mi><mo>&lt;</mo><mi>j</mi></mrow></munder></mrow><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>1</mn><mo>+</mo><msub><mi>f</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mspace width="0.1667em"></mspace><mrow><mi mathvariant="normal">d</mi><mspace></mspace></mrow><msup><mi>𝐫</mi><mi>N</mi></msup><mo>≈</mo><msup><mi>V</mi><mi>N</mi></msup><mrow><mo fence="true" form="prefix" stretchy="true">[</mo><mn>1</mn><mo>+</mo><mfrac><mrow><mi>N</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow><mrow><mn>2</mn><mi>V</mi></mrow></mfrac><mo movablelimits="false">∫</mo><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>r</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mspace width="0.1667em"></mspace><mn>4</mn><mi>π</mi><msup><mi>r</mi><mn class="tml-sml-pad">2</mn></msup><mrow><mi mathvariant="normal">d</mi><mspace></mspace></mrow><mi>r</mi><mo fence="true" form="postfix" stretchy="true">]</mo></mrow></mrow><annotation encoding="application/x-tex">Q=\int\prod_{i&lt;j}(1+f_{ij})\,\mathrm d\mathbf r^N\approx V^N\left[1+\frac{N(N-1)}{2V}\int f(r)\,4\pi r^2\mathrm dr\right]</annotation></semantics></math></div>
+      <p>由 <math><semantics><mrow><mi>p</mi><mo>=</mo><mi>k</mi><mi>T</mi><mspace width="0.1667em"></mspace><mi>∂</mi><mrow><mspace width="0.1667em"></mspace><mi>ln</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>Q</mi><mi>/</mi><mi>∂</mi><mi>V</mi></mrow><annotation encoding="application/x-tex">p=kT\,\partial\ln Q/\partial V</annotation></semantics></math> 得到维里展开的首项：</p>
+      <div class="eq"><math display="block" class="tml-display" style="display:block math;"><semantics><mrow><mfrac><mi>p</mi><mrow><mi>ρ</mi><mi>R</mi><mi>T</mi></mrow></mfrac><mo>=</mo><mn>1</mn><mo>+</mo><msub><mi>B</mi><mn>2</mn></msub><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>T</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mi>ρ</mi><mo>+</mo><mi>⋯</mi><mo separator="true">,</mo><mspace width="2em"></mspace><msub><mi>B</mi><mn>2</mn></msub><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>T</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mo form="prefix" stretchy="false">−</mo><mn>2</mn><mi>π</mi><msub><mi>N</mi><mrow><mi mathvariant="normal">A</mi><mspace></mspace></mrow></msub><msubsup><mo movablelimits="false">∫</mo><mn>0</mn><mi>∞</mi></msubsup><mrow><mo fence="true" form="prefix" stretchy="true">(</mo><msup><mi>e</mi><mrow class="tml-sml-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mi>u</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>r</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mi>/</mi><mi>k</mi><mi>T</mi></mrow></msup><mo>−</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="true">)</mo></mrow><msup><mi>r</mi><mn class="tml-sml-pad">2</mn></msup><mspace width="0.1667em"></mspace><mrow><mi mathvariant="normal">d</mi><mspace></mspace></mrow><mi>r</mi></mrow><annotation encoding="application/x-tex">\frac{p}{\rho RT}=1+B_2(T)\rho+\cdots,\qquad B_2(T)=-2\pi N_\mathrm{A}\int_0^\infty\left(e^{-u(r)/kT}-1\right)r^2\,\mathrm dr</annotation></semantics></math></div>
+      <p>硬球给出 <math><semantics><mrow><msub><mi>B</mi><mn>2</mn></msub><mo>=</mo><msub><mi>b</mi><mn>0</mn></msub><mo>=</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mrow><mn>2</mn><mi>π</mi></mrow><mn>3</mn></mfrac></mstyle><msub><mi>N</mi><mrow><mi mathvariant="normal">A</mi><mspace></mspace></mrow></msub><msup><mi>σ</mi><mn>3</mn></msup></mrow><annotation encoding="application/x-tex">B_2=b_0=\tfrac{2\pi}{3}N_\mathrm{A}\sigma^3</annotation></semantics></math>，是分子自身体积的 4 倍。方阱有闭式 <math><semantics><mrow><msub><mi>B</mi><mn>2</mn></msub><mo>=</mo><msub><mi>b</mi><mn>0</mn></msub><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mn>1</mn><mo>−</mo><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msup><mi>λ</mi><mn>3</mn></msup><mo>−</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msup><mi>e</mi><mrow class="tml-sml-pad"><mi>ε</mi><mi>/</mi><mi>k</mi><mi>T</mi></mrow></msup><mo>−</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo fence="true" form="postfix" stretchy="false">]</mo></mrow></mrow><annotation encoding="application/x-tex">B_2=b_0[1-(\lambda^3-1)(e^{\varepsilon/kT}-1)]</annotation></semantics></math>。测量 <math><semantics><mrow><msub><mi>B</mi><mn>2</mn></msub><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>T</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow><annotation encoding="application/x-tex">B_2(T)</annotation></semantics></math> 再反推 <math><semantics><mrow><mi>u</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>r</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow><annotation encoding="application/x-tex">u(r)</annotation></semantics></math>，是历史上获取分子间力的主要途径之一。</p>
+      <h3>van der Waals 方程是平均场理论</h3>
+      <p>每个分子感受到均匀的吸引背景 <math><semantics><mrow><mo form="prefix" stretchy="false">−</mo><mi>a</mi><mi>ρ</mi></mrow><annotation encoding="application/x-tex">-a\rho</annotation></semantics></math>，可用体积减去 <math><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>：</p>
+      <div class="eq"><math display="block" class="tml-display" style="display:block math;"><semantics><mrow><mi>p</mi><mo>=</mo><mfrac><mrow><mi>R</mi><mi>T</mi></mrow><mrow><msub><mi>V</mi><mrow><mi mathvariant="normal">m</mi><mspace></mspace></mrow></msub><mo>−</mo><mi>b</mi></mrow></mfrac><mo>−</mo><mfrac><mi>a</mi><msubsup><mi>V</mi><mrow><mi mathvariant="normal">m</mi><mspace></mspace></mrow><mn>2</mn></msubsup></mfrac><mspace width="2em"></mspace><mo stretchy="false">⟹</mo><mspace width="2em"></mspace><msub><mi>B</mi><mn>2</mn></msub><mo>=</mo><mi>b</mi><mo>−</mo><mfrac><mi>a</mi><mrow><mi>R</mi><mi>T</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">p=\frac{RT}{V_\mathrm m-b}-\frac{a}{V_\mathrm m^2}\qquad\Longrightarrow\qquad B_2=b-\frac{a}{RT}</annotation></semantics></math></div>
+      <p>以临界点约化后不再含有 <math><semantics><mrow><mi>a</mi><mo separator="true">,</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">a,b</annotation></semantics></math>：</p>
+      <div class="eq"><math display="block" class="tml-display" style="display:block math;"><semantics><mrow><msub><mi>p</mi><mi>r</mi></msub><mo>=</mo><mfrac><mrow><mn>8</mn><mi>t</mi></mrow><mrow><mn>3</mn><mi>v</mi><mo>−</mo><mn>1</mn></mrow></mfrac><mo>−</mo><mfrac><mn>3</mn><msup><mi>v</mi><mn class="tml-sml-pad">2</mn></msup></mfrac><mo separator="true">,</mo><mspace width="2em"></mspace><msub><mi>Z</mi><mi>c</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>p</mi><mi>c</mi></msub><msub><mi>V</mi><mi>c</mi></msub></mrow><mrow><mi>R</mi><msub><mi>T</mi><mi>c</mi></msub></mrow></mfrac><mo>=</mo><mfrac><mn>3</mn><mn>8</mn></mfrac></mrow><annotation encoding="application/x-tex">p_r=\frac{8t}{3v-1}-\frac{3}{v^2},\qquad Z_c=\frac{p_cV_c}{RT_c}=\frac38</annotation></semantics></math></div>
+      <p>氩的实测 <math><semantics><mrow><msub><mi>Z</mi><mi>c</mi></msub><mo>≈</mo><mn>0.29</mn></mrow><annotation encoding="application/x-tex">Z_c\approx0.29</annotation></semantics></math>。定性正确，定量别较真。</p>
+      <h3>等面积规则从哪里来</h3>
+      <p>共存要求两相压强相等、化学势相等。沿等温线 <math><semantics><mrow><mrow><mi mathvariant="normal">d</mi><mspace></mspace></mrow><mi>μ</mi><mo>=</mo><mi>v</mi><mspace width="0.1667em"></mspace><mrow><mi mathvariant="normal">d</mi><mspace></mspace></mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">\mathrm d\mu=v\,\mathrm dp</annotation></semantics></math>，两相化学势相等等价于</p>
+      <div class="eq"><math display="block" class="tml-display" style="display:block math;"><semantics><mrow><msubsup><mo movablelimits="false">∫</mo><msub><mi>v</mi><mi>l</mi></msub><msub><mi>v</mi><mi>g</mi></msub></msubsup><mi>p</mi><mspace width="0.1667em"></mspace><mrow><mi mathvariant="normal">d</mi><mspace></mspace></mrow><mi>v</mi><mo>=</mo><msub><mi>p</mi><mpadded lspace="0"><mi>sat</mi></mpadded></msub><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msub><mi>v</mi><mi>g</mi></msub><mo>−</mo><msub><mi>v</mi><mi>l</mi></msub><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow><annotation encoding="application/x-tex">\int_{v_l}^{v_g}p\,\mathrm dv=p_\mathrm{sat}(v_g-v_l)</annotation></semantics></math></div>
+      <p>即水平线与环路围出的两块面积相等。这与<a href="../phase-equilibria-lecture/index.html">相平衡讲义</a>里「比较摩尔吉布斯能」是同一个条件的两种画法。</p>
+    </section>
+
+    <section id="problems" class="prose" aria-labelledby="problems-title">
+      <h2 id="problems-title">练习</h2>
+      <details><summary>1. 300 K、10 bar 的氩，按 B₂ 修正后体积比理想气体小多少？</summary>
+        <p><math><semantics><mrow><msub><mi>B</mi><mn>2</mn></msub><mo>≈</mo><mo form="prefix" stretchy="false">−</mo><mn>15.5</mn><mtext> </mtext><mrow><mrow><mi mathvariant="normal">c</mi><mspace></mspace></mrow><msup><mrow><mi mathvariant="normal">m</mi><mspace></mspace></mrow><mn>3</mn></msup><mi>/</mi><mrow><mi mathvariant="normal">m</mi><mspace></mspace></mrow><mrow><mi mathvariant="normal">o</mi><mspace></mspace></mrow><mrow><mi mathvariant="normal">l</mi><mspace></mspace></mrow></mrow></mrow><annotation encoding="application/x-tex">B_2\approx-15.5\ \mathrm{cm^3/mol}</annotation></semantics></math>，<math><semantics><mrow><mi>Z</mi><mo>≈</mo><mn>1</mn><mo>+</mo><msub><mi>B</mi><mn>2</mn></msub><mi>p</mi><mi>/</mi><mi>R</mi><mi>T</mi><mo>=</mo><mn>0.9938</mn></mrow><annotation encoding="application/x-tex">Z\approx1+B_2p/RT=0.9938</annotation></semantics></math>，小约 0.62%。</p></details>
+      <details><summary>2. 求 van der Waals 气体的 Boyle 温度（以 Tc 为单位），并与 Lennard-Jones 氩比较。</summary>
+        <p><math><semantics><mrow><msub><mi>B</mi><mn>2</mn></msub><mo>=</mo><mn>0</mn><mo stretchy="false">⇒</mo><msub><mi>T</mi><mi>B</mi></msub><mo>=</mo><mi>a</mi><mi>/</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>R</mi><mi>b</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mn>27</mn><mn>8</mn></mfrac></mstyle><msub><mi>T</mi><mi>c</mi></msub><mo>=</mo><mn>3.375</mn><mspace width="0.1667em"></mspace><msub><mi>T</mi><mi>c</mi></msub></mrow><annotation encoding="application/x-tex">B_2=0\Rightarrow T_B=a/(Rb)=\tfrac{27}{8}T_c=3.375\,T_c</annotation></semantics></math>，对氩约 509 K。LJ 模型给出 <math><semantics><mrow><mn>3.418</mn><mspace width="0.1667em"></mspace><mi>ε</mi><mi>/</mi><mi>k</mi><mo>=</mo><mn>410</mn><mtext> </mtext><mrow><mi mathvariant="normal">K</mi><mspace></mspace></mrow></mrow><annotation encoding="application/x-tex">3.418\,\varepsilon/k=410\ \mathrm K</annotation></semantics></math>，参考数据在约 410 K 过零。van der Waals 又偏高了。</p></details>
+      <details><summary>3. 为什么 B₂ 在极高温时会缓慢下降？</summary>
+        <p>真实分子不是无限硬。<math><semantics><mrow><mi>k</mi><mi>T</mi></mrow><annotation encoding="application/x-tex">kT</annotation></semantics></math> 足够大时分子能互相挤入更近的距离，有效直径变小。LJ 模型的 <math><semantics><msubsup><mi>B</mi><mn>2</mn><mo form="prefix" stretchy="false" class="tml-med-pad">∗</mo></msubsup><annotation encoding="application/x-tex">B_2^*</annotation></semantics></math> 在 <math><semantics><mrow><msup><mi>T</mi><mo form="prefix" stretchy="false" class="tml-med-pad">∗</mo></msup><mo>≈</mo><mn>25</mn></mrow><annotation encoding="application/x-tex">T^*\approx25</annotation></semantics></math> 处达到极大。硬球没有这一现象。</p></details>
+      <details><summary>4. 在 (p, T) 固定时，环路中段的状态为什么从不出现？</summary>
+        <p>那里 <math><semantics><mrow><msub><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>∂</mi><mi>p</mi><mi>/</mi><mi>∂</mi><mi>v</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mi>T</mi></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">(\partial p/\partial v)_T&gt;0</annotation></semantics></math>，等温压缩率为负，体积涨落会自发增长。系统立即分解为两相（旋节分解），宏观上只能看到水平的共存线。</p></details>
+    </section>
+
+    <section class="prose" aria-labelledby="sources-title">
+      <h2 id="sources-title">数据与来源</h2>
+      <ul>
+        <li>氩参考状态方程：Tegeler、Span 与 Wagner（1999）。B₂ 与饱和密度用 CoolProp 8.1.0 计算。<a href="https://doi.org/10.1063/1.556037">Journal of Physical and Chemical Reference Data</a> · <a href="https://doi.org/10.1021/ie4033999">CoolProp</a></li>
+        <li>氩的 Lennard-Jones 参数：Rahman（1964），液氩分子动力学。<a href="https://doi.org/10.1103/PhysRev.136.A405">Physical Review</a></li>
+        <li>气液临界点的对应态与临界指数：Guggenheim（1945）。<a href="https://doi.org/10.1063/1.1724033">The Journal of Chemical Physics</a></li>
+      </ul>
+      <p>模型为经典统计，未含量子修正，对氢、氦和很低温度不适用。<a href="README.md">模型说明与复现</a></p>
+    </section>
+    <nav class="next" aria-label="相邻专题"><a href="../binding-and-titration/index.html">← 结合、协同与滴定</a><a href="../ising-model/index.html">二维 Ising 模型 →</a></nav>
+  </main>
+</body>
+</html>

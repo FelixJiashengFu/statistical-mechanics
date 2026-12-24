@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="把巨正则系综用在一个大分子上。Langmuir 吸附、血红蛋白协同效应和酸碱滴定共用同一个结合多项式，缓冲容量就是质子数涨落。">
+  <title>结合、协同与滴定 · 统计力学专题库</title>
+  <link rel="icon" type="image/png" href="../../assets/favicon.png">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/lab.css">
+  <script src="../../assets/numerics.js" defer></script>
+  <script src="../../assets/lab-kit.js" defer></script>
+  <script src="model.js" defer></script>
+  <script src="lab.js" defer></script>
+</head>
+<body>
+  <a href="#main" class="skip">跳到主要内容</a>
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="../../index.html">← 统计力学专题库</a>
+      <nav aria-label="本页导航"><a href="#lab">配体结合</a><a href="#titration">酸碱滴定</a><a href="#theory">推导</a><a href="#problems">练习</a></nav>
+    </div>
+  </header>
+  <main class="wrap article" id="main">
+    <h1>结合、协同与滴定</h1>
+    <p>巨正则系综听上去像天体物理，其实每个化学实验室都在用它。催化剂表面吸附气体、血红蛋白结合氧、磷酸缓冲液抵抗 pH 变化，背后是同一个配分函数。同一系综在重力场里的应用见<a href="../gravity-ideal-gas/index.html">气柱专题</a>。</p>
+
+    <section id="lab" aria-labelledby="lab-title">
+      <h2 id="lab-title">一个分子，n 个位点</h2>
+      <p class="section-intro">分子与配体库交换配体。横轴总以半饱和活度 x₅₀ 为单位，便于只比较曲线形状。</p>
+      <noscript><p>实验需要 JavaScript。下方的推导、数值表和练习可以直接阅读。</p></noscript>
+      <div class="lab split" data-lab hidden>
+        <div class="lab-panel">
+          <form id="controls" aria-label="结合模型参数">
+            <div class="fields stack">
+              <label>模型<select name="model"><option value="mwc">MWC 两态变构</option><option value="ring">环上近邻耦合</option><option value="independent">独立位点</option></select></label>
+              <label>位点数 n<output></output><input type="range" name="sites" min="1" max="8" step="1" value="4"></label>
+              <label>近邻作用能 J（负为吸引）<output></output><input type="range" name="coupling" min="-4" max="4" step="0.1" value="-2"></label>
+              <label>变构常数 L = [T₀]/[R₀]<output></output><input type="range" name="logL" min="0" max="7" step="1" value="4"></label>
+              <label>亲和力比 c = K<sub>R</sub>/K<sub>T</sub><output></output><input type="range" name="c" min="0.002" max="1" step="0.002" value="0.01"></label>
+            </div>
+          </form>
+          <dl class="metrics">
+            <div><dt>半饱和处 Hill 斜率</dt><dd id="hill">—</dd></div>
+            <div><dt>全程最大 Hill 斜率</dt><dd id="hill-max">—</dd></div>
+            <div><dt>半饱和处 Var(N)</dt><dd id="variance">—</dd></div>
+            <div><dt>独立位点的 Var(N) = n/4</dt><dd id="variance-free">—</dd></div>
+            <div><dt>释氧：100 → 40 mmHg</dt><dd id="rest">—</dd></div>
+            <div><dt>释氧：100 → 20 mmHg</dt><dd id="exercise">—</dd></div>
+          </dl>
+          <p class="hint">释氧量按 x₅₀ = 27 mmHg 换算，对应肺部到静息组织、肺部到运动肌肉。</p>
+        </div>
+        <div class="lab" style="margin-top:0">
+          <figure class="lab-panel chart" id="curve-chart"><figcaption>协同结合让曲线变成 S 形，半饱和附近更陡。</figcaption></figure>
+          <figure class="lab-panel chart" id="species-chart"><figcaption>协同越强，分子越倾向于「全空」或「全满」，中间态被挤掉。</figcaption></figure>
+        </div>
+      </div>
+      <div class="prose">
+        <h3>三个动手实验</h3>
+        <ol>
+          <li><strong>确认基线。</strong>选独立位点。无论 n 取多少，曲线与 Langmuir 重合，Hill 斜率恒为 1。位点多不等于协同。</li>
+          <li><strong>协同到底有什么用？</strong>比较独立位点与默认 MWC 参数。两者 x₅₀ 相同，静息释氧相差无几（19.0% 与 20.1%），但在 20 mmHg 的运动肌肉处差距拉开（36.1% 与 67.1%）。S 形曲线把载氧能力留给了真正缺氧的地方。</li>
+          <li><strong>找最大协同。</strong>固定 c = 0.01，把 L 从 1 调到 10⁷。Hill 斜率在 L = 10⁴ 附近达到最大值 3.01，此时 Lc² = 1，两种构象在半饱和处恰好平分秋色。L 太大或太小，体系都只剩一种构象，协同随之消失。</li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="titration" aria-labelledby="titration-title">
+      <h2 id="titration-title">滴定曲线是一条结合曲线</h2>
+      <p class="section-intro">把配体换成 H⁺，活度换成 10<sup>−pH</sup>。25 °C，离子强度外推到零，忽略稀释。</p>
+      <div class="lab split" data-lab hidden>
+        <div class="lab-panel">
+          <form id="acid-controls" aria-label="酸碱参数">
+            <div class="fields stack">
+              <label>酸<select name="acid"><option value="phosphoric">磷酸</option><option value="acetic">乙酸</option><option value="citric">柠檬酸</option><option value="carbonic">碳酸</option><option value="glycine">甘氨酸（盐酸盐）</option></select></label>
+              <label>总浓度 C（对数刻度）<output></output><input type="range" name="logC" min="-3" max="0" step="0.1" value="-1"></label>
+              <label>pH<output></output><input type="range" name="pH" min="0" max="14" step="0.05" value="7.4"></label>
+            </div>
+          </form>
+          <dl class="metrics">
+            <div><dt>平均结合质子数 ⟨n⟩</dt><dd id="mean-protons">—</dd></div>
+            <div><dt>平均电荷</dt><dd id="charge">—</dd></div>
+            <div><dt>质子数方差 Var(n)</dt><dd id="proton-variance">—</dd></div>
+            <div><dt>缓冲容量 β</dt><dd id="beta">—</dd></div>
+          </dl>
+        </div>
+        <figure class="lab-panel chart" id="titration-chart"><figcaption>平台处缓冲能力强，跳跃处弱。</figcaption></figure>
+        <figure class="lab-panel chart" id="capacity-chart"><figcaption>蓝色虚线只算质子数涨落，橙线再加上水自身的贡献。</figcaption></figure>
+        <figure class="lab-panel chart" id="forms-chart"><figcaption>各质子化形态的占比，就是巨正则分布 P(n)。</figcaption></figure>
+      </div>
+      <p class="prose">磷酸在 pH 7.4 时 ⟨n⟩ = 1.386，方差 0.237，0.1 mol/L 溶液的缓冲容量约 0.0546 mol/L。方差在 pH = pK<sub>a</sub> 时达到单步电离的上限 1/4，这就是「缓冲液应选 pK<sub>a</sub> 接近目标 pH」的统计力学版本：<strong>最犹豫的分子，最能缓冲。</strong></p>
+    </section>
+
+    <section id="theory" class="prose" aria-labelledby="theory-title">
+      <h2 id="theory-title">推导</h2>
+      <h3>结合多项式就是巨配分函数</h3>
+      <p>一个大分子与配体库平衡，配体化学势 <math><semantics><mrow><mi>μ</mi><mo>=</mo><msup><mi>μ</mi><mo form="prefix" stretchy="false">∘</mo></msup><mo>+</mo><mi>k</mi><mi>T</mi><mrow><mspace width="0.1667em"></mspace><mi>ln</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">\mu=\mu^\circ+kT\ln x</annotation></semantics></math>。结合 <math><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> 个配体的态按 <math><semantics><msup><mi>e</mi><mrow class="tml-sml-pad"><mi>β</mi><mi>μ</mi><mi>j</mi></mrow></msup><annotation encoding="application/x-tex">e^{\beta\mu j}</annotation></semantics></math> 加权，把与 <math><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> 无关的部分收进系数：</p>
+      <div class="eq"><math display="block" class="tml-display" style="display:block math;"><semantics><mrow><mrow><mi mathvariant="normal">Ξ</mi><mspace></mspace></mrow><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>x</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mrow><munderover><mo movablelimits="false">∑</mo><mrow><mi>j</mi><mo>=</mo><mn>0</mn></mrow><mi>n</mi></munderover></mrow><msub><mi>β</mi><mi>j</mi></msub><msup><mi>x</mi><mi class="tml-sml-pad">j</mi></msup><mo separator="true">,</mo><mspace width="2em"></mspace><msub><mi>P</mi><mi>j</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>β</mi><mi>j</mi></msub><msup><mi>x</mi><mi class="tml-sml-pad">j</mi></msup></mrow><mrow><mi mathvariant="normal">Ξ</mi><mspace></mspace></mrow></mfrac><mo separator="true">,</mo><mspace width="2em"></mspace><msub><mi>β</mi><mn>0</mn></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\Xi(x)=\sum_{j=0}^{n}\beta_jx^j,\qquad P_j=\frac{\beta_jx^j}{\Xi},\qquad \beta_0=1</annotation></semantics></math></div>
+      <p><math><semantics><msub><mi>β</mi><mi>j</mi></msub><annotation encoding="application/x-tex">\beta_j</annotation></semantics></math> 恰好是化学家熟悉的累积稳定常数。平均结合数与涨落来自对 <math><semantics><mrow><mrow><mi>ln</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">\ln x</annotation></semantics></math> 的导数：</p>
+      <div class="eq"><math display="block" class="tml-display" style="display:block math;"><semantics><mrow><mrow><mo fence="true" form="prefix" stretchy="false">⟨</mo><mi>N</mi><mo fence="true" form="postfix" stretchy="false">⟩</mo></mrow><mo>=</mo><mfrac><mrow><mi>∂</mi><mrow><mspace width="0.1667em"></mspace><mi>ln</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mrow><mi mathvariant="normal">Ξ</mi><mspace></mspace></mrow></mrow><mrow><mi>∂</mi><mrow><mspace width="0.1667em"></mspace><mi>ln</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>x</mi></mrow></mfrac><mo separator="true">,</mo><mspace width="2em"></mspace><mpadded lspace="0"><mi>Var</mi></mpadded><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>N</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mfrac><mrow><mi>∂</mi><mrow><mo fence="true" form="prefix" stretchy="false">⟨</mo><mi>N</mi><mo fence="true" form="postfix" stretchy="false">⟩</mo></mrow></mrow><mrow><mi>∂</mi><mrow><mspace width="0.1667em"></mspace><mi>ln</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>x</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">\langle N\rangle=\frac{\partial\ln\Xi}{\partial\ln x},\qquad \mathrm{Var}(N)=\frac{\partial\langle N\rangle}{\partial\ln x}</annotation></semantics></math></div>
+      <h3>Langmuir 等温式</h3>
+      <p><math><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 个独立位点：<math><semantics><mrow><mrow><mi mathvariant="normal">Ξ</mi><mspace></mspace></mrow><mo>=</mo><msup><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>1</mn><mo>+</mo><mi>K</mi><mi>x</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">\Xi=(1+Kx)^n</annotation></semantics></math>，得到</p>
+      <div class="eq"><math display="block" class="tml-display" style="display:block math;"><semantics><mrow><mi>θ</mi><mo>=</mo><mfrac><mrow><mo fence="true" form="prefix" stretchy="false">⟨</mo><mi>N</mi><mo fence="true" form="postfix" stretchy="false">⟩</mo></mrow><mi>n</mi></mfrac><mo>=</mo><mfrac><mrow><mi>K</mi><mi>x</mi></mrow><mrow><mn>1</mn><mo>+</mo><mi>K</mi><mi>x</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">\theta=\frac{\langle N\rangle}{n}=\frac{Kx}{1+Kx}</annotation></semantics></math></div>
+      <p>气体吸附时 <math><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> 为压强。常数 <math><semantics><mrow><mi>K</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>T</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mstyle displaystyle="true" scriptlevel="0"><mfrac><mrow><msub><mi>q</mi><mpadded lspace="0"><mi>ads</mi></mpadded></msub><msup><mrow><mi mathvariant="normal">Λ</mi><mspace></mspace></mrow><mn>3</mn></msup></mrow><mrow><mi>k</mi><mi>T</mi><mspace width="0.1667em"></mspace><msub><mi>q</mi><mpadded lspace="0"><mi>int</mi></mpadded></msub></mrow></mfrac></mstyle><msup><mi>e</mi><mrow class="tml-sml-pad"><mi>ε</mi><mi>/</mi><mi>k</mi><mi>T</mi></mrow></msup></mrow><annotation encoding="application/x-tex">K(T)=\dfrac{q_\mathrm{ads}\Lambda^3}{kT\,q_\mathrm{int}}e^{\varepsilon/kT}</annotation></semantics></math> 由吸附能 <math><semantics><mi>ε</mi><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math> 与丢掉的平动自由度共同决定，形式与<a href="../chemical-equilibrium/index.html">平衡常数</a>如出一辙。</p>
+      <h3>Hill 斜率是涨落的比值</h3>
+      <p>对 <math><semantics><mrow><mrow><mi>ln</mi><mo>⁡</mo></mrow><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>θ</mi><mi>/</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>θ</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo fence="true" form="postfix" stretchy="false">]</mo></mrow></mrow><annotation encoding="application/x-tex">\ln[\theta/(1-\theta)]</annotation></semantics></math> 求导，利用上面的涨落关系：</p>
+      <div class="eq"><math display="block" class="tml-display" style="display:block math;"><semantics><mrow><msub><mi>n</mi><mrow><mi mathvariant="normal">H</mi><mspace></mspace></mrow></msub><mo>=</mo><mfrac><mrow><mi>∂</mi><mrow><mspace width="0.1667em"></mspace><mi>ln</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mfrac><mi>θ</mi><mrow><mn>1</mn><mo>−</mo><mi>θ</mi></mrow></mfrac></mrow><mrow><mi>∂</mi><mrow><mspace width="0.1667em"></mspace><mi>ln</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>x</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><mpadded lspace="0"><mi>Var</mi></mpadded><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>N</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow><mrow><mi>n</mi><mspace width="0.1667em"></mspace><mi>θ</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>θ</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></mfrac></mrow><annotation encoding="application/x-tex">n_\mathrm{H}=\frac{\partial\ln\frac{\theta}{1-\theta}}{\partial\ln x}=\frac{\mathrm{Var}(N)}{n\,\theta(1-\theta)}</annotation></semantics></math></div>
+      <p>分母是独立位点的方差。<math><semantics><mrow><msub><mi>n</mi><mrow><mi mathvariant="normal">H</mi><mspace></mspace></mrow></msub><mo>&gt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n_\mathrm{H}&gt;1</annotation></semantics></math> 意味着各位点一起涨落，这正是协同的定义。它的上限是 <math><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>，对应只剩全空与全满两种状态。所以血红蛋白测得的约 2.7 不必、也不会是位点数 4。</p>
+      <h3>MWC 模型</h3>
+      <p>蛋白在两种构象 R、T 间平衡，每种构象内部位点独立。以 <math><semantics><mrow><mi>α</mi><mo>=</mo><mi>x</mi><mi>/</mi><msub><mi>K</mi><mrow><mi mathvariant="normal">R</mi><mspace></mspace></mrow></msub></mrow><annotation encoding="application/x-tex">\alpha=x/K_\mathrm{R}</annotation></semantics></math> 表示：</p>
+      <div class="eq"><math display="block" class="tml-display" style="display:block math;"><semantics><mrow><mrow><mi mathvariant="normal">Ξ</mi><mspace></mspace></mrow><mo>=</mo><mfrac><mrow><msup><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>1</mn><mo>+</mo><mi>α</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mi>n</mi></msup><mo>+</mo><mi>L</mi><msup><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>1</mn><mo>+</mo><mi>c</mi><mi>α</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mi>n</mi></msup></mrow><mrow><mn>1</mn><mo>+</mo><mi>L</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">\Xi=\frac{(1+\alpha)^n+L(1+c\alpha)^n}{1+L}</annotation></semantics></math></div>
+      <p>没有任何位点之间直接「通话」，协同完全来自构象的集体切换。</p>
+      <h3>缓冲容量</h3>
+      <p>加碱中和的质子数随 pH 的变化率为 <math><semantics><mrow><mo form="prefix" stretchy="false">−</mo><mi>C</mi><mspace width="0.1667em"></mspace><mi>∂</mi><mrow><mo fence="true" form="prefix" stretchy="false">⟨</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">⟩</mo></mrow><mi>/</mi><mi>∂</mi><mpadded lspace="0"><mi>pH</mi></mpadded><mo>=</mo><mrow><mi>ln</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mn>10</mn><mspace width="0.2778em"></mspace><mi>C</mi><mspace width="0.1667em"></mspace><mpadded lspace="0"><mi>Var</mi></mpadded><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow><annotation encoding="application/x-tex">-C\,\partial\langle n\rangle/\partial\mathrm{pH}=\ln10\;C\,\mathrm{Var}(n)</annotation></semantics></math>，再加上水的 H⁺ 与 OH⁻：</p>
+      <div class="eq"><math display="block" class="tml-display" style="display:block math;"><semantics><mrow><mi>β</mi><mo>=</mo><mrow><mi>ln</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mn>10</mn><mrow><mo fence="true" form="prefix" stretchy="true">(</mo><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><msup><mrow><mi mathvariant="normal">H</mi><mspace></mspace></mrow><mo form="prefix" stretchy="false" class="tml-sml-pad">+</mo></msup><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mo>+</mo><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mrow><mrow><mi mathvariant="normal">O</mi><mspace></mspace></mrow><msup><mrow><mi mathvariant="normal">H</mi><mspace></mspace></mrow><mo class="tml-sml-pad">−</mo></msup></mrow><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mo>+</mo><mi>C</mi><mspace width="0.1667em"></mspace><mpadded lspace="0"><mi>Var</mi></mpadded><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo fence="true" form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">\beta=\ln10\left([\mathrm{H^+}]+[\mathrm{OH^-}]+C\,\mathrm{Var}(n)\right)</annotation></semantics></math></div>
+      <p>单质子酸给出 <math><semantics><mrow><mpadded lspace="0"><mi>Var</mi></mpadded><mo>=</mo><mi>θ</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>θ</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mathrm{Var}=\theta(1-\theta)</annotation></semantics></math>，即分析化学课本中的 Van Slyke 公式。滴定管里流淌的是涨落–响应关系。</p>
+    </section>
+
+    <section id="problems" class="prose" aria-labelledby="problems-title">
+      <h2 id="problems-title">练习</h2>
+      <details><summary>1. 某二位点受体的 β₁ = 2 × 10⁶、β₂ = 9 × 10¹²（以 mol/L 为单位的活度）。有协同吗？</summary>
+        <p>独立且等价的位点满足 <math><semantics><mrow><msub><mi>β</mi><mn>2</mn></msub><mo>=</mo><msup><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msub><mi>β</mi><mn>1</mn></msub><mi>/</mi><mn>2</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>=</mo><mn>1</mn><mo>×</mo><msup><mn>10</mn><mn>12</mn></msup></mrow><annotation encoding="application/x-tex">\beta_2=(\beta_1/2)^2=1\times10^{12}</annotation></semantics></math>。实际大 9 倍，正协同，相当于第二个配体多得到 <math><semantics><mrow><mi>k</mi><mi>T</mi><mrow><mspace width="0.1667em"></mspace><mi>ln</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mn>9</mn><mo>≈</mo><mn>2.2</mn><mspace width="0.1667em"></mspace><mi>k</mi><mi>T</mi></mrow><annotation encoding="application/x-tex">kT\ln9\approx2.2\,kT</annotation></semantics></math> 的稳定化能，298 K 时约 5.4 kJ/mol。</p></details>
+      <details><summary>2. 0.10 mol/L 乙酸–乙酸钠缓冲液，pH = 4.756。每升加 0.0010 mol NaOH，pH 变化多少？</summary>
+        <p><math><semantics><mrow><mi>β</mi><mo>≈</mo><mrow><mi>ln</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mn>10</mn><mo>×</mo><mn>0.10</mn><mo>×</mo><mn>0.25</mn><mo>=</mo><mn>0.0576</mn><mtext> </mtext><mrow><mrow><mi mathvariant="normal">m</mi><mspace></mspace></mrow><mrow><mi mathvariant="normal">o</mi><mspace></mspace></mrow><mrow><mi mathvariant="normal">l</mi><mspace></mspace></mrow><mi>/</mi><mrow><mi mathvariant="normal">L</mi><mspace></mspace></mrow></mrow></mrow><annotation encoding="application/x-tex">\beta\approx\ln10\times0.10\times0.25=0.0576\ \mathrm{mol/L}</annotation></semantics></math>，<math><semantics><mrow><mrow><mi mathvariant="normal">Δ</mi><mspace></mspace></mrow><mpadded lspace="0"><mi>pH</mi></mpadded><mo>≈</mo><mn>0.0010</mn><mi>/</mi><mn>0.0576</mn><mo>=</mo><mn>0.017</mn></mrow><annotation encoding="application/x-tex">\Delta\mathrm{pH}\approx0.0010/0.0576=0.017</annotation></semantics></math>。同样的碱加进纯水，pH 从 7 跳到 11。</p></details>
+      <details><summary>3. 甘氨酸在等电点 pH 6.07 的缓冲容量有多大？</summary>
+        <p>Var(n) ≈ 3.9 × 10⁻⁴，C = 0.1 mol/L 时 β ≈ 9 × 10⁻⁵ mol/L，几乎没有缓冲能力。此时 99.96% 的分子处于两性离子态，分布太窄，无从涨落。</p></details>
+      <details><summary>4. 证明 0 ≤ n<sub>H</sub> ≤ n（在半饱和处）。</summary>
+        <p><math><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> 取值于 <math><semantics><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mn>0</mn><mo separator="true">,</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[0,n]</annotation></semantics></math>，均值为 <math><semantics><mrow><mi>n</mi><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">n/2</annotation></semantics></math>，方差最大为 <math><semantics><mrow><msup><mi>n</mi><mn>2</mn></msup><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">n^2/4</annotation></semantics></math>（只取两端）。除以 <math><semantics><mrow><mi>n</mi><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">n/4</annotation></semantics></math> 得 <math><semantics><mrow><msub><mi>n</mi><mrow><mi mathvariant="normal">H</mi><mspace></mspace></mrow></msub><mo>≤</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">n_\mathrm{H}\le n</annotation></semantics></math>。方差非负给出下限。</p></details>
+    </section>
+
+    <section class="prose" aria-labelledby="sources-title">
+      <h2 id="sources-title">数据与来源</h2>
+      <p>MWC 参数为教学取值，不是对某一组血红蛋白数据的拟合。人血红蛋白在标准生理条件下的 p₅₀ 约为 27 mmHg。</p>
+      <ul>
+        <li>pK<sub>a</sub>（298.15 K，零离子强度）：Goldberg、Kishore 与 Lennen（2002）。<a href="https://doi.org/10.1063/1.1416902">Journal of Physical and Chemical Reference Data</a></li>
+        <li>Monod、Wyman 与 Changeux（1965），变构转变模型。<a href="https://doi.org/10.1016/S0022-2836(65)80285-6">Journal of Molecular Biology</a></li>
+        <li>Langmuir（1918），平面上的气体吸附。<a href="https://doi.org/10.1021/ja02242a004">Journal of the American Chemical Society</a></li>
+      </ul>
+      <p><a href="README.md">模型说明与复现</a></p>
+    </section>
+    <nav class="next" aria-label="相邻专题"><a href="../chemical-equilibrium/index.html">← 从光谱到平衡常数</a><a href="../real-gases/index.html">实际气体与气液共存 →</a></nav>
+  </main>
+</body>
+</html>

@@ -149,6 +149,16 @@ def main():
     if home not in pages:
         report(home, "missing site entry point")
 
+    # Every topic keeps the documented layout and stays reachable from both indexes.
+    catalogues = [path for path in (home, ROOT / "README.md") if path.is_file()]
+    for topic in sorted(path for path in (ROOT / "topics").iterdir() if path.is_dir()):
+        for name in ("index.html", "README.md"):
+            if not (topic / name).is_file():
+                report(topic, f"missing {name}")
+        for catalogue in catalogues:
+            if f"topics/{topic.name}/" not in catalogue.read_text(encoding="utf-8"):
+                report(catalogue, f"topic {topic.name!r} is not listed")
+
     def check_links(source, links):
         for line, address in links:
             try:

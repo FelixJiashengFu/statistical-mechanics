@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="反复拉紧一个布朗粒子的势阱，从剧烈非平衡过程的功分布中精确恢复平衡自由能差，并检验 Crooks 涨落定理。">
+  <title>非平衡功与 Jarzynski 等式 · 统计力学专题库</title>
+  <link rel="icon" type="image/png" href="../../assets/favicon.png">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/lab.css">
+  <script src="../../assets/numerics.js" defer></script>
+  <script src="../../assets/lab-kit.js" defer></script>
+  <script src="model.js" defer></script>
+  <script src="lab.js" defer></script>
+</head>
+<body>
+  <a href="#main" class="skip">跳到主要内容</a>
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="../../index.html">← 统计力学专题库</a>
+      <nav aria-label="本页导航"><a href="#lab">实验</a><a href="#theory">推导</a><a href="#beads">真实微球</a><a href="#problems">练习</a></nav>
+    </div>
+  </header>
+  <main class="wrap article" id="main">
+    <h1>非平衡功与 Jarzynski 等式</h1>
+    <p>第二定律说，把系统从 A 推到 B 所做的平均功不小于自由能差。它是不等式，似乎说明匆忙的实验注定浪费信息。1997 年 Jarzynski 指出：不等式里藏着一个等式，只要你肯记录每一次的功。</p>
+
+    <section id="lab" aria-labelledby="lab-title">
+      <h2 id="lab-title">拉紧一个势阱</h2>
+      <p class="section-intro">过阻尼布朗粒子待在简谐势阱里，刚度在有限时间内从 k₀ 线性升到 k₁。重复许多次，每次记录外界做的功。能量以 kT 计。</p>
+      <noscript><p>实验需要 JavaScript。下方的推导、数值表和练习可以直接阅读。</p></noscript>
+      <div class="lab split" data-lab hidden>
+        <div class="lab-panel">
+          <form id="controls" aria-label="拉紧过程参数"><div class="fields stack">
+            <label>刚度比 k₁/k₀<output></output><input type="range" name="ratio" min="1.5" max="16" step="0.5" value="4"></label>
+            <label>过程时长（对数刻度）<output></output><input type="range" name="logDuration" min="-2" max="2" step="0.1" value="0"></label>
+            <label>重复次数<output></output><input type="range" name="count" min="500" max="20000" step="500" value="5000"></label>
+            <label>随机种子<input type="number" name="seed" min="0" max="4294967290" step="1" value="2026" required></label>
+          </div></form>
+          <dl class="metrics">
+            <div><dt>精确 ΔF = ½ ln(k₁/k₀)</dt><dd id="delta-f">—</dd></div>
+            <div><dt>Jarzynski 估计</dt><dd id="jarzynski">—</dd></div>
+            <div><dt>平均功（模拟）</dt><dd id="mean-work">—</dd></div>
+            <div><dt>平均功（解析递推）</dt><dd id="exact-work">—</dd></div>
+            <div><dt>平均耗散功</dt><dd id="dissipated">—</dd></div>
+            <div><dt>W &lt; ΔF 的次数占比</dt><dd id="violations">—</dd></div>
+          </dl>
+        </div>
+        <figure class="lab-panel chart" id="work-chart"><figcaption>正向功分布（柱）与反向过程的 −W 分布（线）在 W = ΔF 处相交，这是 Crooks 定理。</figcaption></figure>
+        <figure class="lab-panel chart" id="estimate-chart"><figcaption>指数平均收敛到 ΔF，普通平均收敛到更大的 ⟨W⟩。</figcaption></figure>
+        <figure class="lab-panel chart" id="path-chart"><figcaption>四条轨迹。虚线为当前刚度下的平衡宽度，过程太快时粒子来不及收拢。</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="prose" aria-labelledby="try-title">
+      <h2 id="try-title">三个动手实验</h2>
+      <ol>
+        <li><strong>快与慢。</strong>刚度比 4，ΔF = 0.6931 kT。把时长从 0.01 调到 100，平均耗散功从约 0.79 降到约 0.006 kT，而 Jarzynski 估计始终围绕 0.693。答案相同，浪费不同。</li>
+        <li><strong>数一数「违规」。</strong>无论快慢，约有一半的轨迹功小于 ΔF，时长 1 时约 54%。单次轨迹可以比可逆过程更省力，第二定律约束的是平均值。</li>
+        <li><strong>观察谁在主导。</strong>看收敛图的前几十个样本，Jarzynski 估计常有台阶状跳动。指数平均由少数低功轨迹决定，耗散越大，需要的样本数大致按 e<sup>W<sub>diss</sub>/kT</sup> 增长。</li>
+      </ol>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="不同时长下的功与自由能估计">
+        <table>
+          <thead><tr><th scope="col">时长 / (γ/k₀)</th><th scope="col">⟨W⟩ 解析</th><th scope="col">耗散功</th><th scope="col">Jarzynski 估计（2 万次）</th><th scope="col">W &lt; ΔF</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">0.01</th><td>1.4852</td><td>0.7921</td><td>0.6952 ± 0.0050</td><td>50.0%</td></tr>
+            <tr><th scope="row">0.1</th><td>1.3689</td><td>0.6757</td><td>0.6954 ± 0.0047</td><td>51.4%</td></tr>
+            <tr><th scope="row">1</th><td>0.9361</td><td>0.2430</td><td>0.6943 ± 0.0035</td><td>53.9%</td></tr>
+            <tr><th scope="row">10</th><td>0.7264</td><td>0.0333</td><td>0.6944 ± 0.0017</td><td>53.6%</td></tr>
+            <tr><th scope="row">100</th><td>0.6994</td><td>0.0063</td><td>0.6927 ± 0.0008</td><td>50.9%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>刚度比 4，种子 2026，100 步。精确 ΔF = 0.6931 kT。</p>
+    </section>
+
+    <section id="theory" class="prose" aria-labelledby="theory-title">
+      <h2 id="theory-title">推导</h2>
+      <h3>等式</h3>
+      <div class="eq"><math display="block" class="tml-display" style="display:block math;"><semantics><mrow><mrow><mo fence="true" form="prefix" stretchy="true">⟨</mo><msup><mi>e</mi><mrow class="tml-sml-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mi>W</mi><mi>/</mi><mi>k</mi><mi>T</mi></mrow></msup><mo fence="true" form="postfix" stretchy="true">⟩</mo></mrow><mo>=</mo><msup><mi>e</mi><mrow class="tml-sml-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mrow><mi mathvariant="normal">Δ</mi><mspace></mspace></mrow><mi>F</mi><mi>/</mi><mi>k</mi><mi>T</mi></mrow></msup></mrow><annotation encoding="application/x-tex">\left\langle e^{-W/kT}\right\rangle=e^{-\Delta F/kT}</annotation></semantics></math></div>
+      <p>平均对大量重复实验进行，初态从温度 <math><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math> 的平衡分布抽取，过程可以任意快。末态不必处于平衡。</p>
+      <h3>离散协议的两行证明</h3>
+      <p>把过程拆成交替的两种步骤。<strong>第一种</strong>在位置 <math><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> 不变时把势能从 <math><semantics><msub><mi>E</mi><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow></msub><annotation encoding="application/x-tex">E_{i-1}</annotation></semantics></math> 换成 <math><semantics><msub><mi>E</mi><mi>i</mi></msub><annotation encoding="application/x-tex">E_i</annotation></semantics></math>，做功 <math><semantics><mrow><msub><mi>E</mi><mi>i</mi></msub><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>x</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>−</mo><msub><mi>E</mi><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow></msub><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>x</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow><annotation encoding="application/x-tex">E_i(x)-E_{i-1}(x)</annotation></semantics></math>。<strong>第二种</strong>让粒子在固定的 <math><semantics><msub><mi>E</mi><mi>i</mi></msub><annotation encoding="application/x-tex">E_i</annotation></semantics></math> 下与热库接触，这一步保持 Boltzmann 分布 <math><semantics><mrow><msup><mi>e</mi><mrow class="tml-sml-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><msub><mi>E</mi><mi>i</mi></msub><mi>/</mi><mi>k</mi><mi>T</mi></mrow></msup><mi>/</mi><msub><mi>Z</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">e^{-E_i/kT}/Z_i</annotation></semantics></math> 不变。沿路径乘上 <math><semantics><msup><mi>e</mi><mrow class="tml-sml-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mi>W</mi><mi>/</mi><mi>k</mi><mi>T</mi></mrow></msup><annotation encoding="application/x-tex">e^{-W/kT}</annotation></semantics></math>，第一种步骤恰好把未归一化权重 <math><semantics><msup><mi>e</mi><mrow class="tml-sml-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><msub><mi>E</mi><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow></msub><mi>/</mi><mi>k</mi><mi>T</mi></mrow></msup><annotation encoding="application/x-tex">e^{-E_{i-1}/kT}</annotation></semantics></math> 变成 <math><semantics><msup><mi>e</mi><mrow class="tml-sml-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><msub><mi>E</mi><mi>i</mi></msub><mi>/</mi><mi>k</mi><mi>T</mi></mrow></msup><annotation encoding="application/x-tex">e^{-E_i/kT}</annotation></semantics></math>，第二种步骤保持它不变。走完全程：</p>
+      <div class="eq"><math display="block" class="tml-display" style="display:block math;"><semantics><mrow><mrow><mo fence="true" form="prefix" stretchy="true">⟨</mo><msup><mi>e</mi><mrow class="tml-sml-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mi>W</mi><mi>/</mi><mi>k</mi><mi>T</mi></mrow></msup><mo fence="true" form="postfix" stretchy="true">⟩</mo></mrow><mo>=</mo><mfrac><mn>1</mn><msub><mi>Z</mi><mn>0</mn></msub></mfrac><mo movablelimits="false">∫</mo><msup><mi>e</mi><mrow class="tml-sml-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><msub><mi>E</mi><mi>n</mi></msub><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>x</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mi>/</mi><mi>k</mi><mi>T</mi></mrow></msup><mspace width="0.1667em"></mspace><mrow><mi mathvariant="normal">d</mi><mspace></mspace></mrow><mi>x</mi><mo>=</mo><mfrac><msub><mi>Z</mi><mi>n</mi></msub><msub><mi>Z</mi><mn>0</mn></msub></mfrac><mo>=</mo><msup><mi>e</mi><mrow class="tml-sml-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mrow><mi mathvariant="normal">Δ</mi><mspace></mspace></mrow><mi>F</mi><mi>/</mi><mi>k</mi><mi>T</mi></mrow></msup></mrow><annotation encoding="application/x-tex">\left\langle e^{-W/kT}\right\rangle=\frac{1}{Z_0}\int e^{-E_n(x)/kT}\,\mathrm dx=\frac{Z_n}{Z_0}=e^{-\Delta F/kT}</annotation></semantics></math></div>
+      <p>证明里没有出现「慢」字。页面的模拟采用同样的拆分，弛豫步用 Ornstein–Uhlenbeck 过程的精确传播子，因此等式对任意步数都严格成立，剩下的只有抽样误差。</p>
+      <h3>第二定律是推论</h3>
+      <p>指数函数是凸的，Jensen 不等式给出 <math><semantics><mrow><msup><mi>e</mi><mrow class="tml-sml-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mrow><mo fence="true" form="prefix" stretchy="false">⟨</mo><mi>W</mi><mo fence="true" form="postfix" stretchy="false">⟩</mo></mrow><mi>/</mi><mi>k</mi><mi>T</mi></mrow></msup><mo>≤</mo><mrow><mo fence="true" form="prefix" stretchy="false">⟨</mo><msup><mi>e</mi><mrow class="tml-sml-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mi>W</mi><mi>/</mi><mi>k</mi><mi>T</mi></mrow></msup><mo fence="true" form="postfix" stretchy="false">⟩</mo></mrow></mrow><annotation encoding="application/x-tex">e^{-\langle W\rangle/kT}\le\langle e^{-W/kT}\rangle</annotation></semantics></math>，于是 <math><semantics><mrow><mrow><mo fence="true" form="prefix" stretchy="false">⟨</mo><mi>W</mi><mo fence="true" form="postfix" stretchy="false">⟩</mo></mrow><mo>≥</mo><mrow><mi mathvariant="normal">Δ</mi><mspace></mspace></mrow><mi>F</mi></mrow><annotation encoding="application/x-tex">\langle W\rangle\ge\Delta F</annotation></semantics></math>。一个等式吐出了一条定律。</p>
+      <h3>Crooks 定理更细</h3>
+      <div class="eq"><math display="block" class="tml-display" style="display:block math;"><semantics><mrow><mfrac><mrow><msub><mi>P</mi><mrow><mi mathvariant="normal">F</mi><mspace></mspace></mrow></msub><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>W</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow><mrow><msub><mi>P</mi><mrow><mi mathvariant="normal">R</mi><mspace></mspace></mrow></msub><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mo form="prefix" stretchy="false">−</mo><mi>W</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></mfrac><mo>=</mo><msup><mi>e</mi><mrow class="tml-sml-pad"><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>W</mi><mo>−</mo><mrow><mi mathvariant="normal">Δ</mi><mspace></mspace></mrow><mi>F</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mi>/</mi><mi>k</mi><mi>T</mi></mrow></msup></mrow><annotation encoding="application/x-tex">\frac{P_\mathrm{F}(W)}{P_\mathrm{R}(-W)}=e^{(W-\Delta F)/kT}</annotation></semantics></math></div>
+      <p>两条分布在 <math><semantics><mrow><mi>W</mi><mo>=</mo><mrow><mi mathvariant="normal">Δ</mi><mspace></mspace></mrow><mi>F</mi></mrow><annotation encoding="application/x-tex">W=\Delta F</annotation></semantics></math> 处相等，实验上只要找交点。对 <math><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math> 积分即回到 Jarzynski 等式。</p>
+      <h3>这个势阱的 ΔF</h3>
+      <p>构型配分函数 <math><semantics><mrow><mi>Z</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>k</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mo movablelimits="false">∫</mo><msup><mi>e</mi><mrow class="tml-sml-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mi>k</mi><msup><mi>x</mi><mn class="tml-sml-pad">2</mn></msup><mi>/</mi><mn>2</mn><mi>k</mi><mi>T</mi></mrow></msup><mrow><mi mathvariant="normal">d</mi><mspace></mspace></mrow><mi>x</mi><mo>=</mo><msqrt><mrow><mn>2</mn><mi>π</mi><mi>k</mi><mi>T</mi><mi>/</mi><mi>k</mi></mrow></msqrt></mrow><annotation encoding="application/x-tex">Z(k)=\int e^{-kx^2/2kT}\mathrm dx=\sqrt{2\pi kT/k}</annotation></semantics></math>，所以 <math><semantics><mrow><mrow><mi mathvariant="normal">Δ</mi><mspace></mspace></mrow><mi>F</mi><mo>=</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mi>k</mi><mi>T</mi><mrow><mspace width="0.1667em"></mspace><mi>ln</mi><mo>⁡</mo></mrow><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msub><mi>k</mi><mn>1</mn></msub><mi>/</mi><msub><mi>k</mi><mn>0</mn></msub><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow><annotation encoding="application/x-tex">\Delta F=\tfrac12kT\ln(k_1/k_0)</annotation></semantics></math>。粒子的平均势能始终是 <math><semantics><mrow><mstyle displaystyle="false" scriptlevel="0"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mi>k</mi><mi>T</mi></mrow><annotation encoding="application/x-tex">\tfrac12kT</annotation></semantics></math>，自由能变化全部来自活动空间缩小带来的熵损失。</p>
+    </section>
+
+    <section id="beads" class="prose" aria-labelledby="beads-title">
+      <h2 id="beads-title">这不是玩具模型</h2>
+      <p>光镊夹住水中一粒直径 1 μm 的微球，就是这里的系统。298.15 K、水的黏度取 0.89 mPa·s：</p>
+      <ul>
+        <li>Stokes–Einstein 关系给出 <math><semantics><mrow><mi>D</mi><mo>=</mo><mstyle displaystyle="true" scriptlevel="0"><mfrac><mrow><mi>k</mi><mi>T</mi></mrow><mrow><mn>6</mn><mi>π</mi><mi>η</mi><mi>r</mi></mrow></mfrac></mstyle><mo>≈</mo><mn>4.9</mn><mo>×</mo><msup><mn>10</mn><mrow><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mn>13</mn></mrow></msup><mtext> </mtext><mrow><msup><mrow><mi mathvariant="normal">m</mi><mspace></mspace></mrow><mn>2</mn></msup><mi>/</mi><mrow><mi mathvariant="normal">s</mi><mspace></mspace></mrow></mrow></mrow><annotation encoding="application/x-tex">D=\dfrac{kT}{6\pi\eta r}\approx4.9\times10^{-13}\ \mathrm{m^2/s}</annotation></semantics></math>，自由扩散 1 s 的一维方均根位移约 1.0 μm。</li>
+        <li>势阱刚度 10⁻⁵ N/m 时，位置涨落 <math><semantics><mrow><msqrt><mrow><mi>k</mi><mi>T</mi><mi>/</mi><mi>k</mi></mrow></msqrt><mo>≈</mo><mn>20</mn><mtext> </mtext><mpadded lspace="0"><mi>nm</mi></mpadded></mrow><annotation encoding="application/x-tex">\sqrt{kT/k}\approx20\ \mathrm{nm}</annotation></semantics></math>，弛豫时间 <math><semantics><mrow><mi>γ</mi><mi>/</mi><mi>k</mi><mo>≈</mo><mn>0.84</mn><mtext> </mtext><mpadded lspace="0"><mi>ms</mi></mpadded></mrow><annotation encoding="application/x-tex">\gamma/k\approx0.84\ \mathrm{ms}</annotation></semantics></math>。</li>
+        <li><math><semantics><mrow><mi>k</mi><mi>T</mi><mo>≈</mo><mn>4.1</mn><mtext> </mtext><mrow><mrow><mi mathvariant="normal">p</mi><mspace></mspace></mrow><mrow><mi mathvariant="normal">N</mi><mspace></mspace></mrow><mspace width="0.1667em"></mspace><mrow><mi mathvariant="normal">n</mi><mspace></mspace></mrow><mrow><mi mathvariant="normal">m</mi><mspace></mspace></mrow></mrow></mrow><annotation encoding="application/x-tex">kT\approx4.1\ \mathrm{pN\,nm}</annotation></semantics></math>，正是单分子力谱的天然单位。RNA 发夹被反复拉开与合拢的实验，就是用这类功分布得到折叠自由能的。</li>
+      </ul>
+      <p>1908 年 Perrin 用微粒的热运动测出 Avogadro 常数，让原子论的怀疑者闭上了嘴。一个世纪后，同样的抖动被用来测量单个分子的自由能。</p>
+    </section>
+
+    <section id="problems" class="prose" aria-labelledby="problems-title">
+      <h2 id="problems-title">练习</h2>
+      <details><summary>1. 瞬时拉紧（时长为 0）时，求 ⟨W⟩ 并直接验证 Jarzynski 等式。</summary>
+        <p><math><semantics><mrow><mi>W</mi><mo>=</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msub><mi>k</mi><mn>1</mn></msub><mo>−</mo><msub><mi>k</mi><mn>0</mn></msub><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><msup><mi>x</mi><mn class="tml-sml-pad">2</mn></msup></mrow><annotation encoding="application/x-tex">W=\tfrac12(k_1-k_0)x^2</annotation></semantics></math>，<math><semantics><mrow><mrow><mo fence="true" form="prefix" stretchy="false">⟨</mo><msup><mi>x</mi><mn class="tml-sml-pad">2</mn></msup><mo fence="true" form="postfix" stretchy="false">⟩</mo></mrow><mo>=</mo><mi>k</mi><mi>T</mi><mi>/</mi><msub><mi>k</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">\langle x^2\rangle=kT/k_0</annotation></semantics></math>，所以 <math><semantics><mrow><mrow><mo fence="true" form="prefix" stretchy="false">⟨</mo><mi>W</mi><mo fence="true" form="postfix" stretchy="false">⟩</mo></mrow><mo>=</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mi>k</mi><mi>T</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msub><mi>k</mi><mn>1</mn></msub><mi>/</mi><msub><mi>k</mi><mn>0</mn></msub><mo>−</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow><annotation encoding="application/x-tex">\langle W\rangle=\tfrac12kT(k_1/k_0-1)</annotation></semantics></math>。刚度比 4 时为 1.5 kT。再算</p>
+        <div class="eq"><math display="block" class="tml-display" style="display:block math;"><semantics><mrow><mrow><mo fence="true" form="prefix" stretchy="false">⟨</mo><msup><mi>e</mi><mrow class="tml-sml-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mi>W</mi><mi>/</mi><mi>k</mi><mi>T</mi></mrow></msup><mo fence="true" form="postfix" stretchy="false">⟩</mo></mrow><mo>=</mo><msqrt><mfrac><msub><mi>k</mi><mn>0</mn></msub><mrow><mn>2</mn><mi>π</mi><mi>k</mi><mi>T</mi></mrow></mfrac></msqrt><mo movablelimits="false">∫</mo><msup><mi>e</mi><mrow class="tml-sml-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><msub><mi>k</mi><mn>1</mn></msub><msup><mi>x</mi><mn class="tml-sml-pad">2</mn></msup><mi>/</mi><mn>2</mn><mi>k</mi><mi>T</mi></mrow></msup><mrow><mi mathvariant="normal">d</mi><mspace></mspace></mrow><mi>x</mi><mo>=</mo><msqrt><mrow><msub><mi>k</mi><mn>0</mn></msub><mi>/</mi><msub><mi>k</mi><mn>1</mn></msub></mrow></msqrt><mo>=</mo><msup><mi>e</mi><mrow class="tml-sml-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mrow><mi mathvariant="normal">Δ</mi><mspace></mspace></mrow><mi>F</mi><mi>/</mi><mi>k</mi><mi>T</mi></mrow></msup></mrow><annotation encoding="application/x-tex">\langle e^{-W/kT}\rangle=\sqrt{\frac{k_0}{2\pi kT}}\int e^{-k_1x^2/2kT}\mathrm dx=\sqrt{k_0/k_1}=e^{-\Delta F/kT}</annotation></semantics></math></div></details>
+      <details><summary>2. 若功分布是高斯的，方差为 σ²，耗散功是多少？</summary>
+        <p>高斯累积量展开到二阶精确：<math><semantics><mrow><mrow><mi mathvariant="normal">Δ</mi><mspace></mspace></mrow><mi>F</mi><mo>=</mo><mrow><mo fence="true" form="prefix" stretchy="false">⟨</mo><mi>W</mi><mo fence="true" form="postfix" stretchy="false">⟩</mo></mrow><mo>−</mo><msup><mi>σ</mi><mn>2</mn></msup><mi>/</mi><mn>2</mn><mi>k</mi><mi>T</mi></mrow><annotation encoding="application/x-tex">\Delta F=\langle W\rangle-\sigma^2/2kT</annotation></semantics></math>，耗散功为 <math><semantics><mrow><msup><mi>σ</mi><mn>2</mn></msup><mi>/</mi><mn>2</mn><mi>k</mi><mi>T</mi></mrow><annotation encoding="application/x-tex">\sigma^2/2kT</annotation></semantics></math>。涨落决定耗散，这是近平衡涨落–耗散关系的一种写法。</p></details>
+      <details><summary>3. 反过来从 k₁ 松到 k₀ 并瞬时完成，为什么 Jarzynski 估计收敛很差？</summary>
+        <p>此时 <math><semantics><mrow><mi>W</mi><mo>≤</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">W\le0</annotation></semantics></math>，<math><semantics><mrow><msup><mi>e</mi><mrow class="tml-sml-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mi>W</mi><mi>/</mi><mi>k</mi><mi>T</mi></mrow></msup><mo>=</mo><msup><mi>e</mi><mrow class="tml-sml-pad"><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msub><mi>k</mi><mn>1</mn></msub><mo>−</mo><msub><mi>k</mi><mn>0</mn></msub><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><msup><mi>x</mi><mn class="tml-sml-pad">2</mn></msup><mi>/</mi><mn>2</mn><mi>k</mi><mi>T</mi></mrow></msup></mrow><annotation encoding="application/x-tex">e^{-W/kT}=e^{(k_1-k_0)x^2/2kT}</annotation></semantics></math> 由远处的罕见构型主导。当 <math><semantics><mrow><msub><mi>k</mi><mn>1</mn></msub><mo>&gt;</mo><mn>2</mn><msub><mi>k</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">k_1&gt;2k_0</annotation></semantics></math> 时该量的方差发散，标准误失去意义。实践中合并正、反两个方向的数据（Bennett 接受比）更可靠。</p></details>
+      <details><summary>4. 1 mol 气体的等温压缩，能靠 Jarzynski 等式从快速压缩中得到 ΔF 吗？</summary>
+        <p>原则上可以，实际上不行。宏观耗散功为 <math><semantics><mrow><msup><mn>10</mn><mn>20</mn></msup><mspace width="0.1667em"></mspace><mi>k</mi><mi>T</mi></mrow><annotation encoding="application/x-tex">10^{20}\,kT</annotation></semantics></math> 量级，所需重复次数约为 <math><semantics><msup><mi>e</mi><msup class="tml-sml-pad"><mn>10</mn><mn>20</mn></msup></msup><annotation encoding="application/x-tex">e^{10^{20}}</annotation></semantics></math>。请参考<a href="../microstates-entropy/index.html">微观态一章</a>里那位抄写零的同学的进度。</p></details>
+    </section>
+
+    <section class="prose" aria-labelledby="sources-title">
+      <h2 id="sources-title">来源</h2>
+      <ul>
+        <li>Jarzynski（1997），自由能差的非平衡等式。<a href="https://doi.org/10.1103/PhysRevLett.78.2690">Physical Review Letters</a></li>
+        <li>Crooks（1999），熵产生涨落定理与自由能差的非平衡功关系。<a href="https://doi.org/10.1103/PhysRevE.60.2721">Physical Review E</a></li>
+        <li>Liphardt 等（2002），用 RNA 单分子拉伸实验检验 Jarzynski 等式。<a href="https://doi.org/10.1126/science.1071152">Science</a></li>
+      </ul>
+      <p><a href="README.md">模型说明与复现</a></p>
+    </section>
+    <nav class="next" aria-label="相邻专题"><a href="../quantum-gases/index.html">← 量子气体：玻色与费米</a><a href="../statmech-problems/index.html">综合习题 →</a></nav>
+  </main>
+</body>
+</html>

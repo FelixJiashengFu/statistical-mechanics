@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="用配分函数和离解能预测气相平衡常数，与 NASA 参考值对照。看 I₂ 解离、HI 合成和 H₂/D₂ 同位素交换背后的统计因素。">
+  <title>从光谱到平衡常数 · 统计力学专题库</title>
+  <link rel="icon" type="image/png" href="../../assets/favicon.png">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/lab.css">
+  <script src="../../assets/numerics.js" defer></script>
+  <script src="../../assets/molecules.js" defer></script>
+  <script src="../../assets/molecule-reference.js" defer></script>
+  <script src="../../assets/lab-kit.js" defer></script>
+  <script src="lab.js" defer></script>
+</head>
+<body>
+  <a href="#main" class="skip">跳到主要内容</a>
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="../../index.html">← 统计力学专题库</a>
+      <nav aria-label="本页导航"><a href="#lab">实验</a><a href="#check">数值对照</a><a href="#theory">推导</a><a href="#cases">三个反应</a><a href="#problems">练习</a></nav>
+    </div>
+  </header>
+  <main class="wrap article" id="main">
+    <h1>从光谱到平衡常数</h1>
+    <p>平衡常数通常要在反应器里测。统计力学说不必：给我两边分子的能级，数一数哪边的态更多、门槛有多高，就能把 K 算出来。</p>
+
+    <section id="lab" aria-labelledby="lab-title">
+      <h2 id="lab-title">算一个 K</h2>
+      <p class="section-intro">橙线由光谱常数与离解能计算，没有可调参数。蓝点来自 NASA TM-4513 参考多项式。</p>
+      <noscript><p>实验需要 JavaScript。下方的对照表、推导和练习可以直接阅读。</p></noscript>
+      <div class="lab split" data-lab hidden>
+        <div class="lab-panel">
+          <form id="controls" aria-label="反应与状态">
+            <div class="fields stack">
+              <label>反应<select name="name"><option value="iodine">I₂ ⇌ 2 I</option><option value="hydrogen">H₂ ⇌ 2 H</option><option value="oxygen">O₂ ⇌ 2 O</option><option value="nitrogen">N₂ ⇌ 2 N</option><option value="hydrogenIodide">H₂ + I₂ ⇌ 2 HI</option><option value="exchange">H₂ + D₂ ⇌ 2 HD</option></select></label>
+              <label>温度 T<output></output><input type="range" name="T" min="200" max="8000" step="10" value="1200"></label>
+              <label>总压 p（对数刻度）<output></output><input type="range" name="logp" min="-4" max="2" step="0.1" value="-2"></label>
+            </div>
+          </form>
+          <dl class="metrics">
+            <div><dt>反应</dt><dd id="equation">—</dd></div>
+            <div><dt>K°（1 bar）</dt><dd id="constant">—</dd></div>
+            <div><dt>ΔE₀（基态能差）</dt><dd id="energy">—</dd></div>
+            <div><dt>Δ<sub>r</sub>H°</dt><dd id="enthalpy">—</dd></div>
+            <div><dt>Δ<sub>r</sub>S°</dt><dd id="entropy">—</dd></div>
+            <div><dt>Δ<sub>r</sub>G°</dt><dd id="gibbs">—</dd></div>
+            <div><dt>解离度 α</dt><dd id="alpha">—</dd></div>
+          </dl>
+        </div>
+        <div class="lab" style="margin-top:0">
+          <figure class="lab-panel chart" id="vant-hoff"><figcaption>van ’t Hoff 图。斜率为 −Δ<sub>r</sub>H°/(R ln 10)，近乎直线说明反应焓随温度变化很小。</figcaption></figure>
+          <figure class="lab-panel chart" id="alpha-chart"><figcaption>纯 X₂ 出发的解离度。降低总压，曲线整体左移。</figcaption></figure>
+          <p class="lab-panel" id="no-alpha" hidden>这个反应的气体分子数不变，K 与总压无关，也没有解离度可画。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="prose" aria-labelledby="try-title">
+      <h2 id="try-title">三个动手实验</h2>
+      <ol>
+        <li><strong>压强换解离。</strong>选 I₂、1200 K。1 bar 时 α ≈ 0.131，降到 0.01 bar 时约 0.80。K 没有变，变的是混合熵。</li>
+        <li><strong>找一半解离的温度。</strong>1 bar 下 α = 0.5 对应 I₂ 约 1480 K、H₂ 约 3800 K、O₂ 约 3860 K、N₂ 约 7150 K。对应的 D₀/kT 是 12–16，远大于 1。断键不需要 kT 追上键能，只需要两个自由原子的平动熵替它付账。</li>
+        <li><strong>看 K 怎样趋近 4。</strong>选 H₂ + D₂，升温。K 从 298 K 的 3.26 升向 4，见下文。</li>
+      </ol>
+    </section>
+
+    <section id="check" class="prose" aria-labelledby="check-title">
+      <h2 id="check-title">与参考值对账</h2>
+      <p>表中为 log₁₀K°，每格「模型 / 参考」。</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="平衡常数对照">
+        <table>
+          <thead><tr><th scope="col">反应</th><th scope="col">298.15 K</th><th scope="col">500 K</th><th scope="col">1000 K</th><th scope="col">2000 K</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">I₂ ⇌ 2 I</th><td>−21.199 / −21.202</td><td>−10.484 / −10.489</td><td>−2.498 / −2.511</td><td>1.573 / 1.538</td></tr>
+            <tr><th scope="row">H₂ ⇌ 2 H</th><td>−71.222 / −71.225</td><td>−40.311 / −40.315</td><td>−17.280 / −17.288</td><td>−5.559 / −5.578</td></tr>
+            <tr><th scope="row">O₂ ⇌ 2 O</th><td>−81.210 / −81.197</td><td>−45.879 / −45.872</td><td>−19.609 / −19.607</td><td>−6.344 / −6.349</td></tr>
+            <tr><th scope="row">N₂ ⇌ 2 N</th><td>−159.522 / −159.612</td><td>−92.624 / −92.679</td><td>−43.030 / −43.058</td><td>−18.074 / −18.089</td></tr>
+            <tr><th scope="row">H₂ + I₂ ⇌ 2 HI</th><td>2.848 / 2.839</td><td>2.117 / 2.107</td><td>1.478 / 1.462</td><td>1.131 / 1.096</td></tr>
+            <tr><th scope="row">H₂ + D₂ ⇌ 2 HD</th><td>0.513 / 0.513</td><td>0.559 / 0.559</td><td>0.591 / 0.591</td><td>0.601 / 0.601</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>跨越 160 个数量级，最大偏差 0.09（N₂，298 K），约合离解能 0.5 kJ/mol 的差别：两边采用的 N₂ 离解能来源不同，10⁻¹⁶⁰ 这样的 K 只会放大它。高温端的偏差来自忽略非谐性。</p>
+    </section>
+
+    <section id="theory" class="prose" aria-labelledby="theory-title">
+      <h2 id="theory-title">K 是两边态数之比</h2>
+      <p>理想气体中组分 <math><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> 的化学势可直接从 <math><semantics><mrow><mi>F</mi><mo>=</mo><mo form="prefix" stretchy="false">−</mo><mi>k</mi><mi>T</mi><mrow><mspace width="0.1667em"></mspace><mi>ln</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>Z</mi></mrow><annotation encoding="application/x-tex">F=-kT\ln Z</annotation></semantics></math> 得到：</p>
+      <div class="eq"><math display="block" class="tml-display" style="display:block math;"><semantics><mrow><msub><mi>μ</mi><mi>i</mi></msub><mo>=</mo><mo form="prefix" stretchy="false">−</mo><mi>k</mi><mi>T</mi><mrow><mspace width="0.1667em"></mspace><mi>ln</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mfrac><msub><mi>q</mi><mi>i</mi></msub><msub><mi>N</mi><mi>i</mi></msub></mfrac></mrow><annotation encoding="application/x-tex">\mu_i=-kT\ln\frac{q_i}{N_i}</annotation></semantics></math></div>
+      <p>把平衡条件 <math><semantics><mrow><msub><mo movablelimits="false">∑</mo><mi>i</mi></msub><msub><mi>ν</mi><mi>i</mi></msub><msub><mi>μ</mi><mi>i</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\sum_i\nu_i\mu_i=0</annotation></semantics></math> 写成分压，各分子的能量从自身基态量起，基态之间的差单独记为 <math><semantics><mrow><mrow><mi mathvariant="normal">Δ</mi><mspace></mspace></mrow><msub><mi>E</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">\Delta E_0</annotation></semantics></math>：</p>
+      <div class="eq"><math display="block" class="tml-display" style="display:block math;"><semantics><mrow><msup><mi>K</mi><mo form="prefix" stretchy="false" class="tml-sml-pad">∘</mo></msup><mo>=</mo><mrow><munder><mo movablelimits="false">∏</mo><mi>i</mi></munder></mrow><msup><mrow><mo fence="true" form="prefix" stretchy="true">(</mo><mfrac><msubsup><mi>q</mi><mi>i</mi><mo form="prefix" stretchy="false" class="tml-med-pad">∘</mo></msubsup><msub><mi>N</mi><mrow><mi mathvariant="normal">A</mi><mspace></mspace></mrow></msub></mfrac><mo fence="true" form="postfix" stretchy="true">)</mo></mrow><msub><mi>ν</mi><mi>i</mi></msub></msup><msup><mi>e</mi><mrow class="tml-sml-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mrow><mi mathvariant="normal">Δ</mi><mspace></mspace></mrow><msub><mi>E</mi><mn>0</mn></msub><mi>/</mi><mi>R</mi><mi>T</mi></mrow></msup></mrow><annotation encoding="application/x-tex">K^\circ=\prod_i\left(\frac{q_i^\circ}{N_\mathrm{A}}\right)^{\nu_i}e^{-\Delta E_0/RT}</annotation></semantics></math></div>
+      <p>指数项是能量门槛，乘积项是态数优势。低温时前者说了算，高温时后者说了算。教科书上的 <math><semantics><mrow><mrow><mi mathvariant="normal">Δ</mi><mspace></mspace></mrow><msup><mi>G</mi><mo class="tml-med-pad">∘</mo></msup><mo>=</mo><mrow><mi mathvariant="normal">Δ</mi><mspace></mspace></mrow><msup><mi>H</mi><mo class="tml-sml-pad">∘</mo></msup><mo>−</mo><mi>T</mi><mrow><mi mathvariant="normal">Δ</mi><mspace></mspace></mrow><msup><mi>S</mi><mo class="tml-med-pad">∘</mo></msup></mrow><annotation encoding="application/x-tex">\Delta G^\circ=\Delta H^\circ-T\Delta S^\circ</annotation></semantics></math> 说的是同一件事，只是这里的每个量都有微观出处。</p>
+      <p>对 X₂ ⇌ 2X，设初始只有 X₂，解离度 <math><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math> 满足</p>
+      <div class="eq"><math display="block" class="tml-display" style="display:block math;"><semantics><mrow><msup><mi>K</mi><mo form="prefix" stretchy="false" class="tml-sml-pad">∘</mo></msup><mo>=</mo><mfrac><mrow><mn>4</mn><msup><mi>α</mi><mn>2</mn></msup></mrow><mrow><mn>1</mn><mo>−</mo><msup><mi>α</mi><mn>2</mn></msup></mrow></mfrac><mspace width="0.1667em"></mspace><mfrac><mi>p</mi><msup><mi>p</mi><mo form="prefix" stretchy="false" class="tml-med-pad">∘</mo></msup></mfrac><mspace width="2em"></mspace><mo stretchy="false">⟹</mo><mspace width="2em"></mspace><mi>α</mi><mo>=</mo><msqrt><mfrac><msup><mi>K</mi><mo form="prefix" stretchy="false" class="tml-sml-pad">∘</mo></msup><mrow><msup><mi>K</mi><mo form="prefix" stretchy="false" class="tml-sml-pad">∘</mo></msup><mo>+</mo><mn>4</mn><mi>p</mi><mi>/</mi><msup><mi>p</mi><mo class="tml-med-pad">∘</mo></msup></mrow></mfrac></msqrt></mrow><annotation encoding="application/x-tex">K^\circ=\frac{4\alpha^2}{1-\alpha^2}\,\frac{p}{p^\circ}\qquad\Longrightarrow\qquad\alpha=\sqrt{\frac{K^\circ}{K^\circ+4p/p^\circ}}</annotation></semantics></math></div>
+    </section>
+
+    <section id="cases" class="prose" aria-labelledby="cases-title">
+      <h2 id="cases-title">三个反应，三种性格</h2>
+      <h3>I₂ ⇌ 2 I：熵与能量拔河</h3>
+      <p><math><semantics><mrow><mrow><mi mathvariant="normal">Δ</mi><mspace></mspace></mrow><msub><mi>E</mi><mn>0</mn></msub><mo>=</mo><mn>148.8</mn><mtext> </mtext><mrow><mrow><mi mathvariant="normal">k</mi><mspace></mspace></mrow><mrow><mi mathvariant="normal">J</mi><mspace></mspace></mrow><mi>/</mi><mrow><mi mathvariant="normal">m</mi><mspace></mspace></mrow><mrow><mi mathvariant="normal">o</mi><mspace></mspace></mrow><mrow><mi mathvariant="normal">l</mi><mspace></mspace></mrow></mrow></mrow><annotation encoding="application/x-tex">\Delta E_0=148.8\ \mathrm{kJ/mol}</annotation></semantics></math> 反对解离，<math><semantics><mrow><mrow><mi mathvariant="normal">Δ</mi><mspace></mspace></mrow><msup><mi>S</mi><mo class="tml-med-pad">∘</mo></msup><mo>≈</mo><mo form="prefix" stretchy="false">+</mo><mn>106</mn><mtext> </mtext><mrow><mrow><mi mathvariant="normal">J</mi><mspace></mspace></mrow><mspace width="0.1667em"></mspace><mrow><mi mathvariant="normal">m</mi><mspace></mspace></mrow><mrow><mi mathvariant="normal">o</mi><mspace></mspace></mrow><msup><mrow><mi mathvariant="normal">l</mi><mspace></mspace></mrow><mrow class="tml-med-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mn>1</mn></mrow></msup><msup><mrow><mi mathvariant="normal">K</mi><mspace></mspace></mrow><mrow class="tml-sml-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mn>1</mn></mrow></msup></mrow></mrow><annotation encoding="application/x-tex">\Delta S^\circ\approx+106\ \mathrm{J\,mol^{-1}K^{-1}}</annotation></semantics></math> 支持解离，两者在约 1446 K 打平（<math><semantics><mrow><msup><mi>K</mi><mo form="prefix" stretchy="false" class="tml-sml-pad">∘</mo></msup><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">K^\circ=1</annotation></semantics></math>）。碘原子基态 <math><semantics><mrow><msup><mrow></mrow><mn>2</mn></msup><msub><mi>P</mi><mrow><mn>3</mn><mi>/</mi><mn>2</mn></mrow></msub></mrow><annotation encoding="application/x-tex">^2P_{3/2}</annotation></semantics></math> 的 <math><semantics><mrow><mi>g</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">g=4</annotation></semantics></math>，两个原子一共 16 种电子态，这个不起眼的因子把 K 直接乘了 16。</p>
+      <h3>H₂ + I₂ ⇌ 2 HI：对称数的功劳</h3>
+      <p><math><semantics><mrow><mrow><mi mathvariant="normal">Δ</mi><mspace></mspace></mrow><msub><mi>E</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">\Delta E_0</annotation></semantics></math> 只有 −8.5 kJ/mol，K 在 700 K 仍有约 58（参考值 56.7）。反应物两个分子的对称数各为 2，产物的 HI 为 1，单这一项就贡献因子 4。</p>
+      <h3>H₂ + D₂ ⇌ 2 HD：高温极限恰好是 4</h3>
+      <p>电子势能面在同位素之间相同，<math><semantics><mrow><mrow><mi mathvariant="normal">Δ</mi><mspace></mspace></mrow><msub><mi>E</mi><mn>0</mn></msub><mo>=</mo><mn>0.655</mn><mtext> </mtext><mrow><mrow><mi mathvariant="normal">k</mi><mspace></mspace></mrow><mrow><mi mathvariant="normal">J</mi><mspace></mspace></mrow><mi>/</mi><mrow><mi mathvariant="normal">m</mi><mspace></mspace></mrow><mrow><mi mathvariant="normal">o</mi><mspace></mspace></mrow><mrow><mi mathvariant="normal">l</mi><mspace></mspace></mrow></mrow></mrow><annotation encoding="application/x-tex">\Delta E_0=0.655\ \mathrm{kJ/mol}</annotation></semantics></math> 全部来自零点能。高温时零点能差不再重要，平动、转动、振动的质量因子又正好互相抵消（Teller–Redlich 乘积规则），只剩对称数比 <math><semantics><mrow><msub><mi>σ</mi><msub><mrow><mi mathvariant="normal">H</mi><mspace></mspace></mrow><mn>2</mn></msub></msub><msub><mi>σ</mi><msub><mrow><mi mathvariant="normal">D</mi><mspace></mspace></mrow><mn>2</mn></msub></msub><mi>/</mi><msubsup><mi>σ</mi><mpadded lspace="0"><mi>HD</mi></mpadded><mn>2</mn></msubsup><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">\sigma_{\mathrm{H_2}}\sigma_{\mathrm{D_2}}/\sigma_{\mathrm{HD}}^2=4</annotation></semantics></math>。</p>
+      <p>换成掷硬币就明白了：把 H 和 D 随机两两配对，HD、DH 两种次序不可区分，比例为 1:2:1，<math><semantics><mrow><mi>K</mi><mo>=</mo><msup><mn>2</mn><mn>2</mn></msup><mi>/</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>1</mn><mo>×</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">K=2^2/(1\times1)=4</annotation></semantics></math>。300 K 时 K = 3.27，差出的那一点就是零点能，这也是同位素分馏与古温度计的物理基础。</p>
+    </section>
+
+    <section id="problems" class="prose" aria-labelledby="problems-title">
+      <h2 id="problems-title">练习</h2>
+      <details><summary>1. 用表中 1000 K 与 2000 K 的数据估算 I₂ 解离的平均反应焓。</summary>
+        <div class="eq"><math display="block" class="tml-display" style="display:block math;"><semantics><mrow><mrow><mi mathvariant="normal">Δ</mi><mspace></mspace></mrow><mi>H</mi><mo>=</mo><mi>R</mi><mrow><mspace width="0.1667em"></mspace><mi>ln</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mn>10</mn><mspace width="0.1667em"></mspace><mfrac><mrow><mrow><mi>log</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><msub><mi>K</mi><mn>2</mn></msub><mo>−</mo><mrow><mi>log</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><msub><mi>K</mi><mn>1</mn></msub></mrow><mrow><mn>1</mn><mi>/</mi><msub><mi>T</mi><mn>1</mn></msub><mo>−</mo><mn>1</mn><mi>/</mi><msub><mi>T</mi><mn>2</mn></msub></mrow></mfrac><mo>=</mo><mn>19.14</mn><mo>×</mo><mfrac><mrow><mn>1.573</mn><mo>+</mo><mn>2.498</mn></mrow><mrow><mn>5.0</mn><mo>×</mo><msup><mn>10</mn><mrow><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mn>4</mn></mrow></msup></mrow></mfrac><mo>≈</mo><mn>155.9</mn><mtext> </mtext><mrow><mrow><mi mathvariant="normal">k</mi><mspace></mspace></mrow><mrow><mi mathvariant="normal">J</mi><mspace></mspace></mrow><mi>/</mi><mrow><mi mathvariant="normal">m</mi><mspace></mspace></mrow><mrow><mi mathvariant="normal">o</mi><mspace></mspace></mrow><mrow><mi mathvariant="normal">l</mi><mspace></mspace></mrow></mrow></mrow><annotation encoding="application/x-tex">\Delta H=R\ln10\,\frac{\log K_2-\log K_1}{1/T_1-1/T_2}=19.14\times\frac{1.573+2.498}{5.0\times10^{-4}}\approx155.9\ \mathrm{kJ/mol}</annotation></semantics></math></div>
+        <p>比 <math><semantics><mrow><mrow><mi mathvariant="normal">Δ</mi><mspace></mspace></mrow><msub><mi>E</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">\Delta E_0</annotation></semantics></math> 大约 7 kJ/mol，来自平动能、转动能与 <math><semantics><mrow><mi>p</mi><mi>V</mi></mrow><annotation encoding="application/x-tex">pV</annotation></semantics></math> 功的差。</p></details>
+      <details><summary>2. 若忽略碘原子的电子简并度，1500 K 的 K 会错多少倍？</summary>
+        <p><math><semantics><mrow><mi>g</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">g=4</annotation></semantics></math> 出现两次，K 小 16 倍，从 1.59 变成约 0.10，解离度从 0.53 变成约 0.16。激发态 <math><semantics><mrow><msup><mrow></mrow><mn>2</mn></msup><msub><mi>P</mi><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msub></mrow><annotation encoding="application/x-tex">^2P_{1/2}</annotation></semantics></math> 在 7603 cm⁻¹，1500 K 时只把 K 修正约 0.07%。</p></details>
+      <details><summary>3. 加入惰性气体（恒温恒压）会怎样改变 I₂ 的解离度？恒温恒容呢？</summary>
+        <p>恒压时反应物种的分压之和下降，等价于降压，<math><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math> 增大。恒容时各分压不变，理想气体近似下 <math><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math> 不变。</p></details>
+      <details><summary>4. 为什么 K° 与压强无关，而解离度与压强有关？</summary>
+        <p><math><semantics><msup><mi>K</mi><mo form="prefix" stretchy="false" class="tml-sml-pad">∘</mo></msup><annotation encoding="application/x-tex">K^\circ</annotation></semantics></math> 由标准态化学势定义，只依赖 <math><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>。<math><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math> 是满足反应商等于 <math><semantics><msup><mi>K</mi><mo form="prefix" stretchy="false" class="tml-sml-pad">∘</mo></msup><annotation encoding="application/x-tex">K^\circ</annotation></semantics></math> 的组成，气体分子数改变时反应商含 <math><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>。</p></details>
+    </section>
+
+    <section class="prose" aria-labelledby="sources-title">
+      <h2 id="sources-title">数据与来源</h2>
+      <ul>
+        <li>离解能 D₀ 与光谱常数：Barklem 与 Collet（2016）表 1、表 2。I₂ 与 HI 的 D₀ 取其中 Huber–Herzberg 一栏（1.54238 eV、3.0541 eV），H₂、O₂、N₂ 取采用值。<a href="https://doi.org/10.1051/0004-6361/201526961">Astronomy &amp; Astrophysics</a></li>
+        <li>参考热力学函数：McBride、Gordon 与 Reno（1993），NASA TM-4513。<a href="https://ntrs.nasa.gov/citations/19940013151">NASA NTRS</a></li>
+        <li>同位素交换平衡的统计理论：Urey（1947）。<a href="https://doi.org/10.1039/JR9470000562">Journal of the Chemical Society</a></li>
+      </ul>
+      <p>模型为刚性转子与谐振子，适用于稀薄理想气体。温度高于约 3000 K 时，未包含的电子激发态与非谐性会带来更大偏差。<a href="README.md">模型说明与复现</a></p>
+    </section>
+    <nav class="next" aria-label="相邻专题"><a href="../molecular-partition-functions/index.html">← 分子配分函数与标准熵</a><a href="../binding-and-titration/index.html">结合、协同与滴定 →</a></nav>
+  </main>
+</body>
+</html>

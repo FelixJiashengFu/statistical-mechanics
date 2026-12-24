@@ -22,5 +22,5 @@ jobs:
           node-version: '24'
       - name: Check pages, local links and assets
         run: python3 scripts/check_site.py
-      - name: Test the Ising model
-        run: node --test tests/ising.test.js
+      - name: Test the models against exact results and reference data
+        run: node --test tests/*.test.js
