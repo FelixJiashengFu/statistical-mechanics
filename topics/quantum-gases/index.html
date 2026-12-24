@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="比较 Bose–Einstein、Fermi–Dirac 与 Maxwell–Boltzmann 统计，计算化学势、热容和凝聚分数，并判断真实体系是否简并。">
+  <title>量子气体：玻色与费米 · 统计力学专题库</title>
+  <link rel="icon" type="image/png" href="../../assets/favicon.png">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/lab.css">
+  <script src="../../assets/numerics.js" defer></script>
+  <script src="../../assets/lab-kit.js" defer></script>
+  <script src="model.js" defer></script>
+  <script src="lab.js" defer></script>
+</head>
+<body>
+  <a href="#main" class="skip">跳到主要内容</a>
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="../../index.html">← 统计力学专题库</a>
+      <nav aria-label="本页导航"><a href="#occupation">占据数</a><a href="#gases">理想量子气体</a><a href="#real">真实体系</a><a href="#theory">推导</a><a href="#problems">练习</a></nav>
+    </div>
+  </header>
+  <main class="wrap article" id="main">
+    <h1>量子气体：玻色与费米</h1>
+    <p>把气体压得够密、冷得够狠，粒子的 de Broglie 波就开始重叠。此时全同性不再是计数时除以 N! 的小修正，而是决定一切的主角。玻色子喜欢扎堆，费米子坚持一人一座。</p>
+
+    <section id="occupation" aria-labelledby="occupation-title">
+      <h2 id="occupation-title">一个量子态上平均有几个粒子</h2>
+      <noscript><p>实验需要 JavaScript。下方的推导、数值表和练习可以直接阅读。</p></noscript>
+      <div class="lab split" data-lab hidden>
+        <div class="lab-panel">
+          <form id="occupation-controls" aria-label="能量位置"><div class="fields stack">
+            <label>(ε − μ)/kT<output></output><input type="range" name="x" min="0.1" max="5" step="0.05" value="1"></label>
+          </div></form>
+          <dl class="metrics">
+            <div><dt>Bose–Einstein</dt><dd id="n-bose">—</dd></div>
+            <div><dt>Fermi–Dirac</dt><dd id="n-fermi">—</dd></div>
+            <div><dt>Maxwell–Boltzmann</dt><dd id="n-classical">—</dd></div>
+          </dl>
+          <p class="hint">玻色曲线只在 ε &gt; μ 时存在。(ε − μ)/kT 大于约 5 时三条曲线相差不到 1%。</p>
+        </div>
+        <figure class="lab-panel chart" id="occupation-chart"><figcaption>平均占据数。费米子不超过 1，玻色子在 ε → μ 时发散，经典近似夹在中间。</figcaption></figure>
+      </div>
+    </section>
+
+    <section id="gases" aria-labelledby="gases-title">
+      <h2 id="gases-title">从低温到经典极限</h2>
+      <p class="section-intro">三维、无相互作用、ε = p²/2m。温度以各自的特征温度为单位：玻色气体用凝聚温度 Tc，费米气体用 Fermi 温度 TF。</p>
+      <div class="lab split" data-lab hidden>
+        <div class="lab-panel">
+          <form id="gas-controls" aria-label="约化温度"><div class="fields stack">
+            <label>约化温度 t<output></output><input type="range" name="t" min="0.02" max="3" step="0.02" value="0.5"></label>
+          </div></form>
+          <dl class="metrics">
+            <div><dt>凝聚分数 N₀/N</dt><dd id="condensed">—</dd></div>
+            <div><dt>玻色 C<sub>v</sub>/Nk</dt><dd id="cv-bose">—</dd></div>
+            <div><dt>费米 C<sub>v</sub>/Nk</dt><dd id="cv-fermi">—</dd></div>
+            <div><dt>Sommerfeld 近似 π²t/2</dt><dd id="sommerfeld">—</dd></div>
+            <div><dt>费米 μ/ε<sub>F</sub></dt><dd id="mu-fermi">—</dd></div>
+            <div><dt>费米 U/Nε<sub>F</sub></dt><dd id="u-fermi">—</dd></div>
+          </dl>
+        </div>
+        <figure class="lab-panel chart" id="cv-chart"><figcaption>玻色热容在 Tc 处有尖点，高度 1.926，高于经典值。费米热容低温时线性趋于零。</figcaption></figure>
+        <figure class="lab-panel chart wide" id="mu-chart"><figcaption>玻色气体的 μ 从负侧升到 0 并停在那里，之后多余的粒子只能进基态。费米气体的 μ 从 εF 降下来，在 t ≈ 0.989 处穿过零。</figcaption></figure>
+      </div>
+      <div class="prose">
+        <h3>三个动手实验</h3>
+        <ol>
+          <li><strong>检查凝聚分数。</strong>t = 0.5 时应得 1 − 0.5<sup>3/2</sup> = 64.6%。粒子还没冷到「全都没有能量」，已有近三分之二挤进同一个量子态。</li>
+          <li><strong>检验 Sommerfeld 展开。</strong>t = 0.1 时精确值 0.477，线性近似 0.493，偏高 3.4%。t = 0.5 时线性近似为 2.47，精确值 1.258，近似已经失效。</li>
+          <li><strong>看能量的底线。</strong>让 t 趋近 0，费米气体的 U/Nε<sub>F</sub> 趋于 3/5。绝对零度下费米气体依然动个不停，这份压强撑住了金属，也撑住了白矮星。</li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="real" aria-labelledby="real-title">
+      <h2 id="real-title">你的体系需要量子统计吗</h2>
+      <p class="section-intro">判据是相空间密度 nΛ³：每个热波长立方体里有几个粒子。</p>
+      <div class="lab split" data-lab hidden>
+        <div class="lab-panel">
+          <form id="real-controls" aria-label="真实粒子参数"><div class="fields stack">
+            <label>粒子<select name="particle"><option value="n2">N₂ 分子</option><option value="electron">电子（自旋 1/2）</option><option value="he3">³He（自旋 1/2）</option><option value="he4">⁴He</option><option value="na23">²³Na</option><option value="rb87">⁸⁷Rb</option></select></label>
+            <label>数密度 n（对数刻度）<output></output><input type="range" name="logn" min="17" max="30" step="0.01" value="25.39"></label>
+            <label>温度 T（对数刻度）<output></output><input type="range" name="logT" min="-8" max="5" step="0.01" value="2.47"></label>
+          </div></form>
+          <div class="presets" role="group" aria-label="典型体系">
+            <button type="button" class="secondary" data-preset='{"particle":"n2","logn":25.39,"logT":2.47}'>室温空气</button>
+            <button type="button" class="secondary" data-preset='{"particle":"electron","logn":28.93,"logT":2.47}'>铜中电子</button>
+            <button type="button" class="secondary" data-preset='{"particle":"he4","logn":28.34,"logT":0.34}'>液氦</button>
+            <button type="button" class="secondary" data-preset='{"particle":"rb87","logn":18.41,"logT":-7.6}'>冷铷原子</button>
+          </div>
+        </div>
+        <div class="lab-panel">
+          <dl class="metrics">
+            <div><dt>热波长 Λ</dt><dd id="wavelength">—</dd></div>
+            <div><dt>平均间距 n<sup>−1/3</sup></dt><dd id="spacing">—</dd></div>
+            <div><dt>相空间密度 nΛ³</dt><dd id="psd">—</dd></div>
+            <div><dt id="scale-label">特征温度</dt><dd id="scale">—</dd></div>
+            <div><dt>判断</dt><dd id="verdict">—</dd></div>
+          </dl>
+        </div>
+      </div>
+      <div class="table-scroll prose" tabindex="0" role="region" aria-label="真实体系的简并判据">
+        <table>
+          <thead><tr><th scope="col">体系</th><th scope="col">数密度 / m⁻³</th><th scope="col">特征温度</th><th scope="col">工作温度</th><th scope="col" class="text">结论</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">N₂，1 bar</th><td>2.43 × 10²⁵</td><td>nΛ³ = 1.7 × 10⁻⁷</td><td>298 K</td><td class="text">经典，且差得很远</td></tr>
+            <tr><th scope="row">铜的传导电子</th><td>8.49 × 10²⁸</td><td>T<sub>F</sub> = 8.17 × 10⁴ K</td><td>300 K</td><td class="text">极度简并，室温也算「极低温」</td></tr>
+            <tr><th scope="row">液态 ³He</th><td>1.6 × 10²⁸</td><td>T<sub>F</sub> ≈ 5.0 K</td><td>&lt; 1 K</td><td class="text">简并，相互作用不可忽略</td></tr>
+            <tr><th scope="row">液态 ⁴He</th><td>2.18 × 10²⁸</td><td>T<sub>c</sub> ≈ 3.13 K</td><td>超流转变 2.17 K</td><td class="text">理想气体给出正确量级，强相互作用使转变降低</td></tr>
+            <tr><th scope="row">⁸⁷Rb 气体</th><td>2.6 × 10¹⁸</td><td>T<sub>c</sub> ≈ 35 nK</td><td>几十 nK</td><td class="text">稀薄，接近理想玻色气体</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="theory" class="prose" aria-labelledby="theory-title">
+      <h2 id="theory-title">推导</h2>
+      <h3>用巨正则系综一次写完三种统计</h3>
+      <p>把单个量子态（能量 <math><semantics><mi>ε</mi><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math>）当作系统，其余粒子当作库。该态被占 <math><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 次的权重是 <math><semantics><msup><mi>e</mi><mrow class="tml-sml-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mi>β</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>ε</mi><mo>−</mo><mi>μ</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mi>n</mi></mrow></msup><annotation encoding="application/x-tex">e^{-\beta(\varepsilon-\mu)n}</annotation></semantics></math>。</p>
+      <div class="eq"><math display="block" class="tml-display" style="display:block math;"><semantics><mrow><msub><mrow><mi mathvariant="normal">Ξ</mi><mspace></mspace></mrow><mi>ε</mi></msub><mo>=</mo><mrow><munder><mo movablelimits="false">∑</mo><mi>n</mi></munder></mrow><msup><mi>e</mi><mrow class="tml-sml-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mi>β</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>ε</mi><mo>−</mo><mi>μ</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mi>n</mi></mrow></msup><mo>=</mo><mrow><mo fence="true" form="prefix" stretchy="true">{</mo><mtable><mtr><mtd class="tml-left" style="padding-left:0em;padding-right:0em;"><mrow><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow class="tml-sml-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mi>β</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>ε</mi><mo>−</mo><mi>μ</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></msup></mrow></mtd><mtd class="tml-left" style="padding-left:1em;padding-right:0em;"><mrow><mtext>费米子，</mtext><mi>n</mi><mo>=</mo><mn>0,1</mn></mrow></mtd></mtr><mtr><mtd class="tml-left" style="padding-left:0em;padding-right:0em;"><mstyle displaystyle="true" scriptlevel="0"><mfrac><mn>1</mn><mrow><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow class="tml-sml-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mi>β</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>ε</mi><mo>−</mo><mi>μ</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></msup></mrow></mfrac></mstyle></mtd><mtd class="tml-left" style="padding-left:1em;padding-right:0em;"><mrow><mtext>玻色子，</mtext><mi>n</mi><mo>=</mo><mn>0,1,2</mn><mo separator="true">,</mo><mi>…</mi></mrow></mtd></mtr></mtable><mo fence="true" form="postfix" stretchy="true"></mo></mrow></mrow><annotation encoding="application/x-tex">\Xi_\varepsilon=\sum_n e^{-\beta(\varepsilon-\mu)n}=\begin{cases}1+e^{-\beta(\varepsilon-\mu)} &amp; \text{费米子，}n=0,1\\[4pt]\dfrac{1}{1-e^{-\beta(\varepsilon-\mu)}} &amp; \text{玻色子，}n=0,1,2,\dots\end{cases}</annotation></semantics></math></div>
+      <div class="eq"><math display="block" class="tml-display" style="display:block math;"><semantics><mrow><mrow><mo fence="true" form="prefix" stretchy="false">⟨</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">⟩</mo></mrow><mo>=</mo><mfrac><mrow><mi>∂</mi><mrow><mspace width="0.1667em"></mspace><mi>ln</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><msub><mrow><mi mathvariant="normal">Ξ</mi><mspace></mspace></mrow><mi>ε</mi></msub></mrow><mrow><mi>∂</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>β</mi><mi>μ</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></mfrac><mo>=</mo><mfrac><mn>1</mn><mrow><msup><mi>e</mi><mrow class="tml-sml-pad"><mi>β</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>ε</mi><mo>−</mo><mi>μ</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></msup><mo>±</mo><mn>1</mn></mrow></mfrac></mrow><annotation encoding="application/x-tex">\langle n\rangle=\frac{\partial\ln\Xi_\varepsilon}{\partial(\beta\mu)}=\frac{1}{e^{\beta(\varepsilon-\mu)}\pm1}</annotation></semantics></math></div>
+      <p>指数远大于 1 时 ±1 可忽略，两者都退化为 <math><semantics><msup><mi>e</mi><mrow class="tml-sml-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mi>β</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>ε</mi><mo>−</mo><mi>μ</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></msup><annotation encoding="application/x-tex">e^{-\beta(\varepsilon-\mu)}</annotation></semantics></math>。这与 <math><semantics><mrow><mi>n</mi><msup><mrow><mi mathvariant="normal">Λ</mi><mspace></mspace></mrow><mn>3</mn></msup><mo>≪</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n\Lambda^3\ll1</annotation></semantics></math> 是同一个条件。</p>
+      <h3>为什么会凝聚</h3>
+      <p>三维态密度 <math><semantics><mrow><mo>∝</mo><msqrt><mi>ε</mi></msqrt></mrow><annotation encoding="application/x-tex">\propto\sqrt\varepsilon</annotation></semantics></math>，激发态最多能容纳的粒子数在 <math><semantics><mrow><mi>μ</mi><mo>→</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\mu\to0</annotation></semantics></math> 时有上限：</p>
+      <div class="eq"><math display="block" class="tml-display" style="display:block math;"><semantics><mrow><msubsup><mi>n</mi><mpadded lspace="0"><mi>exc</mi></mpadded><mrow><mi>max</mi><mo>⁡</mo></mrow></msubsup><mo>=</mo><mfrac><mrow><mi>ζ</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>3</mn><mi>/</mi><mn>2</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow><msup><mrow><mi mathvariant="normal">Λ</mi><mspace></mspace></mrow><mn>3</mn></msup></mfrac><mo>≈</mo><mfrac><mn>2.612</mn><msup><mrow><mi mathvariant="normal">Λ</mi><mspace></mspace></mrow><mn>3</mn></msup></mfrac><mspace width="2em"></mspace><mo stretchy="false">⟹</mo><mspace width="2em"></mspace><mi>k</mi><msub><mi>T</mi><mi>c</mi></msub><mo>=</mo><mfrac><mrow><mn>2</mn><mi>π</mi><msup><mi>ℏ</mi><mn>2</mn></msup></mrow><mi>m</mi></mfrac><msup><mrow><mo fence="true" form="prefix" stretchy="true">(</mo><mfrac><mi>n</mi><mrow><mi>ζ</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>3</mn><mi>/</mi><mn>2</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></mfrac><mo fence="true" form="postfix" stretchy="true">)</mo></mrow><mrow><mn>2</mn><mi>/</mi><mn>3</mn></mrow></msup></mrow><annotation encoding="application/x-tex">n_\mathrm{exc}^{\max}=\frac{\zeta(3/2)}{\Lambda^3}\approx\frac{2.612}{\Lambda^3}\qquad\Longrightarrow\qquad kT_c=\frac{2\pi\hbar^2}{m}\left(\frac{n}{\zeta(3/2)}\right)^{2/3}</annotation></semantics></math></div>
+      <p><math><semantics><mrow><mi>T</mi><mo>&lt;</mo><msub><mi>T</mi><mi>c</mi></msub></mrow><annotation encoding="application/x-tex">T&lt;T_c</annotation></semantics></math> 时，超出上限的粒子全部落入基态，<math><semantics><mrow><msub><mi>N</mi><mn>0</mn></msub><mi>/</mi><mi>N</mi><mo>=</mo><mn>1</mn><mo>−</mo><msup><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>T</mi><mi>/</mi><msub><mi>T</mi><mi>c</mi></msub><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mrow><mn>3</mn><mi>/</mi><mn>2</mn></mrow></msup></mrow><annotation encoding="application/x-tex">N_0/N=1-(T/T_c)^{3/2}</annotation></semantics></math>。这个相变不需要任何吸引作用，纯粹是座位不够。二维均匀气体的积分发散，激发态座位无限，因此没有凝聚。</p>
+      <h3>为什么金属电子几乎不贡献热容</h3>
+      <p><math><semantics><mrow><mi>T</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">T=0</annotation></semantics></math> 时费米子从下往上填到 <math><semantics><msub><mi>ε</mi><mi>F</mi></msub><annotation encoding="application/x-tex">\varepsilon_F</annotation></semantics></math>：</p>
+      <div class="eq"><math display="block" class="tml-display" style="display:block math;"><semantics><mrow><msub><mi>ε</mi><mi>F</mi></msub><mo>=</mo><mfrac><msup><mi>ℏ</mi><mn>2</mn></msup><mrow><mn>2</mn><mi>m</mi></mrow></mfrac><msup><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>3</mn><msup><mi>π</mi><mn>2</mn></msup><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mrow><mn>2</mn><mi>/</mi><mn>3</mn></mrow></msup><mo separator="true">,</mo><mspace width="2em"></mspace><msub><mi>C</mi><mi>V</mi></msub><mo>≈</mo><mfrac><msup><mi>π</mi><mn>2</mn></msup><mn>2</mn></mfrac><mi>N</mi><mi>k</mi><mspace width="0.1667em"></mspace><mfrac><mi>T</mi><msub><mi>T</mi><mi>F</mi></msub></mfrac></mrow><annotation encoding="application/x-tex">\varepsilon_F=\frac{\hbar^2}{2m}(3\pi^2n)^{2/3},\qquad C_V\approx\frac{\pi^2}{2}Nk\,\frac{T}{T_F}</annotation></semantics></math></div>
+      <p>只有 <math><semantics><msub><mi>ε</mi><mi>F</mi></msub><annotation encoding="application/x-tex">\varepsilon_F</annotation></semantics></math> 附近约 <math><semantics><mrow><mi>k</mi><mi>T</mi></mrow><annotation encoding="application/x-tex">kT</annotation></semantics></math> 宽的一层电子有空位可跳，占比约 <math><semantics><mrow><mi>T</mi><mi>/</mi><msub><mi>T</mi><mi>F</mi></msub></mrow><annotation encoding="application/x-tex">T/T_F</annotation></semantics></math>。铜在 300 K 时电子热容仅为经典值 <math><semantics><mrow><mstyle displaystyle="false" scriptlevel="0"><mfrac><mn>3</mn><mn>2</mn></mfrac></mstyle><mi>N</mi><mi>k</mi></mrow><annotation encoding="application/x-tex">\tfrac32Nk</annotation></semantics></math> 的约 1.2%。经典理论预言电子应贡献一大块热容，实验一直找不到，这笔账由 Sommerfeld 在 1928 年结清。</p>
+      <h3>高温时的量子修正</h3>
+      <div class="eq"><math display="block" class="tml-display" style="display:block math;"><semantics><mrow><mfrac><mrow><mi>p</mi><mi>V</mi></mrow><mrow><mi>N</mi><mi>k</mi><mi>T</mi></mrow></mfrac><mo>=</mo><mn>1</mn><mo>∓</mo><mfrac><mrow><mi>n</mi><msup><mrow><mi mathvariant="normal">Λ</mi><mspace></mspace></mrow><mn>3</mn></msup></mrow><mrow><msup><mn>2</mn><mrow><mn>5</mn><mi>/</mi><mn>2</mn></mrow></msup><mi>g</mi></mrow></mfrac><mo>+</mo><mi>⋯</mi><mspace width="2em"></mspace><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mtext>上：玻色，下：费米</mtext><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow><annotation encoding="application/x-tex">\frac{pV}{NkT}=1\mp\frac{n\Lambda^3}{2^{5/2}g}+\cdots\qquad(\text{上：玻色，下：费米})</annotation></semantics></math></div>
+      <p>没有任何力，玻色子表现得像互相吸引，费米子像互相排斥。所谓「统计相互作用」只是计数方式的后果。</p>
+    </section>
+
+    <section id="problems" class="prose" aria-labelledby="problems-title">
+      <h2 id="problems-title">练习</h2>
+      <details><summary>1. 由自由电子模型估算铜的电子热容系数 γ，并与实验值 0.695 mJ/(mol·K²) 比较。</summary>
+        <p><math><semantics><mrow><mi>γ</mi><mo>=</mo><msup><mi>π</mi><mn>2</mn></msup><mi>R</mi><mi>/</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>2</mn><msub><mi>T</mi><mi>F</mi></msub><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mn>0.502</mn><mtext> </mtext><mrow><mrow><mi mathvariant="normal">m</mi><mspace></mspace></mrow><mrow><mi mathvariant="normal">J</mi><mspace></mspace></mrow><mspace width="0.1667em"></mspace><mrow><mi mathvariant="normal">m</mi><mspace></mspace></mrow><mrow><mi mathvariant="normal">o</mi><mspace></mspace></mrow><msup><mrow><mi mathvariant="normal">l</mi><mspace></mspace></mrow><mrow class="tml-med-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mn>1</mn></mrow></msup><msup><mrow><mi mathvariant="normal">K</mi><mspace></mspace></mrow><mrow class="tml-sml-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mn>2</mn></mrow></msup></mrow></mrow><annotation encoding="application/x-tex">\gamma=\pi^2R/(2T_F)=0.502\ \mathrm{mJ\,mol^{-1}K^{-2}}</annotation></semantics></math>。实验值大 1.38 倍，常用热有效质量 <math><semantics><mrow><msup><mi>m</mi><mo form="prefix" stretchy="false">∗</mo></msup><mi>/</mi><mi>m</mi><mo>≈</mo><mn>1.38</mn></mrow><annotation encoding="application/x-tex">m^*/m\approx1.38</annotation></semantics></math> 概括能带与相互作用的影响。</p></details>
+      <details><summary>2. 铜中自由电子的简并压有多大？</summary>
+        <p><math><semantics><mrow><mi>p</mi><mo>=</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mn>2</mn><mn>5</mn></mfrac></mstyle><mi>n</mi><msub><mi>ε</mi><mi>F</mi></msub><mo>≈</mo><mn>38</mn><mtext> </mtext><mpadded lspace="0"><mi>GPa</mi></mpadded></mrow><annotation encoding="application/x-tex">p=\tfrac25n\varepsilon_F\approx38\ \mathrm{GPa}</annotation></semantics></math>，约 38 万个大气压。金属没有炸开，因为离子实的库仑吸引与之平衡。</p></details>
+      <details><summary>3. 要让 ⁸⁷Rb 在 n = 2.6 × 10¹⁸ m⁻³ 时凝聚，需要多冷？为什么不提高密度？</summary>
+        <p>均匀理想气体 <math><semantics><mrow><msub><mi>T</mi><mi>c</mi></msub><mo>≈</mo><mn>35</mn><mtext> </mtext><mpadded lspace="0"><mi>nK</mi></mpadded></mrow><annotation encoding="application/x-tex">T_c\approx35\ \mathrm{nK}</annotation></semantics></math>。提高密度会加快三体复合（速率随 <math><semantics><msup><mi>n</mi><mn>3</mn></msup><annotation encoding="application/x-tex">n^3</annotation></semantics></math> 增长），原子先结成分子并从阱中丢失，所以只能走「稀而极冷」的路线。</p></details>
+      <details><summary>4. 光子气体的化学势为什么是零？</summary>
+        <p>腔壁可随意吸收和发射光子，粒子数不守恒。平衡时 <math><semantics><mrow><msub><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>∂</mi><mi>F</mi><mi>/</mi><mi>∂</mi><mi>N</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mrow><mi>T</mi><mo separator="true">,</mo><mi>V</mi></mrow></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">(\partial F/\partial N)_{T,V}=0</annotation></semantics></math>，故 <math><semantics><mrow><mi>μ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\mu=0</annotation></semantics></math>。代入 Bose–Einstein 分布与光子态密度即得 Planck 谱，<math><semantics><mrow><mi>U</mi><mi>/</mi><mi>V</mi><mo>∝</mo><msup><mi>T</mi><mn class="tml-med-pad">4</mn></msup></mrow><annotation encoding="application/x-tex">U/V\propto T^4</annotation></semantics></math>。</p></details>
+    </section>
+
+    <section class="prose" aria-labelledby="sources-title">
+      <h2 id="sources-title">说明与来源</h2>
+      <p>Bose 函数在小参数处用 Robinson 展开、其余用级数，Fermi 函数用 Gauss–Legendre 求积，两者均与 20 位多重对数参考值核对，相对误差低于 10⁻¹¹。表中铜的电子密度按每原子一个传导电子计算。</p>
+      <ul>
+        <li>Anderson 等（1995），稀薄铷蒸气中的 Bose–Einstein 凝聚。<a href="https://doi.org/10.1126/science.269.5221.198">Science</a></li>
+        <li>Robinson（1951），Bose–Einstein 函数的展开。<a href="https://doi.org/10.1103/PhysRev.83.678">Physical Review</a></li>
+        <li>Sommerfeld（1928），基于 Fermi 统计的金属电子论。<a href="https://doi.org/10.1007/BF01391052">Zeitschrift für Physik</a></li>
+      </ul>
+      <p><a href="README.md">模型说明与复现</a></p>
+    </section>
+    <nav class="next" aria-label="相邻专题"><a href="../heat-capacity-of-solids/index.html">← 固体热容</a><a href="../nonequilibrium-work/index.html">非平衡功与 Jarzynski 等式 →</a></nav>
+  </main>
+</body>
+</html>

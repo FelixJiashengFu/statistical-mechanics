@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="统计力学可视化专题库。动手模拟气柱和 Ising 模型，用真实物性参考数据检验热力学方程，查阅 CHMB20 / CHMB23 讲义和勘误。">
+  <meta name="description" content="统计力学可视化专题库。从微观态计数到 Jarzynski 等式的十二个交互实验，结果与 NASA、NIST 参考数据和精确解对照，附综合习题、公式速查和 CHMB20 / CHMB23 讲义。">
   <title>统计力学专题库 · Statistical Mechanics</title>
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="stylesheet" href="assets/site.css">
@@ -14,7 +14,7 @@
     <div class="wrap">
       <a class="brand" href="index.html">统计力学专题库</a>
       <nav aria-label="专题导航">
-        <a href="#experiments">交互实验</a>
+        <a href="#experiments">统计力学</a>
         <a href="#study">课程复习</a>
         <a href="https://github.com/FelixJiashengFu/statistical-mechanics">GitHub ↗</a>
       </nav>
@@ -24,10 +24,11 @@
     <section class="hero" aria-labelledby="title">
       <div>
         <h1 id="title">统计力学专题库</h1>
-        <p class="summary">从微观模型推导宏观规律，再用模拟和参考数据检验。这里也收录 CHMB20 / CHMB23 热力学讲义、双语公式表和带题号或页码的勘误。</p>
+        <p class="summary">从数清微观态开始，一路推到化学平衡、相变、量子气体和非平衡功。每个结论都能动手调参数，并与参考数据或精确解对账。这里也收录 CHMB20 / CHMB23 热力学讲义与勘误。</p>
         <div class="actions">
-          <a class="button" href="#experiments">打开交互实验</a>
-          <a class="button secondary" href="#study">查阅课程讲义</a>
+          <a class="button" href="topics/microstates-entropy/index.html">从头开始</a>
+          <a class="button secondary" href="topics/statmech-problems/index.html">直接做题</a>
+          <a class="button secondary" href="#study">课程讲义</a>
         </div>
       </div>
       <figure class="hero-figure">
@@ -40,23 +41,91 @@
     </section>
 
     <section class="topic-section" id="experiments" aria-labelledby="experiments-title">
-      <h2 id="experiments-title">交互实验</h2>
-      <p class="section-intro">调参数、记录观测，再检查模型的假设和适用范围。</p>
+      <h2 id="experiments-title">统计力学主线</h2>
+      <p class="section-intro">自上而下是推荐顺序，每篇都能单独打开。各篇含交互实验、推导、数值对照和练习，图中曲线可导出 CSV。</p>
+      <h3 class="group">从计数开始</h3>
       <ul class="topic-list">
+        <li>
+          <h4><a href="topics/microstates-entropy/index.html">微观态、熵与温度</a></h4>
+          <p>数清两块固体分配能量的方式，看熵最大与温度相等怎样从组合数里长出来。</p>
+          <p class="format">微正则系综 · 精确计数与随机交换</p>
+        </li>
+        <li>
+          <h4><a href="topics/canonical-ensemble/index.html">正则系综与配分函数</a></h4>
+          <p>改变能级和温度，读取占据、熵与热容。实例有 NMR 极化、NO 的电子热容和负温度。</p>
+          <p class="format">正则系综 · 四种能谱</p>
+        </li>
+        <li>
+          <h4><a href="topics/maxwell-boltzmann/index.html">速率分布与硬盘气体</a></h4>
+          <p>让同速粒子互相碰撞，看 Maxwell–Boltzmann 分布自己出现，再核对硬盘状态方程。</p>
+          <p class="format">分子动力学 · 真实气体速率</p>
+        </li>
+      </ul>
+      <h3 class="group">分子与化学</h3>
+      <ul class="topic-list">
+        <li>
+          <h4><a href="topics/molecular-partition-functions/index.html">分子配分函数与标准熵</a></h4>
+          <p>用几个光谱常数算出标准熵，与 NASA 参考值逐项对账。附正氢与仲氢。</p>
+          <p class="format">11 种气体 · 参考值对照</p>
+        </li>
+        <li>
+          <h4><a href="topics/chemical-equilibrium/index.html">从光谱到平衡常数</a></h4>
+          <p>不碰反应器，由能级算出六个气相反应的 K 与解离度，跨越 160 个数量级。</p>
+          <p class="format">平衡常数 · van ’t Hoff 图</p>
+        </li>
         <li id="g-ensemble">
-          <h3><a href="topics/gravity-ideal-gas/index.html">重力场中的理想气体</a></h3>
+          <h4><a href="topics/gravity-ideal-gas/index.html">重力场中的理想气体</a></h4>
           <p>推导等温气压公式，比较温度和分子质量怎样改变气柱标高，用探针读取指定高度的数据。</p>
           <p class="format">巨正则系综 · 气柱探针</p>
         </li>
         <li>
-          <h3><a href="topics/ising-model/index.html">二维 Ising 模型</a></h3>
-          <p>观察自旋区域、能量和磁化，比较临界温度附近的涨落，用同一随机种子复现实验。</p>
-          <p class="format">蒙特卡洛 · 采样 CSV</p>
+          <h4><a href="topics/binding-and-titration/index.html">结合、协同与滴定</a></h4>
+          <p>Langmuir 吸附、血红蛋白协同和磷酸滴定共用一个配分函数。缓冲容量就是质子数涨落。</p>
+          <p class="format">巨正则系综 · 结合多项式</p>
+        </li>
+      </ul>
+      <h3 class="group">相互作用与相变</h3>
+      <ul class="topic-list">
+        <li>
+          <h4><a href="topics/real-gases/index.html">实际气体与气液共存</a></h4>
+          <p>从分子对势能积分出第二维里系数，用等面积构造画出 van der Waals 流体的气液共存线。</p>
+          <p class="format">氩参考数据 · Maxwell 构造</p>
         </li>
         <li>
-          <h3><a href="topics/measured-thermodynamics/index.html">水的饱和蒸气压</a></h3>
-          <p>用 NIST / IAPWS 参考数据检验克拉佩龙方程，量化理想蒸气近似和经验拟合的差异。</p>
-          <p class="format">物性参考数据 · 数据 CSV</p>
+          <h4><a href="topics/ising-model/index.html">二维 Ising 模型</a></h4>
+          <p>两种算法模拟磁有序，误差棒含自相关，并与 Onsager 解和有限晶格精确值同图比较。</p>
+          <p class="format">蒙特卡洛 · 温度扫描 · CSV</p>
+        </li>
+      </ul>
+      <h3 class="group">量子与非平衡</h3>
+      <ul class="topic-list">
+        <li>
+          <h4><a href="topics/heat-capacity-of-solids/index.html">固体热容：Einstein 与 Debye</a></h4>
+          <p>用铜的 NIST 低温数据给两个模型打分，看 T³ 律、电子热容和第三定律熵。</p>
+          <p class="format">声子 · 实验数据拟合</p>
+        </li>
+        <li>
+          <h4><a href="topics/quantum-gases/index.html">量子气体：玻色与费米</a></h4>
+          <p>计算化学势、热容和凝聚分数，判断铜中电子、液氦和冷原子是否简并。</p>
+          <p class="format">Bose–Einstein · Fermi–Dirac</p>
+        </li>
+        <li>
+          <h4><a href="topics/nonequilibrium-work/index.html">非平衡功与 Jarzynski 等式</a></h4>
+          <p>反复拉紧一个布朗粒子的势阱，从不可逆的功里恢复精确的自由能差。</p>
+          <p class="format">随机热力学 · Crooks 定理</p>
+        </li>
+      </ul>
+      <h3 class="group">自测与速查</h3>
+      <ul class="topic-list">
+        <li>
+          <h4><a href="topics/statmech-problems/index.html">统计力学综合习题</a></h4>
+          <p>填数即可核对，附提示与解答。每个答案都由站内模型独立复算。</p>
+          <p class="format">16 道计算题</p>
+        </li>
+        <li>
+          <h4><a href="topics/statmech-formula-sheet/index.html">公式速查与中英术语</a></h4>
+          <p>系综、配分函数、量子统计、涨落关系与常用积分，附选式指南，可打印。</p>
+          <p class="format">54 条术语 · 打印样式</p>
         </li>
       </ul>
     </section>
@@ -84,6 +153,11 @@
           <h3><a href="topics/phase-equilibria-lecture/index.html">相平衡与单组分相变</a></h3>
           <p>从化学势解释相图与克拉佩龙方程，比较给定压力下的沸点估算与参考结果。</p>
           <p class="format">相图、沸点计算 · 1 份 PDF</p>
+        </li>
+        <li>
+          <h3><a href="topics/measured-thermodynamics/index.html">水的饱和蒸气压</a></h3>
+          <p>用 NIST / IAPWS 参考数据检验克拉佩龙方程，量化理想蒸气近似和经验拟合的差异。</p>
+          <p class="format">物性参考数据 · 数据 CSV</p>
         </li>
         <li id="g-review">
           <h3><a href="topics/chmb23-review-sheets/index.html">CHMB23 第 1–3 章 · 复习速查</a></h3>

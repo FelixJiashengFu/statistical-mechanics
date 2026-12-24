@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="改变能级结构和温度，观察占据概率、热力学函数与能量涨落。推导 Boltzmann 分布，算 Schottky 热容、NMR 极化与负温度。">
+  <title>正则系综与配分函数 · 统计力学专题库</title>
+  <link rel="icon" type="image/png" href="../../assets/favicon.png">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/lab.css">
+  <script src="../../assets/numerics.js" defer></script>
+  <script src="../../assets/lab-kit.js" defer></script>
+  <script src="model.js" defer></script>
+  <script src="lab.js" defer></script>
+</head>
+<body>
+  <a href="#main" class="skip">跳到主要内容</a>
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="../../index.html">← 统计力学专题库</a>
+      <nav aria-label="本页导航"><a href="#lab">实验</a><a href="#theory">推导</a><a href="#examples">实例</a><a href="#problems">练习</a></nav>
+    </div>
+  </header>
+  <main class="wrap article" id="main">
+    <h1>正则系综与配分函数</h1>
+    <p>系统泡在恒温热库里，能量不再固定，温度固定。此时每个微观态的概率由 Boltzmann 因子决定，而全部热力学性质都压缩进一个函数 Z。它的名字叫「配分函数」，实际工作是「万能函数」。</p>
+
+    <section id="lab" aria-labelledby="lab-title">
+      <h2 id="lab-title">能级、占据与热容</h2>
+      <p class="section-intro">选一种能级结构，拖动温度。所有量以能级单位 ε 和 k 计。</p>
+      <noscript><p>实验需要 JavaScript。下方的推导、数值表和练习可以直接阅读。</p></noscript>
+      <div class="lab split" data-lab hidden>
+        <div class="lab-panel">
+          <form id="controls" aria-label="能级与温度">
+            <div class="fields stack">
+              <label>能级结构
+                <select name="kind"><option value="twoLevel">二能级（0, ε）</option><option value="threeLevel">等距三能级（0, ε, 2ε）</option><option value="oscillator">谐振子（nħω）</option><option value="rotor">线性转子（J(J+1)ε，简并 2J+1）</option></select>
+              </label>
+              <label>约化温度 kT/ε（对数刻度）<output></output><input type="range" name="logT" min="-1.3" max="0.6" step="0.01" value="0"></label>
+              <label>二能级简并比 g₁ : g₀ <output></output><input type="range" name="degeneracy" min="1" max="8" step="1" value="1"></label>
+              <label class="check"><input type="checkbox" name="inverted"> 布居反转（负温度，限有上界的能谱）</label>
+            </div>
+          </form>
+          <dl class="metrics">
+            <div><dt>kT/ε</dt><dd id="t-now">—</dd></div>
+            <div><dt>ln Z</dt><dd id="lnz">—</dd></div>
+            <div><dt>U/ε</dt><dd id="energy">—</dd></div>
+            <div><dt>S/k</dt><dd id="entropy">—</dd></div>
+            <div><dt>F/ε</dt><dd id="free">—</dd></div>
+            <div><dt>能量涨落 σ<sub>E</sub>/ε</dt><dd id="spread">—</dd></div>
+            <div><dt>C/k（由涨落 σ²/(kT)²）</dt><dd id="heat">—</dd></div>
+            <div><dt>C/k（由斜率 dU/dT）</dt><dd id="heat-slope">—</dd></div>
+          </dl>
+        </div>
+        <figure class="lab-panel chart" id="levels-chart"><figcaption>含简并度的能级占据概率。谐振子与转子只画前 14 个能级，计算包含全部贡献。</figcaption></figure>
+        <figure class="lab-panel chart" id="heat-chart"><figcaption>热容。谐振子升到 k 并停住，二能级升起又回落。</figcaption></figure>
+        <figure class="lab-panel chart" id="state-chart"><figcaption>三个状态函数。F = U − TS，单调下降的斜率就是 −S。</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="prose" aria-labelledby="try-title">
+      <h2 id="try-title">三个动手实验</h2>
+      <ol>
+        <li><strong>找 Schottky 峰。</strong>选二能级、简并比 1:1，热容最大值 C/k ≈ 0.439 出现在 kT/ε ≈ 0.417。把简并比升到 5:1，峰高变成约 1.44，位置移到约 0.32。</li>
+        <li><strong>比较高温极限。</strong>谐振子趋于 C = k，转子趋于 C = k，二能级趋于 0。前两者的能谱没有上界，总有新能级可以占据；二能级已经各占一半，再加热也无处可去。</li>
+        <li><strong>试试负温度。</strong>勾选布居反转，上能级占据超过一半。S 与正温度时相同，U 却更高。负温度比任何正温度都「热」：接触时能量总从它流出。</li>
+      </ol>
+    </section>
+
+    <section id="theory" class="prose" aria-labelledby="theory-title">
+      <h2 id="theory-title">Boltzmann 因子从哪里来</h2>
+      <p>系统与大热库合在一起是孤立的，总能量 <math><semantics><msub><mi>E</mi><mn>0</mn></msub><annotation encoding="application/x-tex">E_0</annotation></semantics></math>。系统处于某个能量为 <math><semantics><msub><mi>E</mi><mi>i</mi></msub><annotation encoding="application/x-tex">E_i</annotation></semantics></math> 的微观态时，热库可及的微观态数为 <math><semantics><mrow><msub><mrow><mi mathvariant="normal">Ω</mi><mspace></mspace></mrow><mrow><mi mathvariant="normal">B</mi><mspace></mspace></mrow></msub><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msub><mi>E</mi><mn>0</mn></msub><mo>−</mo><msub><mi>E</mi><mi>i</mi></msub><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow><annotation encoding="application/x-tex">\Omega_\mathrm{B}(E_0-E_i)</annotation></semantics></math>。总微观态等概率，所以 <math><semantics><mrow><msub><mi>P</mi><mi>i</mi></msub><mo>∝</mo><msub><mrow><mi mathvariant="normal">Ω</mi><mspace></mspace></mrow><mrow><mi mathvariant="normal">B</mi><mspace></mspace></mrow></msub><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msub><mi>E</mi><mn>0</mn></msub><mo>−</mo><msub><mi>E</mi><mi>i</mi></msub><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow><annotation encoding="application/x-tex">P_i\propto\Omega_\mathrm{B}(E_0-E_i)</annotation></semantics></math>。对数展开到一阶：</p>
+      <div class="eq"><math display="block" class="tml-display" style="display:block math;"><semantics><mrow><mrow><mi>ln</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><msub><mrow><mi mathvariant="normal">Ω</mi><mspace></mspace></mrow><mrow><mi mathvariant="normal">B</mi><mspace></mspace></mrow></msub><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msub><mi>E</mi><mn>0</mn></msub><mo>−</mo><msub><mi>E</mi><mi>i</mi></msub><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mrow><mi>ln</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><msub><mrow><mi mathvariant="normal">Ω</mi><mspace></mspace></mrow><mrow><mi mathvariant="normal">B</mi><mspace></mspace></mrow></msub><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msub><mi>E</mi><mn>0</mn></msub><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>−</mo><msub><mi>E</mi><mi>i</mi></msub><mrow><munder><munder><mfrac><mrow><mi>∂</mi><mrow><mspace width="0.1667em"></mspace><mi>ln</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><msub><mrow><mi mathvariant="normal">Ω</mi><mspace></mspace></mrow><mrow><mi mathvariant="normal">B</mi><mspace></mspace></mrow></msub></mrow><mrow><mi>∂</mi><mi>E</mi></mrow></mfrac><mo stretchy="true" style="math-depth:0;">⏟</mo></munder><mrow><mn>1</mn><mi>/</mi><mi>k</mi><mi>T</mi></mrow></munder></mrow><mo>+</mo><mi>⋯</mi></mrow><annotation encoding="application/x-tex">\ln\Omega_\mathrm{B}(E_0-E_i)=\ln\Omega_\mathrm{B}(E_0)-E_i\underbrace{\frac{\partial\ln\Omega_\mathrm{B}}{\partial E}}_{1/kT}+\cdots</annotation></semantics></math></div>
+      <p>热库足够大时高阶项消失，于是</p>
+      <div class="eq"><math display="block" class="tml-display" style="display:block math;"><semantics><mrow><msub><mi>P</mi><mi>i</mi></msub><mo>=</mo><mfrac><msup><mi>e</mi><mrow class="tml-sml-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mi>β</mi><msub><mi>E</mi><mi>i</mi></msub></mrow></msup><mi>Z</mi></mfrac><mo separator="true">,</mo><mspace width="2em"></mspace><mi>Z</mi><mo>=</mo><mrow><munder><mo movablelimits="false">∑</mo><mi>i</mi></munder></mrow><msup><mi>e</mi><mrow class="tml-sml-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mi>β</mi><msub><mi>E</mi><mi>i</mi></msub></mrow></msup><mo>=</mo><mrow><munder><mo movablelimits="false">∑</mo><mtext>能级</mtext></munder></mrow><msub><mi>g</mi><mi>n</mi></msub><msup><mi>e</mi><mrow class="tml-sml-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mi>β</mi><msub><mi>E</mi><mi>n</mi></msub></mrow></msup><mo separator="true">,</mo><mspace width="2em"></mspace><mi>β</mi><mo>=</mo><mfrac><mn>1</mn><mrow><mi>k</mi><mi>T</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">P_i=\frac{e^{-\beta E_i}}{Z},\qquad Z=\sum_i e^{-\beta E_i}=\sum_{\text{能级}}g_n e^{-\beta E_n},\qquad \beta=\frac1{kT}</annotation></semantics></math></div>
+      <p>指数因子并不神秘：系统每拿走一份能量，热库就少掉一批微观态。</p>
+
+      <h3>一个 Z 生出全部热力学</h3>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="由配分函数求热力学量">
+        <table>
+          <thead><tr><th scope="col" class="text">量</th><th scope="col" class="text">公式</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">内能</th><td class="text"><math><semantics><mrow><mi>U</mi><mo>=</mo><mo form="prefix" stretchy="false">−</mo><mstyle displaystyle="true" scriptlevel="0"><mfrac><mrow><mi>∂</mi><mrow><mspace width="0.1667em"></mspace><mi>ln</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>Z</mi></mrow><mrow><mi>∂</mi><mi>β</mi></mrow></mfrac></mstyle><mo>=</mo><mi>k</mi><msup><mi>T</mi><mn class="tml-med-pad">2</mn></msup><mstyle displaystyle="true" scriptlevel="0"><mfrac><mrow><mi>∂</mi><mrow><mspace width="0.1667em"></mspace><mi>ln</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>Z</mi></mrow><mrow><mi>∂</mi><mi>T</mi></mrow></mfrac></mstyle></mrow><annotation encoding="application/x-tex">U=-\dfrac{\partial\ln Z}{\partial\beta}=kT^2\dfrac{\partial\ln Z}{\partial T}</annotation></semantics></math></td></tr>
+            <tr><th scope="row">Helmholtz 自由能</th><td class="text"><math><semantics><mrow><mi>F</mi><mo>=</mo><mo form="prefix" stretchy="false">−</mo><mi>k</mi><mi>T</mi><mrow><mspace width="0.1667em"></mspace><mi>ln</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>Z</mi></mrow><annotation encoding="application/x-tex">F=-kT\ln Z</annotation></semantics></math></td></tr>
+            <tr><th scope="row">熵</th><td class="text"><math><semantics><mrow><mi>S</mi><mo>=</mo><mstyle displaystyle="true" scriptlevel="0"><mfrac><mi>U</mi><mi>T</mi></mfrac></mstyle><mo>+</mo><mi>k</mi><mrow><mspace width="0.1667em"></mspace><mi>ln</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>Z</mi><mo>=</mo><mo form="prefix" stretchy="false">−</mo><mi>k</mi><msub><mo movablelimits="false">∑</mo><mi>i</mi></msub><msub><mi>P</mi><mi>i</mi></msub><mrow><mspace width="0.1667em"></mspace><mi>ln</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><msub><mi>P</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">S=\dfrac{U}{T}+k\ln Z=-k\sum_iP_i\ln P_i</annotation></semantics></math></td></tr>
+            <tr><th scope="row">压强</th><td class="text"><math><semantics><mrow><mi>p</mi><mo>=</mo><mi>k</mi><mi>T</mi><msub><mrow><mo fence="true" form="prefix" stretchy="true">(</mo><mstyle displaystyle="true" scriptlevel="0"><mfrac><mrow><mi>∂</mi><mrow><mspace width="0.1667em"></mspace><mi>ln</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>Z</mi></mrow><mrow><mi>∂</mi><mi>V</mi></mrow></mfrac></mstyle><mo fence="true" form="postfix" stretchy="true">)</mo></mrow><mi>T</mi></msub></mrow><annotation encoding="application/x-tex">p=kT\left(\dfrac{\partial\ln Z}{\partial V}\right)_T</annotation></semantics></math></td></tr>
+            <tr><th scope="row">热容</th><td class="text"><math><semantics><mrow><msub><mi>C</mi><mi>V</mi></msub><mo>=</mo><mstyle displaystyle="true" scriptlevel="0"><mfrac><mrow><mrow><mo fence="true" form="prefix" stretchy="false">⟨</mo><msup><mi>E</mi><mn class="tml-med-pad">2</mn></msup><mo fence="true" form="postfix" stretchy="false">⟩</mo></mrow><mo>−</mo><msup><mrow><mo fence="true" form="prefix" stretchy="false">⟨</mo><mi>E</mi><mo fence="true" form="postfix" stretchy="false">⟩</mo></mrow><mn>2</mn></msup></mrow><mrow><mi>k</mi><msup><mi>T</mi><mn class="tml-med-pad">2</mn></msup></mrow></mfrac></mstyle></mrow><annotation encoding="application/x-tex">C_V=\dfrac{\langle E^2\rangle-\langle E\rangle^2}{kT^2}</annotation></semantics></math></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>热容就是能量涨落</h3>
+      <p>对 <math><semantics><mrow><mrow><mi>ln</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>Z</mi></mrow><annotation encoding="application/x-tex">\ln Z</annotation></semantics></math> 求两次导数：</p>
+      <div class="eq"><math display="block" class="tml-display" style="display:block math;"><semantics><mrow><mfrac><mrow><msup><mi>∂</mi><mn>2</mn></msup><mrow><mspace width="0.1667em"></mspace><mi>ln</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>Z</mi></mrow><mrow><mi>∂</mi><msup><mi>β</mi><mn>2</mn></msup></mrow></mfrac><mo>=</mo><mrow><mo fence="true" form="prefix" stretchy="false">⟨</mo><msup><mi>E</mi><mn class="tml-med-pad">2</mn></msup><mo fence="true" form="postfix" stretchy="false">⟩</mo></mrow><mo>−</mo><msup><mrow><mo fence="true" form="prefix" stretchy="false">⟨</mo><mi>E</mi><mo fence="true" form="postfix" stretchy="false">⟩</mo></mrow><mn>2</mn></msup><mo>=</mo><mo form="prefix" stretchy="false">−</mo><mfrac><mrow><mi>∂</mi><mi>U</mi></mrow><mrow><mi>∂</mi><mi>β</mi></mrow></mfrac><mo>=</mo><mi>k</mi><msup><mi>T</mi><mn class="tml-med-pad">2</mn></msup><msub><mi>C</mi><mi>V</mi></msub></mrow><annotation encoding="application/x-tex">\frac{\partial^2\ln Z}{\partial\beta^2}=\langle E^2\rangle-\langle E\rangle^2=-\frac{\partial U}{\partial\beta}=kT^2C_V</annotation></semantics></math></div>
+      <p>左边描述系统安静待着时能量的自发抖动，右边描述你去加热它时的响应。两者相等，是涨落–响应关系最简单的例子。<a href="../ising-model/index.html">Ising 实验</a>估算热容用的就是这条式子。宏观系统 <math><semantics><mi>U</mi><annotation encoding="application/x-tex">U</annotation></semantics></math> 与 <math><semantics><msub><mi>C</mi><mi>V</mi></msub><annotation encoding="application/x-tex">C_V</annotation></semantics></math> 都正比于 <math><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>，相对涨落 <math><semantics><mrow><msub><mi>σ</mi><mi>E</mi></msub><mi>/</mi><mi>U</mi><mo>∼</mo><mn>1</mn><mi>/</mi><msqrt><mi>N</mi></msqrt></mrow><annotation encoding="application/x-tex">\sigma_E/U\sim1/\sqrt N</annotation></semantics></math>，因此正则系综与微正则系综在热力学极限下给出相同结果。</p>
+
+      <h3>独立子系统的 Z 相乘</h3>
+      <p>能量可加时 <math><semantics><mi>Z</mi><annotation encoding="application/x-tex">Z</annotation></semantics></math> 可分解。<math><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> 个可分辨的独立单元给出 <math><semantics><mrow><mi>Z</mi><mo>=</mo><msup><mi>z</mi><mi class="tml-sml-pad">N</mi></msup></mrow><annotation encoding="application/x-tex">Z=z^N</annotation></semantics></math>；<math><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> 个全同的气体分子在远低于简并的密度下给出</p>
+      <div class="eq"><math display="block" class="tml-display" style="display:block math;"><semantics><mrow><mi>Z</mi><mo>=</mo><mfrac><msup><mi>q</mi><mi class="tml-med-pad">N</mi></msup><mrow><mi>N</mi><mo form="postfix" stretchy="false" lspace="0em" rspace="0em">!</mo></mrow></mfrac></mrow><annotation encoding="application/x-tex">Z=\frac{q^N}{N!}</annotation></semantics></math></div>
+      <p>少了 <math><semantics><mrow><mi>N</mi><mo form="postfix" stretchy="false">!</mo></mrow><annotation encoding="application/x-tex">N!</annotation></semantics></math>，熵会失去广延性，把同一种气体用隔板分开再合上就会凭空产生「混合熵」。这就是 Gibbs 佯谬，量子力学的全同性是它的解药。</p>
+    </section>
+
+    <section id="examples" class="prose" aria-labelledby="examples-title">
+      <h2 id="examples-title">三个真实的二能级系统</h2>
+      <h3>核磁共振：几乎打平的比赛</h3>
+      <p>600 MHz 谱仪里的 <sup>1</sup>H 核，<math><semantics><mrow><mi>ε</mi><mo>=</mo><mi>h</mi><mi>ν</mi></mrow><annotation encoding="application/x-tex">\varepsilon=h\nu</annotation></semantics></math> 对应 <math><semantics><mrow><mi>ε</mi><mi>/</mi><mi>k</mi><mo>≈</mo><mn>0.0288</mn><mtext> </mtext><mrow><mi mathvariant="normal">K</mi><mspace></mspace></mrow></mrow><annotation encoding="application/x-tex">\varepsilon/k\approx0.0288\ \mathrm K</annotation></semantics></math>。298.15 K 时两能级的布居差为</p>
+      <div class="eq"><math display="block" class="tml-display" style="display:block math;"><semantics><mrow><mfrac><mrow><msub><mi>N</mi><mi>α</mi></msub><mo>−</mo><msub><mi>N</mi><mi>β</mi></msub></mrow><mi>N</mi></mfrac><mo>=</mo><mrow><mi>tanh</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mrow style="margin-left:-0.1667em;"></mrow><mrow><mo fence="true" form="prefix" stretchy="true">(</mo><mfrac><mrow><mi>h</mi><mi>ν</mi></mrow><mrow><mn>2</mn><mi>k</mi><mi>T</mi></mrow></mfrac><mo fence="true" form="postfix" stretchy="true">)</mo></mrow><mo>≈</mo><mn>4.83</mn><mo>×</mo><msup><mn>10</mn><mrow><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mn>5</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\frac{N_\alpha-N_\beta}{N}=\tanh\!\left(\frac{h\nu}{2kT}\right)\approx4.83\times10^{-5}</annotation></semantics></math></div>
+      <p>每百万个质子里只多出约 48 个站在低能态。NMR 的全部信号来自这 48 票的净胜。所以高场、低温探头和累加次数都很值钱。</p>
+      <h3>NO：室温下的电子热容</h3>
+      <p>NO 的电子基态 <sup>2</sup>Π 被自旋–轨道耦合分裂成两个二重简并能级，间隔 119.82 cm⁻¹（<math><semantics><mrow><mi>ε</mi><mi>/</mi><mi>k</mi><mo>≈</mo><mn>172.4</mn><mtext> </mtext><mrow><mi mathvariant="normal">K</mi><mspace></mspace></mrow></mrow><annotation encoding="application/x-tex">\varepsilon/k\approx172.4\ \mathrm K</annotation></semantics></math>）。在 298.15 K，上能级占 35.9%，对摩尔熵贡献 <math><semantics><mrow><mi>R</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>0.653</mn><mo>+</mo><mrow><mi>ln</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mn>2</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>≈</mo><mn>11.2</mn><mtext> </mtext><mrow><mrow><mi mathvariant="normal">J</mi><mspace></mspace></mrow><mspace width="0.1667em"></mspace><mrow><mi mathvariant="normal">m</mi><mspace></mspace></mrow><mrow><mi mathvariant="normal">o</mi><mspace></mspace></mrow><msup><mrow><mi mathvariant="normal">l</mi><mspace></mspace></mrow><mrow class="tml-med-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mn>1</mn></mrow></msup><msup><mrow><mi mathvariant="normal">K</mi><mspace></mspace></mrow><mrow class="tml-sml-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mn>1</mn></mrow></msup></mrow></mrow><annotation encoding="application/x-tex">R(0.653+\ln2)\approx11.2\ \mathrm{J\,mol^{-1}K^{-1}}</annotation></semantics></math>，对热容贡献约 <math><semantics><mrow><mn>0.077</mn><mi>R</mi></mrow><annotation encoding="application/x-tex">0.077R</annotation></semantics></math>。多数双原子分子的电子配分函数是常数，NO 是课本里著名的例外。</p>
+      <h3>N₂ 振动：冻结的自由度</h3>
+      <p>N₂ 的基频约 2330 cm⁻¹。298.15 K 时第一激发振动态的占据仅约 <math><semantics><mrow><mn>1.3</mn><mo>×</mo><msup><mn>10</mn><mrow><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mn>5</mn></mrow></msup></mrow><annotation encoding="application/x-tex">1.3\times10^{-5}</annotation></semantics></math>，振动对热容几乎没有贡献，因此 <math><semantics><mrow><msub><mi>C</mi><mi>V</mi></msub><mo>≈</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mn>5</mn><mn>2</mn></mfrac></mstyle><mi>R</mi></mrow><annotation encoding="application/x-tex">C_V\approx\tfrac52R</annotation></semantics></math>。能均分定理在这里失效，经典物理曾为此困惑了几十年。</p>
+    </section>
+
+    <section id="problems" class="prose" aria-labelledby="problems-title">
+      <h2 id="problems-title">练习</h2>
+      <details><summary>1. 证明二能级系统（g₁ = g₀ = 1）的热容，并解释为什么高温时按 T⁻² 衰减。</summary>
+        <p><math><semantics><mrow><mi>U</mi><mo>=</mo><mi>ε</mi><mi>/</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msup><mi>e</mi><mi class="tml-sml-pad">x</mi></msup><mo>+</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow><annotation encoding="application/x-tex">U=\varepsilon/(e^{x}+1)</annotation></semantics></math>，<math><semantics><mrow><mi>x</mi><mo>=</mo><mi>ε</mi><mi>/</mi><mi>k</mi><mi>T</mi></mrow><annotation encoding="application/x-tex">x=\varepsilon/kT</annotation></semantics></math>，因此 <math><semantics><mrow><mi>C</mi><mi>/</mi><mi>k</mi><mo>=</mo><msup><mi>x</mi><mn class="tml-sml-pad">2</mn></msup><msup><mi>e</mi><mi class="tml-sml-pad">x</mi></msup><mi>/</mi><msup><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msup><mi>e</mi><mi class="tml-sml-pad">x</mi></msup><mo>+</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">C/k=x^2e^x/(e^x+1)^2</annotation></semantics></math>。高温时 <math><semantics><mrow><mi>x</mi><mo>→</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x\to0</annotation></semantics></math>，<math><semantics><mrow><mi>C</mi><mi>/</mi><mi>k</mi><mo>→</mo><msup><mi>x</mi><mn class="tml-sml-pad">2</mn></msup><mi>/</mi><mn>4</mn><mo>∝</mo><msup><mi>T</mi><mrow class="tml-med-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mn>2</mn></mrow></msup></mrow><annotation encoding="application/x-tex">C/k\to x^2/4\propto T^{-2}</annotation></semantics></math>。能量涨落趋于常数 <math><semantics><mrow><msup><mi>ε</mi><mn>2</mn></msup><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">\varepsilon^2/4</annotation></semantics></math>，除以 <math><semantics><mrow><mi>k</mi><msup><mi>T</mi><mn class="tml-med-pad">2</mn></msup></mrow><annotation encoding="application/x-tex">kT^2</annotation></semantics></math> 即得。</p></details>
+      <details><summary>2. 谐振子从 v = 0 量起能量，求 Z、U，并检查高温极限。</summary>
+        <p><math><semantics><mrow><mi>Z</mi><mo>=</mo><msub><mo movablelimits="false">∑</mo><mi>n</mi></msub><msup><mi>e</mi><mrow class="tml-sml-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mi>n</mi><mi>x</mi></mrow></msup><mo>=</mo><mn>1</mn><mi>/</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow class="tml-sml-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mi>x</mi></mrow></msup><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow><annotation encoding="application/x-tex">Z=\sum_n e^{-nx}=1/(1-e^{-x})</annotation></semantics></math>，<math><semantics><mrow><mi>U</mi><mo>=</mo><mi>ℏ</mi><mi>ω</mi><mi>/</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msup><mi>e</mi><mi class="tml-sml-pad">x</mi></msup><mo>−</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow><annotation encoding="application/x-tex">U=\hbar\omega/(e^x-1)</annotation></semantics></math>。<math><semantics><mrow><mi>x</mi><mo>→</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x\to0</annotation></semantics></math> 时 <math><semantics><mrow><mi>U</mi><mo>→</mo><mi>k</mi><mi>T</mi><mo>−</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mi>ℏ</mi><mi>ω</mi></mrow><annotation encoding="application/x-tex">U\to kT-\tfrac12\hbar\omega</annotation></semantics></math>。若把零点能加回来，恰好是 <math><semantics><mrow><mi>k</mi><mi>T</mi></mrow><annotation encoding="application/x-tex">kT</annotation></semantics></math>，与能均分一致。</p></details>
+      <details><summary>3. 若 600 MHz 改为 1.2 GHz，信噪比增加多少？只考虑极化。</summary>
+        <p><math><semantics><mrow><mrow><mi>tanh</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>x</mi><mo>≈</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">\tanh x\approx x</annotation></semantics></math>，极化翻倍到约 9.66 × 10⁻⁵。实际信噪比还包含进动频率带来的感应电压等因素，常用的估计约为 <math><semantics><msubsup><mi>B</mi><mn>0</mn><mrow class="tml-med-pad"><mn>3</mn><mi>/</mi><mn>2</mn></mrow></msubsup><annotation encoding="application/x-tex">B_0^{3/2}</annotation></semantics></math>。</p></details>
+      <details><summary>4. 熵的最大化：在 ΣP<sub>i</sub> = 1 与 ΣP<sub>i</sub>E<sub>i</sub> = U 约束下最大化 −ΣP<sub>i</sub> ln P<sub>i</sub>。</summary>
+        <p>引入乘子 <math><semantics><mrow><mi>α</mi><mo separator="true">,</mo><mi>β</mi></mrow><annotation encoding="application/x-tex">\alpha,\beta</annotation></semantics></math>：<math><semantics><mrow><mo form="prefix" stretchy="false">−</mo><mrow><mi>ln</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><msub><mi>P</mi><mi>i</mi></msub><mo>−</mo><mn>1</mn><mo>−</mo><mi>α</mi><mo>−</mo><mi>β</mi><msub><mi>E</mi><mi>i</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">-\ln P_i-1-\alpha-\beta E_i=0</annotation></semantics></math>，得 <math><semantics><mrow><msub><mi>P</mi><mi>i</mi></msub><mo>∝</mo><msup><mi>e</mi><mrow class="tml-sml-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mi>β</mi><msub><mi>E</mi><mi>i</mi></msub></mrow></msup></mrow><annotation encoding="application/x-tex">P_i\propto e^{-\beta E_i}</annotation></semantics></math>。正则分布是给定平均能量时「最不带偏见」的分布，<math><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math> 由约束确定，与热力学比较得 <math><semantics><mrow><mn>1</mn><mi>/</mi><mi>k</mi><mi>T</mi></mrow><annotation encoding="application/x-tex">1/kT</annotation></semantics></math>。</p></details>
+      <details><summary>5. 负温度为什么不违反第三定律？</summary>
+        <p>能谱有上界时，<math><semantics><mrow><mi>S</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>U</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow><annotation encoding="application/x-tex">S(U)</annotation></semantics></math> 先升后降，<math><semantics><mrow><mn>1</mn><mi>/</mi><mi>T</mi><mo>=</mo><mi>∂</mi><mi>S</mi><mi>/</mi><mi>∂</mi><mi>U</mi></mrow><annotation encoding="application/x-tex">1/T=\partial S/\partial U</annotation></semantics></math> 连续穿过零，对应 <math><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math> 从 <math><semantics><mrow><mo form="prefix" stretchy="false">+</mo><mi>∞</mi></mrow><annotation encoding="application/x-tex">+\infty</annotation></semantics></math> 跳到 <math><semantics><mrow><mo form="prefix" stretchy="false">−</mo><mi>∞</mi></mrow><annotation encoding="application/x-tex">-\infty</annotation></semantics></math>，并不经过 0 K。带动能的普通物质能谱无上界，不能整体处于平衡的负温度；核自旋可以在与晶格隔绝的短时间内实现。</p></details>
+    </section>
+
+    <section class="prose" aria-labelledby="sources-title">
+      <h2 id="sources-title">说明与来源</h2>
+      <p>谐振子与转子的无穷级数在贡献低于双精度时截断。热容的两种算法（涨落与数值导数）同时显示，用来互相核对。</p>
+      <ul>
+        <li>Purcell 与 Pound（1951），LiF 晶体核自旋的负温度实验。<a href="https://doi.org/10.1103/PhysRev.81.279">Physical Review</a></li>
+        <li>NO 与 N₂ 的光谱常数取自 Barklem 与 Collet（2016）的汇编。<a href="https://doi.org/10.1051/0004-6361/201526961">Astronomy &amp; Astrophysics</a></li>
+      </ul>
+      <p><a href="README.md">模型说明与复现</a></p>
+    </section>
+    <nav class="next" aria-label="相邻专题"><a href="../microstates-entropy/index.html">← 微观态、熵与温度</a><a href="../maxwell-boltzmann/index.html">速率分布与硬盘气体 →</a></nav>
+  </main>
+</body>
+</html>

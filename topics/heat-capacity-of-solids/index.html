@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="用铜的 NIST 低温热容检验 Einstein 与 Debye 模型，看 T³ 律、电子热容和等效 Debye 温度，并积分出第三定律熵。">
+  <title>固体热容：Einstein 与 Debye · 统计力学专题库</title>
+  <link rel="icon" type="image/png" href="../../assets/favicon.png">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/lab.css">
+  <script src="../../assets/numerics.js" defer></script>
+  <script src="../../assets/lab-kit.js" defer></script>
+  <script src="model.js" defer></script>
+  <script src="lab.js" defer></script>
+</head>
+<body>
+  <a href="#main" class="skip">跳到主要内容</a>
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="../../index.html">← 统计力学专题库</a>
+      <nav aria-label="本页导航"><a href="#lab">实验</a><a href="#low">低温区</a><a href="#theory">推导</a><a href="#third">第三定律熵</a><a href="#problems">练习</a></nav>
+    </div>
+  </header>
+  <main class="wrap article" id="main">
+    <h1>固体热容：Einstein 与 Debye</h1>
+    <p>经典物理说每摩尔原子的热容是 3R，与温度无关。实验说：降温试试。1907 年 Einstein 用一个频率解决了大半问题，1912 年 Debye 用一整条声子谱解决了剩下的。这里用铜来给两人打分。</p>
+
+    <section id="lab" aria-labelledby="lab-title">
+      <h2 id="lab-title">给铜拟合一个温度</h2>
+      <p class="section-intro">蓝点为 NIST 低温数据库的无氧铜比热拟合式（4–300 K）换算成的摩尔热容。</p>
+      <noscript><p>实验需要 JavaScript。下方的推导、数值表和练习可以直接阅读。</p></noscript>
+      <div class="lab split" data-lab hidden>
+        <div class="lab-panel">
+          <form id="controls" aria-label="模型参数"><div class="fields stack">
+            <label>Debye 温度 Θ<sub>D</sub><output></output><input type="range" name="thetaD" min="150" max="500" step="1" value="307"></label>
+            <label>Einstein 温度 Θ<sub>E</sub><output></output><input type="range" name="thetaE" min="100" max="400" step="1" value="224"></label>
+            <label class="check"><input type="checkbox" name="electronic" checked> 加入传导电子的 γT 项</label>
+          </div></form>
+          <dl class="metrics">
+            <div><dt>Debye 均方根偏差</dt><dd id="rms-debye">—</dd></div>
+            <div><dt>Einstein 均方根偏差</dt><dd id="rms-einstein">—</dd></div>
+            <div><dt>10 K：Debye / Einstein / 铜，mJ/(mol·K)</dt><dd id="at-10">—</dd></div>
+            <div><dt>10 K 时纯 T³ 项，mJ/(mol·K)</dt><dd id="cubic">—</dd></div>
+          </dl>
+        </div>
+        <figure class="lab-panel chart" id="cv-chart"><figcaption>整体看两条曲线都像样。差别藏在左下角。</figcaption></figure>
+        <figure class="lab-panel chart" id="theta-chart"><figcaption>反过来问：每个温度下 Θ<sub>D</sub> 要取多少才能对上数据？若 Debye 模型完全正确，这应是一条水平线。</figcaption></figure>
+        <figure class="lab-panel chart" id="low-chart"><figcaption>横轴 T²。Debye 与铜的数据近似为直线，Einstein 几乎贴着电子项不动。</figcaption></figure>
+      </div>
+    </section>
+
+    <section id="low" class="prose" aria-labelledby="low-title">
+      <h2 id="low-title">三个动手实验</h2>
+      <ol>
+        <li><strong>最小二乘的骗局。</strong>默认值 307 K 与 224 K 分别是两个模型对 20 个点的最佳拟合，均方根偏差为 0.40 与 0.49 J/(mol·K)，看上去半斤八两。再看 10 K：Einstein 模型给出 6.95 mJ/(mol·K)，全部来自电子项，晶格贡献只有约 0.002；实际值是 54.4。平均偏差小，不代表物理对。</li>
+        <li><strong>换成低温参数。</strong>把 Θ<sub>D</sub> 调到 343 K（由低温声速确定）。10 K 附近的直线几乎压在数据上，高温端却系统偏低。没有单一的 Θ<sub>D</sub> 能同时照顾两端，因为真实声子谱不是 Debye 的抛物线。</li>
+        <li><strong>关掉电子项。</strong>低温图中的截距消失。4 K 时电子贡献约占铜总热容的 44%。在约 3.8 K 以下，电子反而成为主角。</li>
+      </ol>
+    </section>
+
+    <section id="theory" class="prose" aria-labelledby="theory-title">
+      <h2 id="theory-title">推导</h2>
+      <h3>Einstein：3N 个相同的振子</h3>
+      <p>每个简正模式的热容来自<a href="../canonical-ensemble/index.html">谐振子配分函数</a>，令 <math><semantics><mrow><mi>x</mi><mo>=</mo><mi>ℏ</mi><mi>ω</mi><mi>/</mi><mi>k</mi><mi>T</mi></mrow><annotation encoding="application/x-tex">x=\hbar\omega/kT</annotation></semantics></math>：</p>
+      <div class="eq"><math display="block" class="tml-display" style="display:block math;"><semantics><mrow><mfrac><mi>C</mi><mrow><mn>3</mn><mi>R</mi></mrow></mfrac><mo>=</mo><mi>E</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>x</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mfrac><mrow><msup><mi>x</mi><mn class="tml-sml-pad">2</mn></msup><msup><mi>e</mi><mi class="tml-sml-pad">x</mi></msup></mrow><msup><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msup><mi>e</mi><mi class="tml-sml-pad">x</mi></msup><mo>−</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mn>2</mn></msup></mfrac><mo separator="true">,</mo><mspace width="2em"></mspace><mi>x</mi><mo>=</mo><mfrac><msub><mrow><mi mathvariant="normal">Θ</mi><mspace></mspace></mrow><mi>E</mi></msub><mi>T</mi></mfrac></mrow><annotation encoding="application/x-tex">\frac{C}{3R}=E(x)=\frac{x^2e^x}{(e^x-1)^2},\qquad x=\frac{\Theta_E}{T}</annotation></semantics></math></div>
+      <p>高温时 <math><semantics><mrow><mi>E</mi><mo>→</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">E\to1</annotation></semantics></math>，回到 Dulong–Petit 定律。低温时 <math><semantics><mrow><mi>E</mi><mo>∼</mo><msup><mi>x</mi><mn class="tml-sml-pad">2</mn></msup><msup><mi>e</mi><mrow class="tml-sml-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mi>x</mi></mrow></msup></mrow><annotation encoding="application/x-tex">E\sim x^2e^{-x}</annotation></semantics></math>，指数衰减，比实验快得多。问题在于假设所有原子以同一频率振动，长波声子被漏掉了，而它们的能量可以任意低，永远不会冻结。</p>
+      <h3>Debye：把声波数清楚</h3>
+      <p>把固体当作连续介质，态密度 <math><semantics><mrow><mi>g</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>ω</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>∝</mo><msup><mi>ω</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">g(\omega)\propto\omega^2</annotation></semantics></math>，在总数达到 <math><semantics><mrow><mn>3</mn><mi>N</mi></mrow><annotation encoding="application/x-tex">3N</annotation></semantics></math> 处截断：</p>
+      <div class="eq"><math display="block" class="tml-display" style="display:block math;"><semantics><mrow><mfrac><mi>C</mi><mrow><mn>3</mn><mi>R</mi></mrow></mfrac><mo>=</mo><mn>3</mn><msup><mrow><mo fence="true" form="prefix" stretchy="true">(</mo><mfrac><mi>T</mi><msub><mrow><mi mathvariant="normal">Θ</mi><mspace></mspace></mrow><mi>D</mi></msub></mfrac><mo fence="true" form="postfix" stretchy="true">)</mo></mrow><mn>3</mn></msup><msubsup><mo movablelimits="false">∫</mo><mn>0</mn><mrow><msub><mrow><mi mathvariant="normal">Θ</mi><mspace></mspace></mrow><mi>D</mi></msub><mi>/</mi><mi>T</mi></mrow></msubsup><mfrac><mrow><msup><mi>x</mi><mn class="tml-sml-pad">4</mn></msup><msup><mi>e</mi><mi class="tml-sml-pad">x</mi></msup></mrow><msup><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msup><mi>e</mi><mi class="tml-sml-pad">x</mi></msup><mo>−</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mn>2</mn></msup></mfrac><mspace width="0.1667em"></mspace><mrow><mi mathvariant="normal">d</mi><mspace></mspace></mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">\frac{C}{3R}=3\left(\frac{T}{\Theta_D}\right)^3\int_0^{\Theta_D/T}\frac{x^4e^x}{(e^x-1)^2}\,\mathrm dx</annotation></semantics></math></div>
+      <p>低温时积分上限可取无穷，积分值 <math><semantics><mrow><mn>4</mn><msup><mi>π</mi><mn>4</mn></msup><mi>/</mi><mn>15</mn></mrow><annotation encoding="application/x-tex">4\pi^4/15</annotation></semantics></math>，得到著名的 T³ 律：</p>
+      <div class="eq"><math display="block" class="tml-display" style="display:block math;"><semantics><mrow><mi>C</mi><mo>→</mo><mfrac><mrow><mn>12</mn><msup><mi>π</mi><mn>4</mn></msup></mrow><mn>5</mn></mfrac><mi>R</mi><msup><mrow><mo fence="true" form="prefix" stretchy="true">(</mo><mfrac><mi>T</mi><msub><mrow><mi mathvariant="normal">Θ</mi><mspace></mspace></mrow><mi>D</mi></msub></mfrac><mo fence="true" form="postfix" stretchy="true">)</mo></mrow><mn>3</mn></msup></mrow><annotation encoding="application/x-tex">C\to\frac{12\pi^4}{5}R\left(\frac{T}{\Theta_D}\right)^3</annotation></semantics></math></div>
+      <p>量级上很好理解：能被激发的声子波矢 <math><semantics><mrow><mi>k</mi><mo>≲</mo><mi>k</mi><mi>T</mi><mi>/</mi><mi>ℏ</mi><msub><mi>c</mi><mi>s</mi></msub></mrow><annotation encoding="application/x-tex">k\lesssim kT/\hbar c_s</annotation></semantics></math>，模式数 <math><semantics><mrow><mo>∝</mo><msup><mi>T</mi><mn class="tml-med-pad">3</mn></msup></mrow><annotation encoding="application/x-tex">\propto T^3</annotation></semantics></math>，每个贡献约 <math><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>。二维材料相应为 T²。</p>
+      <h3>金属还要加上电子</h3>
+      <div class="eq"><math display="block" class="tml-display" style="display:block math;"><semantics><mrow><mfrac><mi>C</mi><mi>T</mi></mfrac><mo>=</mo><mi>γ</mi><mo>+</mo><mi>A</mi><msup><mi>T</mi><mn class="tml-med-pad">2</mn></msup></mrow><annotation encoding="application/x-tex">\frac{C}{T}=\gamma+AT^2</annotation></semantics></math></div>
+      <p>以 <math><semantics><mrow><mi>C</mi><mi>/</mi><mi>T</mi></mrow><annotation encoding="application/x-tex">C/T</annotation></semantics></math> 对 <math><semantics><msup><mi>T</mi><mn class="tml-med-pad">2</mn></msup><annotation encoding="application/x-tex">T^2</annotation></semantics></math> 作图，截距给出电子项，斜率给出 <math><semantics><msub><mrow><mi mathvariant="normal">Θ</mi><mspace></mspace></mrow><mi>D</mi></msub><annotation encoding="application/x-tex">\Theta_D</annotation></semantics></math>。<math><semantics><mi>γ</mi><annotation encoding="application/x-tex">\gamma</annotation></semantics></math> 的来历见<a href="../quantum-gases/index.html">费米气体</a>。</p>
+      <h3>高温端的 Cp 与 Cv</h3>
+      <p>模型给的是 <math><semantics><msub><mi>C</mi><mi>V</mi></msub><annotation encoding="application/x-tex">C_V</annotation></semantics></math>，数据是 <math><semantics><msub><mi>C</mi><mi>p</mi></msub><annotation encoding="application/x-tex">C_p</annotation></semantics></math>。两者之差 <math><semantics><mrow><mn>9</mn><msup><mi>α</mi><mn>2</mn></msup><mi>B</mi><mi>V</mi><mi>T</mi></mrow><annotation encoding="application/x-tex">9\alpha^2BVT</annotation></semantics></math>：铜的线膨胀系数 <math><semantics><mrow><mi>α</mi><mo>≈</mo><mn>1.65</mn><mo>×</mo><msup><mn>10</mn><mrow><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mn>5</mn></mrow></msup><mtext> </mtext><msup><mrow><mi mathvariant="normal">K</mi><mspace></mspace></mrow><mrow class="tml-sml-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\alpha\approx1.65\times10^{-5}\ \mathrm{K^{-1}}</annotation></semantics></math>、体积模量 <math><semantics><mrow><mi>B</mi><mo>≈</mo><mn>137</mn><mtext> </mtext><mpadded lspace="0"><mi>GPa</mi></mpadded></mrow><annotation encoding="application/x-tex">B\approx137\ \mathrm{GPa}</annotation></semantics></math>、<math><semantics><mrow><msub><mi>V</mi><mi>m</mi></msub><mo>≈</mo><mn>7.11</mn><mtext> </mtext><mrow><mrow><mi mathvariant="normal">c</mi><mspace></mspace></mrow><msup><mrow><mi mathvariant="normal">m</mi><mspace></mspace></mrow><mn>3</mn></msup><mi>/</mi><mrow><mi mathvariant="normal">m</mi><mspace></mspace></mrow><mrow><mi mathvariant="normal">o</mi><mspace></mspace></mrow><mrow><mi mathvariant="normal">l</mi><mspace></mspace></mrow></mrow></mrow><annotation encoding="application/x-tex">V_m\approx7.11\ \mathrm{cm^3/mol}</annotation></semantics></math>，298 K 时约 0.71 J/(mol·K)。等效 Debye 温度曲线在 150 K 以上向下弯，主要就是把这份差额误算给了晶格，拟合式自身约 1% 的偏高也有贡献。</p>
+    </section>
+
+    <section id="third" class="prose" aria-labelledby="third-title">
+      <h2 id="third-title">顺手算出第三定律熵</h2>
+      <p>4 K 以上积分拟合式，4 K 以下用 <math><semantics><mrow><mi>γ</mi><mi>T</mi><mo>+</mo><mi>A</mi><msup><mi>T</mi><mn class="tml-med-pad">3</mn></msup></mrow><annotation encoding="application/x-tex">\gamma T+AT^3</annotation></semantics></math> 外推：</p>
+      <div class="eq"><math display="block" class="tml-display" style="display:block math;"><semantics><mrow><msup><mi>S</mi><mo form="prefix" stretchy="false" class="tml-med-pad">∘</mo></msup><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>298.15</mn><mspace width="0.1667em"></mspace><mrow><mi mathvariant="normal">K</mi><mspace></mspace></mrow><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><msubsup><mo movablelimits="false">∫</mo><mn>0</mn><mn>298.15</mn></msubsup><mfrac><msub><mi>C</mi><mi>p</mi></msub><mi>T</mi></mfrac><mspace width="0.1667em"></mspace><mrow><mi mathvariant="normal">d</mi><mspace></mspace></mrow><mi>T</mi><mo>≈</mo><mn>33.45</mn><mtext> </mtext><mrow><mrow><mi mathvariant="normal">J</mi><mspace></mspace></mrow><mspace width="0.1667em"></mspace><mrow><mi mathvariant="normal">m</mi><mspace></mspace></mrow><mrow><mi mathvariant="normal">o</mi><mspace></mspace></mrow><msup><mrow><mi mathvariant="normal">l</mi><mspace></mspace></mrow><mrow class="tml-med-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mn>1</mn></mrow></msup><msup><mrow><mi mathvariant="normal">K</mi><mspace></mspace></mrow><mrow class="tml-sml-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mn>1</mn></mrow></msup></mrow></mrow><annotation encoding="application/x-tex">S^\circ(298.15\,\mathrm K)=\int_0^{298.15}\frac{C_p}{T}\,\mathrm dT\approx33.45\ \mathrm{J\,mol^{-1}K^{-1}}</annotation></semantics></math></div>
+      <p>CODATA 推荐值为 33.15 ± 0.08，我们高了 0.9%，超出它的不确定度。是积分出错了吗？拿 NIST-JANAF 表对照热容本身：</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="铜热容拟合与 JANAF 对照">
+        <table>
+          <thead><tr><th scope="col">T / K</th><th scope="col">低温库拟合，J/(mol·K)</th><th scope="col">NIST-JANAF</th><th scope="col">相对差</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">100</th><td>16.23</td><td>16.01</td><td>+1.3%</td></tr>
+            <tr><th scope="row">298.15</th><td>24.74</td><td>24.442</td><td>+1.2%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="aside">偏差来自拟合式。用八个系数的多项式在对数坐标里跨越近四个数量级，1% 量级的系统误差是常见代价，对低温工程设计足够，对标准熵不够。教训是同一家机构的两个数据库也会各说各话，引用前先看它为谁而建。</p>
+      <p>沿第三定律逐段积分的完整手算见<a href="../entropy-gibbs-worked-problems/index.html">液态汞的标准摩尔熵</a>。</p>
+    </section>
+
+    <section id="problems" class="prose" aria-labelledby="problems-title">
+      <h2 id="problems-title">练习</h2>
+      <details><summary>1. 金刚石的 Θ<sub>D</sub> 约 2230 K，估算其 298.15 K 的摩尔热容。</summary>
+        <p><math><semantics><mrow><msub><mrow><mi mathvariant="normal">Θ</mi><mspace></mspace></mrow><mi>D</mi></msub><mi>/</mi><mi>T</mi><mo>≈</mo><mn>7.5</mn></mrow><annotation encoding="application/x-tex">\Theta_D/T\approx7.5</annotation></semantics></math>，Debye 函数给出 <math><semantics><mrow><mi>C</mi><mo>≈</mo><mn>4.1</mn><mtext> </mtext><mrow><mrow><mi mathvariant="normal">J</mi><mspace></mspace></mrow><mspace width="0.1667em"></mspace><mrow><mi mathvariant="normal">m</mi><mspace></mspace></mrow><mrow><mi mathvariant="normal">o</mi><mspace></mspace></mrow><msup><mrow><mi mathvariant="normal">l</mi><mspace></mspace></mrow><mrow class="tml-med-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mn>1</mn></mrow></msup><msup><mrow><mi mathvariant="normal">K</mi><mspace></mspace></mrow><mrow class="tml-sml-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mn>1</mn></mrow></msup></mrow></mrow><annotation encoding="application/x-tex">C\approx4.1\ \mathrm{J\,mol^{-1}K^{-1}}</annotation></semantics></math>，只有 Dulong–Petit 值的 16%。室温的金刚石，在量子意义上仍是一块「冷」固体。</p></details>
+      <details><summary>2. 证明 T = Θ<sub>D</sub> 时热容已达到 3R 的 95%。</summary>
+        <p>高温展开 <math><semantics><mrow><mi>C</mi><mi>/</mi><mn>3</mn><mi>R</mi><mo>≈</mo><mn>1</mn><mo>−</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mn>1</mn><mn>20</mn></mfrac></mstyle><msup><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msub><mrow><mi mathvariant="normal">Θ</mi><mspace></mspace></mrow><mi>D</mi></msub><mi>/</mi><mi>T</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">C/3R\approx1-\tfrac1{20}(\Theta_D/T)^2</annotation></semantics></math>，在 <math><semantics><mrow><mi>T</mi><mo>=</mo><msub><mrow><mi mathvariant="normal">Θ</mi><mspace></mspace></mrow><mi>D</mi></msub></mrow><annotation encoding="application/x-tex">T=\Theta_D</annotation></semantics></math> 处得 0.95。数值结果为 0.9517。</p></details>
+      <details><summary>3. T³ 律在什么温度以下可用？</summary>
+        <p>在 <math><semantics><mrow><mi>T</mi><mo>=</mo><msub><mrow><mi mathvariant="normal">Θ</mi><mspace></mspace></mrow><mi>D</mi></msub><mi>/</mi><mn>10</mn></mrow><annotation encoding="application/x-tex">T=\Theta_D/10</annotation></semantics></math>，T³ 式给出 0.0779，完整 Debye 函数为 0.0758，偏高 2.8%。经验规则取 <math><semantics><mrow><mi>T</mi><mo>≲</mo><msub><mrow><mi mathvariant="normal">Θ</mi><mspace></mspace></mrow><mi>D</mi></msub><mi>/</mi><mn>50</mn></mrow><annotation encoding="application/x-tex">T\lesssim\Theta_D/50</annotation></semantics></math> 才足够可靠地用于外推，因为真实声子谱偏离抛物线比 Debye 函数的截断效应来得更早。</p></details>
+      <details><summary>4. 若某绝缘晶体在 5 K 的热容为 0.040 J/(mol·K)，求 0–5 K 的熵。</summary>
+        <p>设 <math><semantics><mrow><mi>C</mi><mo>=</mo><mi>A</mi><msup><mi>T</mi><mn class="tml-med-pad">3</mn></msup></mrow><annotation encoding="application/x-tex">C=AT^3</annotation></semantics></math>，则 <math><semantics><mrow><mi>S</mi><mo>=</mo><msubsup><mo movablelimits="false">∫</mo><mn>0</mn><mi>T</mi></msubsup><mi>C</mi><mi>/</mi><msup><mi>T</mi><mo lspace="0em" rspace="0em" class="tml-prime tml-med-pad">′</mo></msup><mspace width="0.1667em"></mspace><mrow><mi mathvariant="normal">d</mi><mspace></mspace></mrow><msup><mi>T</mi><mo lspace="0em" rspace="0em" class="tml-prime tml-med-pad">′</mo></msup><mo>=</mo><mi>C</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>T</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mi>/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">S=\int_0^T C/T&#x27;\,\mathrm dT&#x27;=C(T)/3</annotation></semantics></math>，代入得 0.013 J/(mol·K)。这正是第三定律测熵时低温外推的做法。</p></details>
+    </section>
+
+    <section class="prose" aria-labelledby="sources-title">
+      <h2 id="sources-title">数据与来源</h2>
+      <ul>
+        <li>铜比热拟合式与系数：NIST 低温材料性质数据库，OFHC Copper。<a href="https://trc.nist.gov/cryogenics/materials/OFHC%20Copper/OFHC_Copper_rev1.htm">NIST TRC</a></li>
+        <li>铜热容对照值：<a href="https://janaf.nist.gov/tables/Cu-001.html">NIST-JANAF</a>。标准熵：<a href="https://webbook.nist.gov/cgi/cbook.cgi?ID=C7440508&amp;Mask=2">NIST WebBook 所引 CODATA 值</a></li>
+        <li>Einstein（1907），Planck 辐射理论与比热理论。<a href="https://doi.org/10.1002/andp.19063270110">Annalen der Physik</a></li>
+        <li>Debye（1912），论比热理论。<a href="https://doi.org/10.1002/andp.19123441404">Annalen der Physik</a></li>
+      </ul>
+      <p>数据点为拟合式取值，不是原始测量点。<a href="README.md">模型说明与复现</a></p>
+    </section>
+    <nav class="next" aria-label="相邻专题"><a href="../ising-model/index.html">← 二维 Ising 模型</a><a href="../quantum-gases/index.html">量子气体：玻色与费米 →</a></nav>
+  </main>
+</body>
+</html>

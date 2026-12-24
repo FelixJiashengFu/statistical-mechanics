@@ -1,5 +1,5 @@
 (() => {
-  const { Experiment } = IsingModel;
+  const { Experiment, finiteLattice } = IsingModel;
   const byId = id => document.getElementById(id);
   const settings = byId('settings');
   const run = byId('run');
@@ -19,12 +19,16 @@
     meanEnergy: byId('mean-energy'),
     meanAbsMagnetization: byId('mean-abs-m'),
     heat: byId('heat'),
+    exactEnergy: byId('exact-energy'),
+    exactHeat: byId('exact-heat'),
+    tau: byId('tau'),
   };
   const theme = getComputedStyle(document.documentElement);
   const up = theme.getPropertyValue('--spin-up').trim();
   const down = theme.getPropertyValue('--spin-down').trim();
   let experiment;
   let frame = null;
+  let errors = null;
 
   function text(element, value) {
     if (element.textContent !== value) element.textContent = value;
@@ -113,9 +117,13 @@
     text(stats.samples, String(count));
     text(stats.energy, fixed(grid.energy / grid.count));
     text(stats.magnetization, fixed(grid.magnetization / grid.count));
-    text(stats.meanEnergy, count ? fixed(experiment.meanEnergy) : '—');
-    text(stats.meanAbsMagnetization, count ? fixed(experiment.meanAbsMagnetization) : '—');
-    text(stats.heat, count >= 2 ? fixed(experiment.heatCapacity) : '—');
+    // The autocorrelation sum is quadratic in the sample count, so refresh it only when paused or done.
+    if (frame === null) errors = experiment.errors;
+    const spread = name => (errors && frame === null ? ` ± ${errors[name].toFixed(4)}` : '');
+    text(stats.meanEnergy, count ? fixed(experiment.meanEnergy) + spread('energy') : '—');
+    text(stats.meanAbsMagnetization, count ? fixed(experiment.meanAbsMagnetization) + spread('magnetization') : '—');
+    text(stats.heat, count >= 2 ? fixed(experiment.heatCapacity) + spread('heatCapacity') : '—');
+    text(stats.tau, errors && frame === null ? errors.magnetizationTime.toFixed(1) : '—');
     if (experiment.complete) {
       text(phase, '本轮采样完成。可下载 CSV，或应用参数开始新一轮。');
     } else if (count > 0) {
@@ -151,12 +159,17 @@
       temperature: Number(form.get('temperature')),
       seed: Number(form.get('seed')),
       initial: form.get('initial'),
+      algorithm: form.get('algorithm'),
     };
     const next = new Experiment(config);
     pause();
     experiment = next;
     const initial = config.initial === 'random' ? '随机初态' : '全向上初态';
-    current.textContent = `本轮：L = ${config.side} · T = ${config.temperature} · 种子 ${config.seed} · ${initial}`;
+    const algorithm = config.algorithm === 'wolff' ? 'Wolff' : 'Metropolis';
+    current.textContent = `本轮：L = ${config.side} · T = ${config.temperature} · 种子 ${config.seed} · ${initial} · ${algorithm}`;
+    const exact = finiteLattice(config.side, config.temperature);
+    text(stats.exactEnergy, exact.energy.toFixed(4));
+    text(stats.exactHeat, exact.heatCapacity.toFixed(4));
     render();
   }
 
@@ -177,7 +190,7 @@
     const url = URL.createObjectURL(new Blob([experiment.csv()], { type: 'text/csv;charset=utf-8' }));
     const link = document.createElement('a');
     link.href = url;
-    link.download = `ising-L${experiment.config.side}-T${experiment.config.temperature}-seed${experiment.config.seed}.csv`;
+    link.download = `ising-L${experiment.config.side}-T${experiment.config.temperature}-seed${experiment.config.seed}-${experiment.config.algorithm}.csv`;
     document.body.append(link);
     link.click();
     link.remove();

@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { Lattice, Experiment, criticalTemperature } = require('../topics/ising-model/model.js');
+const { Lattice, Experiment, criticalTemperature, correlatedError, onsager, logPartition, finiteLattice } = require('../topics/ising-model/model.js');
 
 const config = { side: 12, temperature: 2.27, seed: 2026, initial: 'random' };
 
@@ -76,4 +76,89 @@ test('invalid sampling schedules and sweep counts fail immediately', () => {
   const experiment = new Experiment(config);
   assert.throws(() => experiment.advance(Infinity), RangeError);
   assert.equal(experiment.lattice.sweeps, 0);
+});
+
+function enumerate(side, temperature) {
+  const count = side * side;
+  let Z = 0;
+  let first = 0;
+  let second = 0;
+  for (let state = 0; state < 2 ** count; state++) {
+    let energy = 0;
+    for (let row = 0; row < side; row++) {
+      for (let column = 0; column < side; column++) {
+        const here = state >> (row * side + column) & 1;
+        energy -= here === (state >> (row * side + (column + 1) % side) & 1) ? 1 : -1;
+        energy -= here === (state >> (((row + 1) % side) * side + column) & 1) ? 1 : -1;
+      }
+    }
+    const weight = Math.exp(-(energy + 2 * count) / temperature);
+    Z += weight;
+    first += weight * energy;
+    second += weight * energy * energy;
+  }
+  const mean = first / Z;
+  return {
+    energy: mean / count,
+    heatCapacity: (second / Z - mean * mean) / temperature ** 2 / count,
+    logZ: Math.log(Z) + 2 * count / temperature,
+  };
+}
+
+test('Kaufman finite-lattice results match full enumeration of the 4 × 4 lattice', () => {
+  for (const temperature of [1.5, 2.27, 3.5]) {
+    const exact = enumerate(4, temperature);
+    const { energy, heatCapacity } = finiteLattice(4, temperature);
+    assert.ok(Math.abs(logPartition(4, 1 / temperature) - exact.logZ) < 1e-10);
+    assert.ok(Math.abs(energy - exact.energy) < 1e-6);
+    assert.ok(Math.abs(heatCapacity - exact.heatCapacity) < 1e-6);
+  }
+});
+
+test('Onsager solution: large lattices converge to it and its derivative is the heat capacity', () => {
+  for (const temperature of [1.8, 3]) {
+    const exact = onsager(temperature);
+    const finite = finiteLattice(64, temperature);
+    assert.ok(Math.abs(finite.energy - exact.energy) < 1e-5);
+    assert.ok(Math.abs(finite.heatCapacity - exact.heatCapacity) < 1e-4);
+    const slope = (onsager(temperature + 1e-4).energy - onsager(temperature - 1e-4).energy) / 2e-4;
+    assert.ok(Math.abs(slope - exact.heatCapacity) < 1e-6);
+  }
+  assert.ok(Math.abs(onsager(criticalTemperature).energy + Math.SQRT2) < 1e-12);
+  assert.ok(Math.abs(onsager(2).magnetization - 0.911319) < 1e-6);
+  assert.equal(onsager(2.5).magnetization, 0);
+});
+
+for (const algorithm of ['metropolis', 'wolff']) {
+  test(`${algorithm} sampling agrees with the exact finite lattice within its error bars`, () => {
+    for (const temperature of [1.8, criticalTemperature, 3]) {
+      const experiment = new Experiment({ side: 16, temperature, seed: 99, initial: 'random', algorithm });
+      experiment.advance(3400);
+      const exact = finiteLattice(16, temperature);
+      const { energy, heatCapacity } = experiment.errors;
+      assert.ok(Math.abs(experiment.meanEnergy - exact.energy) < 4 * energy, `energy at ${temperature}`);
+      assert.ok(Math.abs(experiment.heatCapacity - exact.heatCapacity) < 4 * heatCapacity, `heat capacity at ${temperature}`);
+      assert.deepEqual(recompute(experiment.lattice), { energy: experiment.lattice.energy, magnetization: experiment.lattice.magnetization });
+    }
+  });
+}
+
+test('cluster updates shorten the critical autocorrelation time', () => {
+  const times = ['metropolis', 'wolff'].map(algorithm => {
+    const experiment = new Experiment({ side: 32, temperature: 2.27, seed: 2026, initial: 'random', algorithm });
+    experiment.advance(3400);
+    return experiment.errors.magnetizationTime;
+  });
+  assert.ok(times[0] > 5 * times[1], times.join(' vs '));
+});
+
+test('autocorrelation estimate recovers a known AR(1) process', () => {
+  // x' = φx + noise has τ = ½(1 + φ)/(1 − φ).
+  const phi = 0.8;
+  let state = 0;
+  let seed = 1;
+  const noise = () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647 - 0.5; };
+  const series = Array.from({ length: 40000 }, () => (state = phi * state + noise()));
+  const { time } = correlatedError(series);
+  assert.ok(Math.abs(time - 4.5) < 0.6, String(time));
 });
